@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { SiteShell } from "@/src/components/site-shell";
+import "./globals.css";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000";
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  const origin = `${protocol}://${host}`;
+
+  return {
+    metadataBase: new URL(origin),
+    title: {
+      default: "Lama Lama — Creative digital agency",
+      template: "%s — Lama Lama",
+    },
+    description:
+      "A reusable reconstruction of Lama Lama’s expressive digital agency website and component system.",
+    icons: {
+      icon: "/favicon.svg",
+      shortcut: "/favicon.svg",
+    },
+    openGraph: {
+      title: "Lama Lama — All in or nothing",
+      description: "Brands, products and experiences that hit harder, work smarter and connect deeper.",
+      type: "website",
+      images: [{ url: `${origin}/og.png`, width: 1732, height: 908, alt: "Lama Lama — All in or nothing" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Lama Lama — All in or nothing",
+      description: "Brands, products and experiences that hit harder, work smarter and connect deeper.",
+      images: [`${origin}/og.png`],
+    },
+  };
+}
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en">
+      <body><SiteShell>{children}</SiteShell></body>
+    </html>
+  );
+}
