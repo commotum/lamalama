@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { SiteShell } from "@/src/components/site-shell";
-import "./globals.css";
+import "./source.css";
+import "./replica-global.css";
+import "./replica-page.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
@@ -18,8 +20,11 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "A reusable reconstruction of Lama Lama’s expressive digital agency website and component system.",
     icons: {
-      icon: "/favicon.svg",
-      shortcut: "/favicon.svg",
+      icon: [
+        { url: "/favicon.ico", sizes: "48x48" },
+        { url: "/favicon.svg", type: "image/svg+xml" },
+      ],
+      shortcut: "/favicon.ico",
     },
     openGraph: {
       title: "Lama Lama — All in or nothing",

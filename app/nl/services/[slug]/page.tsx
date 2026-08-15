@@ -19,5 +19,5 @@ export default async function DutchServicePage({ params }: Props) {
   const { slug } = await params;
   const service = getService(slug);
   if (!service) notFound();
-  return <ServicePageTemplate service={service} />;
+  return <ServicePageTemplate service={service} dutch />;
 }

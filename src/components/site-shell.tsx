@@ -1,37 +1,70 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { pitchdeckSlidesMarkup } from "@/src/data/pitchdeck-slides";
 import {
   createContext,
+  type CSSProperties,
   type FormEvent,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
+  type WheelEvent as ReactWheelEvent,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import { usePathname } from "next/navigation";
-import Link from "next/link";
-import { navigation } from "@/src/data/site";
 
-type OverlayName = "menu" | "pitchdeck" | "brief" | "reel" | null;
+type ShellAction = "menu" | "brief" | "pitchdeck" | "reel";
+type FullscreenOverlay = "pitchdeck" | "reel" | null;
+type MenuMode = "navigation" | "brief";
+type HeaderIcon = "logo" | "stars" | "star" | "smile" | "checker" | "heart";
+type HeaderChrome = { label: string; icon: HeaderIcon; theme: "dark" | "light" };
 
 type SiteActions = {
-  open: (name: Exclude<OverlayName, null>) => void;
+  open: (name: ShellAction) => void;
   close: () => void;
 };
 
 const SiteActionsContext = createContext<SiteActions | null>(null);
 
-const dutchNavigation = [
-  { label: "Home", href: "/nl/" },
-  { label: "Werk", href: "/nl/werk/" },
+const services = [
+  { label: "Branding", href: "/services/branding/" },
+  { label: "Websites", href: "/services/websites/" },
+  { label: "E-commerce", href: "/services/ecommerce/" },
+  { label: "Marketing", href: "/services/marketing/" },
+] as const;
+
+const servicesNl = [
   { label: "Branding", href: "/nl/services/branding/" },
   { label: "Websites", href: "/nl/services/websites/" },
-  { label: "Marketing", href: "/nl/services/marketing/" },
   { label: "E-commerce", href: "/nl/services/ecommerce/" },
-  { label: "Over ons", href: "/nl/over-ons/" },
-  { label: "Contact", href: "/nl/contact/" },
+  { label: "Marketing", href: "/nl/services/marketing/" },
+] as const;
+
+const pixelIcons: Record<HeaderIcon, string> = {
+  logo: "000000000000/000000000000/001100000000/001100000000/001100110000/001100110000/001100110000/001100110000/000011001100/000011001100/000000000000/000000000000",
+  stars: "001100000000/001100000000/110011000000/110011000000/001100000000/001100001100/000000001100/000000110011/000000110011/000000001100/000000001100/000000000000",
+  star: "000000000000/000000000000/000001100000/000001100000/000001100000/001110011100/001110011100/000001100000/000001100000/000001100000/000000000000/000000000000",
+  smile: "000000000000/000000000000/000110011000/000110011000/000000000000/000000000000/011000000110/011000000110/000111111000/000111111000/000000000000/000000000000",
+  checker: "000000000000/011001100110/011001100110/000110011000/000110011000/011001100110/011001100110/000110011000/000110011000/011001100110/011001100110/000000000000",
+  heart: "000000000000/000000000000/000110011000/000110011000/011001100110/011001100110/000110011000/000110011000/000001100000/000001100000/000000000000/000000000000",
+};
+
+const deckTabs = [
+  { label: "Welcome", image: "/media/welcome.jpg" },
+  { label: "Who we are", image: "/media/who-we-are.jpg" },
+  { label: "What we do", image: "/media/what-we-do.jpg" },
+  { label: "Our vibe", image: "/media/our-vibe.jpg" },
+  { label: "Core values", image: "/media/core-values.jpg" },
+  { label: "What we believe", image: "/media/what-we-believe.jpg" },
+  { label: "The work", image: "/media/Cinekid01-960x1200.jpg" },
+  { label: "Awards", image: "/media/awards.jpg" },
+  { label: "Clients", image: "/media/clients-1.jpg" },
+  { label: "Let's talk", image: "/media/lets-talk-1.jpg" },
 ] as const;
 
 function localeHref(pathname: string, locale: "en" | "nl") {
@@ -59,316 +92,602 @@ function useSiteActions() {
 export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const dutch = pathname.startsWith("/nl");
-  const [activeOverlay, setActiveOverlay] = useState<OverlayName>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMode, setMenuMode] = useState<MenuMode>("navigation");
+  const [overlay, setOverlay] = useState<FullscreenOverlay>(null);
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [bottomRailVisible, setBottomRailVisible] = useState(false);
+  const [headerChrome, setHeaderChrome] = useState<HeaderChrome>({
+    label: dutch ? "JE BENT ER" : "YOU MADE IT",
+    icon: "logo",
+    theme: "dark",
+  });
 
   useEffect(() => {
-    const interval = window.setInterval(() => {
-      setProgress((value) => Math.min(value + Math.ceil((100 - value) / 4), 100));
-    }, 60);
-    const finish = window.setTimeout(() => setLoading(false), 820);
-    return () => {
-      window.clearInterval(interval);
-      window.clearTimeout(finish);
+    const started = performance.now();
+    let animationFrame = 0;
+    const update = (now: number) => {
+      const elapsed = now - started;
+      const next = Math.min(100, Math.round((elapsed / 1050) * 100));
+      setProgress(next);
+      if (next < 100) animationFrame = requestAnimationFrame(update);
+      else window.setTimeout(() => setLoading(false), 360);
     };
+    animationFrame = requestAnimationFrame(update);
+    return () => cancelAnimationFrame(animationFrame);
+  }, []);
+
+  const close = useCallback(() => {
+    if (overlay) {
+      setOverlay(null);
+      return;
+    }
+    if (menuMode === "brief") {
+      setMenuMode("navigation");
+      return;
+    }
+    setMenuOpen(false);
+  }, [menuMode, overlay]);
+
+  const open = useCallback((name: ShellAction) => {
+    if (name === "pitchdeck" || name === "reel") {
+      setMenuOpen(false);
+      setMenuMode("navigation");
+      setOverlay(name);
+      return;
+    }
+    setOverlay(null);
+    setMenuOpen(true);
+    setMenuMode(name === "brief" ? "brief" : "navigation");
   }, []);
 
   useEffect(() => {
-    document.body.classList.toggle("overlay-open", activeOverlay !== null);
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setActiveOverlay(null);
+    const openFromSourcePage = (event: Event) => {
+      const detail = (event as CustomEvent<"reel" | "brief" | "pitchdeck">).detail;
+      if (detail === "reel" || detail === "brief" || detail === "pitchdeck") open(detail);
+    };
+    window.addEventListener("ll:open-overlay", openFromSourcePage);
+    return () => window.removeEventListener("ll:open-overlay", openFromSourcePage);
+  }, [open]);
+
+  useEffect(() => {
+    const updateHeaderChrome = (event: Event) => {
+      const detail = (event as CustomEvent<HeaderChrome>).detail;
+      if (detail?.label && detail?.icon) setHeaderChrome(detail);
+    };
+    window.addEventListener("ll:header-chrome", updateHeaderChrome);
+    return () => window.removeEventListener("ll:header-chrome", updateHeaderChrome);
+  }, []);
+
+  useEffect(() => {
+    const updateBottomRail = (event?: Event) => {
+      const detail = (event as CustomEvent<boolean> | undefined)?.detail;
+      setBottomRailVisible(
+        typeof detail === "boolean"
+          ? detail
+          : document.documentElement.dataset.bottomRail === "visible",
+      );
+    };
+    window.addEventListener("ll:bottom-rail", updateBottomRail);
+    updateBottomRail();
+    return () => window.removeEventListener("ll:bottom-rail", updateBottomRail);
+  }, [pathname]);
+
+  useEffect(() => {
+    const shellOpen = menuOpen || overlay !== null;
+    document.body.classList.toggle("overlay-open", shellOpen);
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape" && shellOpen) close();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.classList.remove("overlay-open");
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [activeOverlay]);
+  }, [close, menuOpen, overlay]);
 
   useEffect(() => {
     document.documentElement.lang = dutch ? "nl" : "en";
   }, [dutch]);
 
-  const actions = useMemo(
-    () => ({ open: (name: Exclude<OverlayName, null>) => setActiveOverlay(name), close: () => setActiveOverlay(null) }),
-    [],
-  );
+  const actions = useMemo(() => ({ open, close }), [close, open]);
 
   return (
     <SiteActionsContext.Provider value={actions}>
-      {loading ? (
-        <div className="page-loader" aria-live="polite" aria-label="Loading page">
-          <span>{progress}%</span>
-        </div>
-      ) : null}
-      <a className="skip-link" href="#content">
-        Skip to content
-      </a>
-      <header className="site-topline">
-        <Link className="wordmark" href="/" aria-label="Lama Lama home">
-          LAMA<br />LAMA
-        </Link>
-        <button className="site-topline__reel" onClick={() => actions.open("reel")} type="button">
-          This is us <span aria-hidden="true">↗</span>
-        </button>
-      </header>
-      <div id="content" className="site-content">
-        {children}
+      <div className={`replica-shell ${headerChrome.theme === "light" ? "is-light" : "is-dark"}`}>
+        {loading ? <IntroLoader progress={progress} /> : null}
+        <a className="replica-skip-link" href="#content">Skip to content</a>
+        <GlobalHeader
+          dutch={dutch}
+          headerChrome={headerChrome}
+          menuMode={menuMode}
+          menuOpen={menuOpen}
+          showContactCard={!["/contact", "/nl/contact"].includes(pathname.replace(/\/$/, ""))}
+          setMenuMode={setMenuMode}
+          setMenuOpen={setMenuOpen}
+        />
+        <div id="content" className="replica-content">{children}</div>
+        <BottomRail dutch={dutch} pathname={pathname} visible={bottomRailVisible} />
+        {overlay === "reel" ? <ShowreelOverlay /> : null}
+        {overlay === "pitchdeck" ? <PitchdeckOverlay /> : null}
       </div>
-      <StickyBar active={activeOverlay === "menu"} dutch={dutch} pathname={pathname} />
-      {activeOverlay === "menu" ? <MenuOverlay dutch={dutch} /> : null}
-      {activeOverlay === "pitchdeck" ? <PitchdeckOverlay /> : null}
-      {activeOverlay === "brief" ? <ProjectBriefOverlay /> : null}
-      {activeOverlay === "reel" ? <ReelOverlay /> : null}
     </SiteActionsContext.Provider>
   );
 }
 
-function StickyBar({ active, dutch, pathname }: { active: boolean; dutch: boolean; pathname: string }) {
-  const actions = useSiteActions();
+function IntroLoader({ progress }: { progress: number }) {
   return (
-    <div className="sticky-shell js-sticky-bar">
-      <div className="sticky-shell__language ll-add-tag ll-part--lang-switch js-lang-switch">
-        <a aria-current={dutch ? "page" : undefined} href={localeHref(pathname, "nl")}>NL</a>
-        <span>/</span>
-        <a aria-current={!dutch ? "page" : undefined} href={localeHref(pathname, "en")}>
-          EN
-        </a>
-      </div>
-      <button
-        className={`menu-trigger js-menu-trigger ${active ? "is-active" : ""}`}
-        onClick={() => (active ? actions.close() : actions.open("menu"))}
-        type="button"
-        aria-expanded={active}
-      >
-        <span>{active ? "Close" : "Menu"}</span>
-        <span aria-hidden="true">{active ? "−" : "+"}</span>
-      </button>
-      <div className="sticky-shell__actions ll-part--buttons-label js-buttons-label">
-        <button onClick={() => actions.open("pitchdeck")} type="button">
-          Our pitchdeck
-        </button>
-        <button className="sticky-shell__primary" onClick={() => actions.open("brief")} type="button">
-          Start a project ↗
-        </button>
-      </div>
+    <div className={`replica-loader ${progress === 100 ? "is-complete" : ""}`} aria-live="polite" aria-label="Loading page">
+      <span>{progress}</span>%
     </div>
   );
 }
 
-function OverlayClose({ label = "Close" }: { label?: string }) {
+type GlobalHeaderProps = {
+  dutch: boolean;
+  headerChrome: HeaderChrome;
+  menuMode: MenuMode;
+  menuOpen: boolean;
+  showContactCard: boolean;
+  setMenuMode: (mode: MenuMode) => void;
+  setMenuOpen: (open: boolean | ((current: boolean) => boolean)) => void;
+};
+
+function GlobalHeader({
+  dutch,
+  headerChrome,
+  menuMode,
+  menuOpen,
+  showContactCard,
+  setMenuMode,
+  setMenuOpen,
+}: GlobalHeaderProps) {
   const actions = useSiteActions();
-  return (
-    <button className="overlay-close" onClick={actions.close} aria-label={label} type="button">
-      <span aria-hidden="true">×</span>
-    </button>
-  );
-}
-
-function MenuOverlay({ dutch }: { dutch: boolean }) {
-  const actions = useSiteActions();
-  const items = dutch ? dutchNavigation : navigation;
-  return (
-    <div className="menu-scrim">
-      <button className="menu-scrim__backdrop" onClick={actions.close} type="button" aria-label="Close navigation" />
-      <nav className="floating-menu js-menu" aria-label="Primary navigation">
-        <div className="floating-menu__header">
-          <span className="eyebrow">[ Navigation ]</span>
-          <OverlayClose label="Close navigation" />
-        </div>
-        <ul className="floating-menu__links">
-          {items.map((item, index) => (
-            <li key={item.href}>
-              <a href={item.href}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <strong>{item.label}</strong>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div className="floating-menu__footer">
-          <a href="https://instagram.com/lamalama.nl" target="_blank" rel="noreferrer">
-            Instagram
-          </a>
-          <a href="https://linkedin.com/company/lamalama" target="_blank" rel="noreferrer">
-            LinkedIn
-          </a>
-          <span>Amsterdam based</span>
-        </div>
-      </nav>
-    </div>
-  );
-}
-
-const deckSlides = [
-  {
-    label: "Welcome",
-    title: "Hi, we’re Lama Lama.",
-    copy: "An Amsterdam digital agency for brands that want to mean more, move faster and make a lasting impression.",
-    media: "/media/welcome.jpg",
-    imageAlt: "Lama Lama studio introduction",
-    theme: "red",
-  },
-  {
-    label: "Who we are",
-    title: "All in or nothing.",
-    copy: "Twenty-plus digital freaks. Designers, coders, thinkers and makers. Serious about work, not about ourselves.",
-    media: "/media/who-we-are.jpg",
-    imageAlt: "The Lama Lama team at work",
-    theme: "pink",
-  },
-  {
-    label: "What we do",
-    title: "Brands, products and experiences.",
-    copy: "Strategy, identity, campaigns, websites, platforms, e-commerce and marketing—made as one connected experience.",
-    media: "/media/what-we-do.jpg",
-    imageAlt: "A selection of Lama Lama creative work",
-    theme: "blue",
-  },
-  {
-    label: "Our vibe",
-    title: "Serious work. Zero theatre.",
-    copy: "Curious minds, direct conversations and a healthy amount of chaos. We keep the process open, energetic and human.",
-    media: "/media/our-vibe-1-1131x1200.jpg",
-    imageAlt: "A candid moment inside the Lama Lama studio",
-    theme: "green",
-  },
-  {
-    label: "Core values",
-    title: "Full heart. No shortcuts.",
-    copy: "We show up with heart, push for better and never hold back. Sharp ideas, careful craft and momentum from start to finish.",
-    media: "/media/core-values-1.jpg",
-    imageAlt: "Lama Lama core values in action",
-    theme: "red",
-  },
-  {
-    label: "What we believe",
-    title: "Work should just work.",
-    copy: "Great ideas are only great when people feel them. That means brave thinking, useful design and technology that earns its place.",
-    media: "/media/what-we-believe-1-1131x1200.jpg",
-    imageAlt: "A visual expression of the Lama Lama point of view",
-    theme: "pink",
-  },
-  {
-    label: "The work",
-    title: "Work that hits—and sticks.",
-    copy: "Brand identities, digital products and campaigns designed to turn attention into action—and first visits into lasting relationships.",
-    media: "/media/image_grid-1200x675.png",
-    imageAlt: "A grid of Lama Lama case studies",
-    theme: "blue",
-  },
-  {
-    label: "Awards",
-    title: "Nice work gets noticed.",
-    copy: "Recognition from Awwwards, CSS Design Awards, Lovies and the Dutch Interactive Awards. We’ll take the trophy, then get back to work.",
-    media: "/media/awards-1-1129x1200.jpg",
-    imageAlt: "Awards received for Lama Lama projects",
-    theme: "green",
-  },
-  {
-    label: "Clients",
-    title: "Good company, kept.",
-    copy: "From ambitious challengers to household names, we partner closely with teams who care about making something genuinely better.",
-    media: "/media/clients-1.jpg",
-    imageAlt: "A collection of Lama Lama client identities",
-    theme: "blue",
-  },
-  {
-    label: "Let’s talk",
-    title: "Bring us the ambition.",
-    copy: "A new brand, a better platform or a problem that refuses to fit a neat category—tell us where you want to go.",
-    media: "/media/lets-talk-1.jpg",
-    imageAlt: "An invitation to start a project with Lama Lama",
-    theme: "red",
-  },
-] as const;
-
-function PitchdeckOverlay() {
-  const [index, setIndex] = useState(0);
-  const dialogRef = useRef<HTMLElement>(null);
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const slide = deckSlides[index];
-
-  useEffect(() => {
-    dialogRef.current?.focus();
-  }, []);
-
-  const selectTabFromKey = (event: React.KeyboardEvent<HTMLButtonElement>, slideIndex: number) => {
-    let nextIndex: number | null = null;
-    if (event.key === "ArrowRight") nextIndex = (slideIndex + 1) % deckSlides.length;
-    if (event.key === "ArrowLeft") nextIndex = (slideIndex - 1 + deckSlides.length) % deckSlides.length;
-    if (event.key === "Home") nextIndex = 0;
-    if (event.key === "End") nextIndex = deckSlides.length - 1;
-    if (nextIndex === null) return;
-    event.preventDefault();
-    setIndex(nextIndex);
-    tabRefs.current[nextIndex]?.focus();
+  const toggleMenu = () => {
+    if (menuOpen) {
+      setMenuMode("navigation");
+      setMenuOpen(false);
+    } else {
+      setMenuMode("navigation");
+      setMenuOpen(true);
+    }
   };
 
   return (
-    <section
-      className={`overlay pitchdeck theme-${slide.theme}`}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Lama Lama pitchdeck"
-      ref={dialogRef}
-      tabIndex={-1}
-    >
-      <div className="pitchdeck__top">
-        <span className="eyebrow">[ Our pitchdeck ]</span>
-        <div className="pitchdeck__pager" aria-label="Pitchdeck pagination">
-          <button
-            type="button"
-            aria-label="Previous slide"
-            onClick={() => setIndex((value) => (value - 1 + deckSlides.length) % deckSlides.length)}
-          >
-            ←
-          </button>
-          <span aria-live="polite">{String(index + 1).padStart(2, "0")} / {String(deckSlides.length).padStart(2, "0")}</span>
-          <button
-            type="button"
-            aria-label="Next slide"
-            onClick={() => setIndex((value) => (value + 1) % deckSlides.length)}
-          >
-            →
+    <header className="ll-header replica-header">
+      <div className={`replica-menu js-menu ${menuOpen ? "is-open" : ""} ${menuMode === "brief" ? "is-form" : ""}`}>
+        <div className="replica-menu__glass" />
+        <div className="replica-menu__topline">
+          <button className="replica-menu__topline-hit" onClick={toggleMenu} type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} />
+          <Link className="replica-pixel-logo" href={dutch ? "/nl/" : "/"} aria-label="Go to Lama Lama homepage">
+            {Array.from(pixelIcons[headerChrome.icon].replaceAll("/", "")).map((pixel, index) => (
+              <i className={pixel === "1" ? "is-on" : ""} key={index} />
+            ))}
+          </Link>
+          <span className="replica-menu__message">{headerChrome.label}</span>
+          <button className="replica-hamburger" onClick={toggleMenu} type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}>
+            <i /><i /><i />
           </button>
         </div>
-        <OverlayClose label="Close pitchdeck" />
+        <div className="replica-menu__expand">
+          <div className="replica-menu__clip">
+            <div className="replica-menu__scroll">
+              {menuMode === "brief" ? (
+                <ProjectBrief onCancel={() => setMenuMode("navigation")} dutch={dutch} />
+              ) : (
+                <MenuNavigation
+                  dutch={dutch}
+                  onOpenBrief={() => setMenuMode("brief")}
+                  onOpenPitchdeck={() => actions.open("pitchdeck")}
+                />
+              )}
+            </div>
+          </div>
+        </div>
       </div>
-      <div
-        className="pitchdeck__stage"
-        id="pitchdeck-panel"
-        role="tabpanel"
-        aria-labelledby={`pitchdeck-tab-${index}`}
+
+      <button
+        className={`replica-menu-scrim ${menuOpen ? "is-open" : ""}`}
+        onClick={() => { setMenuOpen(false); setMenuMode("navigation"); }}
+        type="button"
+        aria-label="Close navigation"
+        tabIndex={menuOpen ? 0 : -1}
+      />
+
+      {showContactCard ? <DesktopContactCard dutch={dutch} /> : null}
+
+      <button className={`replica-mobile-reel ${menuOpen ? "is-visible" : ""}`} onClick={() => actions.open("reel")} type="button">
+        <span className="replica-mobile-reel__preview"><video src="/Showreel.mp4" autoPlay loop muted playsInline preload="metadata" /></span>
+        <span>{dutch ? "Dit zijn wij" : "This is us"}</span>
+      </button>
+    </header>
+  );
+}
+
+function PixelGlyph() {
+  return (
+    <span className="replica-pixel-glyph" aria-hidden="true">
+      <svg viewBox="0 0 10 10" fill="currentColor">
+        <path d="M2 8H0v2h2V8Zm2-2H2v2h2V6Zm2 2H4v2h2V8Zm4 0H8v2h2V8ZM8 6H6v2h2V6ZM6 4H4v2h2V4Zm4 0H8v2h2V4ZM2 4H0v2h2V4Zm6-2H6v2h2V2ZM4 2H2v2h2V2Zm2-2H4v2h2V0ZM2 0H0v2h2V0Zm8 0H8v2h2V0Z" />
+      </svg>
+    </span>
+  );
+}
+
+function ExternalGlyph() {
+  return (
+    <span className="replica-external-glyph" aria-hidden="true">
+      <svg viewBox="0 0 10 10" fill="currentColor">
+        <path d="M2 8H0v2h2V8ZM6 0H4v2h2V0Zm4 0H8v2h2V0Zm0 4H8v2h2V4Z" />
+      </svg>
+    </span>
+  );
+}
+
+function MenuNavigation({ dutch, onOpenBrief, onOpenPitchdeck }: { dutch: boolean; onOpenBrief: () => void; onOpenPitchdeck: () => void }) {
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const serviceItems = dutch ? servicesNl : services;
+  return (
+    <nav className="replica-menu-nav" aria-label="Primary navigation">
+      <MenuRow href={dutch ? "/nl/werk/" : "/work/"} label={dutch ? "Werk" : "Work"} />
+      <div className={`replica-menu-services ${servicesOpen ? "is-open" : ""}`}>
+        <button className="replica-menu-row" onClick={() => setServicesOpen((value) => !value)} type="button" aria-expanded={servicesOpen}>
+          <PixelGlyph />
+          <span>{dutch ? "Wat wij doen" : "What we do"}</span>
+          <span className="replica-service-toggle" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+        </button>
+        <div className="replica-service-list">
+          <div>
+            {serviceItems.map((item) => <MenuRow child href={item.href} key={item.href} label={item.label} />)}
+          </div>
+        </div>
+      </div>
+      <MenuRow href={dutch ? "/nl/over-ons/" : "/about-us/"} label={dutch ? "Over ons" : "About us"} />
+      <MenuRow external href="https://lamalama.homerun.co/" label={dutch ? "Vacatures" : "Careers"} />
+      <MenuRow href={dutch ? "/nl/contact/" : "/contact/"} label="Contact" />
+
+      <div className="replica-menu-nav__pitchdeck">
+        <button className="replica-outline-button" onClick={onOpenPitchdeck} type="button">{dutch ? "Ons pitchdeck" : "Our pitchdeck"}</button>
+      </div>
+      <div className="replica-menu-nav__actions">
+        <a className="replica-solid-button" href="#cal">{dutch ? "Plan een gesprek" : "Schedule a call"}</a>
+        <button className="replica-solid-button" onClick={onOpenBrief} type="button">{dutch ? "Start een project" : "Start a project"}</button>
+      </div>
+    </nav>
+  );
+}
+
+function MenuRow({ child = false, external = false, href, label }: { child?: boolean; external?: boolean; href: string; label: string }) {
+  return (
+    <a className={`replica-menu-row ${child ? "is-child" : ""}`} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+      {child ? <span className="replica-menu-child-dot" aria-hidden="true" /> : null}
+      {!child && !external ? <PixelGlyph /> : null}
+      <span>{label}</span>
+      {external ? <ExternalGlyph /> : null}
+    </a>
+  );
+}
+
+type BriefData = {
+  projectTypes: string[];
+  name: string;
+  email: string;
+  company: string;
+  message: string;
+};
+
+const emptyBrief: BriefData = { projectTypes: [], name: "", email: "", company: "", message: "" };
+
+function ProjectBrief({ dutch, onCancel }: { dutch: boolean; onCancel: () => void }) {
+  const [step, setStep] = useState(0);
+  const [data, setData] = useState<BriefData>(emptyBrief);
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const fieldRefs = useRef<Array<HTMLDivElement | null>>([]);
+
+  const labels = dutch
+    ? ["Wat voor project?", "Wat is je naam?", "Je e-mailadres", "Hoe heet je bedrijf?", "Wat moeten we weten?"]
+    : ["What kind of project?", "What's your name?", "Your email", "What is your company's name?", "What should we know?"];
+
+  const validate = () => {
+    const valid = [data.projectTypes.length > 0, data.name.trim().length > 0, /^\S+@\S+\.\S+$/.test(data.email), true, data.message.trim().length > 0][step];
+    setError(valid ? "" : (dutch ? "Dit veld is verplicht" : step === 0 ? "Select at least one option" : "This field is required"));
+    return valid;
+  };
+
+  const moveTo = (next: number) => {
+    setStep(next);
+    setError("");
+    window.setTimeout(() => fieldRefs.current[next]?.scrollIntoView({ behavior: "smooth", block: "center" }), 40);
+  };
+
+  const advance = () => {
+    if (!validate()) return;
+    if (step === 4) {
+      setSubmitted(true);
+      scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    moveTo(step + 1);
+  };
+
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    advance();
+  };
+
+  if (submitted) {
+    return (
+      <div className="replica-brief replica-brief--message">
+        <div className="replica-brief__status is-success" />
+        <div><p>{dutch ? "Je hebt onze dag gemaakt." : "You just made our day."}</p><p>{dutch ? "We nemen snel contact op." : "Now let’s see what we can make together. We’ll be in touch."}</p></div>
+        <div className="replica-brief__buttons"><button className="replica-solid-button" onClick={onCancel} type="button">Close</button></div>
+      </div>
+    );
+  }
+
+  return (
+    <form className="replica-brief" onSubmit={onSubmit}>
+      <div className="replica-brief__progress"><i style={{ transform: `scaleX(${(step + 1) / 5})` }} /></div>
+      <div className="replica-brief__fields" ref={scrollRef}>
+        <div className={`replica-brief__field ${step === 0 ? "is-active" : ""}`} ref={(node) => { fieldRefs.current[0] = node; }}>
+          <span className="replica-brief__label">{labels[0]}</span>
+          <div className="replica-brief__choices">
+            {["Website", "Branding", "E-commerce", "Marketing"].map((type) => (
+              <label key={type}><input checked={data.projectTypes.includes(type)} onChange={() => setData((current) => ({ ...current, projectTypes: current.projectTypes.includes(type) ? current.projectTypes.filter((item) => item !== type) : [...current.projectTypes, type] }))} type="checkbox" /><span>{type}</span></label>
+            ))}
+          </div>
+          {step === 0 && error ? <small>{error}</small> : null}
+        </div>
+        <BriefInput active={step === 1} error={step === 1 ? error : ""} inputRef={(node) => { fieldRefs.current[1] = node; }} label={labels[1]} placeholder="Jane Doe" value={data.name} onChange={(value) => setData((current) => ({ ...current, name: value }))} />
+        <BriefInput active={step === 2} error={step === 2 ? error : ""} inputRef={(node) => { fieldRefs.current[2] = node; }} label={labels[2]} placeholder="you@company.com" type="email" value={data.email} onChange={(value) => setData((current) => ({ ...current, email: value }))} />
+        <BriefInput active={step === 3} inputRef={(node) => { fieldRefs.current[3] = node; }} label={`${labels[3]} ${dutch ? "(optioneel)" : "(optional)"}`} placeholder="Acme Inc." value={data.company} onChange={(value) => setData((current) => ({ ...current, company: value }))} />
+        <div className={`replica-brief__field ${step === 4 ? "is-active" : ""}`} ref={(node) => { fieldRefs.current[4] = node; }}>
+          <label className="replica-brief__label" htmlFor="brief-message">{labels[4]}</label>
+          <textarea id="brief-message" value={data.message} onChange={(event) => setData((current) => ({ ...current, message: event.target.value }))} placeholder="Goals, timeline, budget - whatever you've got" />
+          {step === 4 && error ? <small>{error}</small> : null}
+        </div>
+      </div>
+      <div className="replica-brief__buttons">
+        <button className="replica-outline-button" onClick={step === 0 ? onCancel : () => moveTo(step - 1)} type="button">{step === 0 ? "Cancel" : "Back"}</button>
+        <button className="replica-solid-button" type="submit">{step === 4 ? "Submit" : "Next"}</button>
+      </div>
+    </form>
+  );
+}
+
+function BriefInput({ active, error = "", inputRef, label, onChange, placeholder, type = "text", value }: { active: boolean; error?: string; inputRef: (node: HTMLDivElement | null) => void; label: string; onChange: (value: string) => void; placeholder: string; type?: string; value: string }) {
+  const id = `brief-${label.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+  return (
+    <div className={`replica-brief__field ${active ? "is-active" : ""}`} ref={inputRef}>
+      <label className="replica-brief__label" htmlFor={id}>{label}</label>
+      <input id={id} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} type={type} value={value} />
+      {error ? <small>{error}</small> : null}
+    </div>
+  );
+}
+
+function DesktopContactCard({ dutch }: { dutch: boolean }) {
+  return (
+    <a className="replica-contact-card" href={dutch ? "/nl/contact/" : "/contact/"}>
+      <span className="replica-contact-card__backdrop" />
+      <img src="/media/lars.jpg" alt="" />
+      <span>{dutch ? "Contact" : "Get in touch"}</span>
+    </a>
+  );
+}
+
+function BottomRail({ dutch, pathname, visible }: { dutch: boolean; pathname: string; visible: boolean }) {
+  const [time, setTime] = useState("--:--:--");
+  useEffect(() => {
+    const update = () => setTime(
+      new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+        timeZone: "Europe/Amsterdam",
+      }).format(new Date()).replaceAll(":", " : "),
+    );
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <div className={`replica-bottom-rail js-sticky-bar ${visible ? "is-visible" : ""}`}>
+      <div className="replica-bottom-rail__inner">
+        <span>20+ digital freaks</span>
+        <span>Amsterdam based</span>
+        <span className="replica-bottom-rail__clock">[ <i /> <span suppressHydrationWarning>{time}</span> ]</span>
+        <span className="replica-bottom-rail__follow">Follow us</span>
+        <a href="https://instagram.com/lamalamaNL" target="_blank" rel="noreferrer">instagram <SocialPlus /></a>
+        <a href="https://www.linkedin.com/company/lama-lama/" target="_blank" rel="noreferrer">linkedin <SocialPlus /></a>
+        <span className="replica-language-switch">
+          <a className={dutch ? "" : "is-muted"} href={localeHref(pathname, "nl")}>nl</a>
+          <a className="replica-language-switch__toggle" href={localeHref(pathname, dutch ? "en" : "nl")} aria-label={dutch ? "Switch to English" : "Switch to Nederlands"}><i className={dutch ? "" : "is-right"} /></a>
+          <a className={dutch ? "is-muted" : ""} href={localeHref(pathname, "en")}>en</a>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function SocialPlus() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 7 7" width="7" height="7">
+      <path fill="currentColor" d="M3 0h1v7H3z" />
+      <path fill="currentColor" d="M7 3v1H0V3z" />
+    </svg>
+  );
+}
+
+function OverlayClose({ onClick, label }: { onClick: () => void; label: string }) {
+  return <button className="replica-overlay-close" onClick={onClick} type="button" aria-label={label}><i /><i /></button>;
+}
+
+function ShowreelOverlay() {
+  const actions = useSiteActions();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const progressRef = useRef<HTMLButtonElement>(null);
+  const hideTimer = useRef<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [controlsVisible, setControlsVisible] = useState(true);
+
+  const showControls = useCallback(() => {
+    setControlsVisible(true);
+    if (hideTimer.current) window.clearTimeout(hideTimer.current);
+    hideTimer.current = window.setTimeout(() => setControlsVisible(false), 2000);
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.currentTime = 0;
+    video.muted = false;
+    setMuted(false);
+    void video.play().catch(() => setPlaying(false));
+    showControls();
+    return () => {
+      if (hideTimer.current) window.clearTimeout(hideTimer.current);
+      video.pause();
+    };
+  }, [showControls]);
+
+  const togglePlaying = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) void video.play(); else video.pause();
+    showControls();
+  };
+
+  const toggleMute = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !video.muted;
+    setMuted(video.muted);
+    showControls();
+  };
+
+  const seek = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    const video = videoRef.current;
+    const line = progressRef.current;
+    if (!video || !line || !duration) return;
+    const bounds = line.getBoundingClientRect();
+    video.currentTime = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width)) * duration;
+  };
+
+  return (
+    <section className={`replica-video-modal ${controlsVisible ? "show-controls" : ""}`} role="dialog" aria-modal="true" aria-label="Lama Lama showreel" onMouseMove={showControls}>
+      <video
+        className="replica-video-modal__video"
+        onClick={togglePlaying}
+        onDurationChange={(event) => setDuration(event.currentTarget.duration || 0)}
+        onEnded={() => setPlaying(false)}
+        onPause={() => setPlaying(false)}
+        onPlay={() => setPlaying(true)}
+        onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)}
+        playsInline
+        preload="metadata"
+        ref={videoRef}
+        src="/Showreel.mp4"
       >
-        <div className="pitchdeck__copy">
-          <span className="eyebrow">{String(index + 1).padStart(2, "0")} / {slide.label}</span>
-          <h2>{slide.title}</h2>
-          <p>{slide.copy}</p>
+        <track kind="captions" label="English captions" src="data:text/vtt,WEBVTT%0A%0A" srcLang="en" />
+      </video>
+      <OverlayClose label="Close video" onClick={actions.close} />
+      <div className="replica-video-controls">
+        <button className="replica-video-controls__progress" onClick={seek} ref={progressRef} type="button" aria-label="Seek video"><i style={{ transform: `scaleX(${duration ? current / duration : 0})` }} /></button>
+        <div className="replica-video-controls__left">
+          <button onClick={togglePlaying} type="button">{playing ? "Pause" : "Play"}</button>
+          <span>[ <i /> {formatTime(current)} ] {formatTime(duration)}</span>
         </div>
-        <img src={slide.media} alt={slide.imageAlt} />
+        <button onClick={toggleMute} type="button">{muted ? "Unmute" : "Mute"}</button>
       </div>
-      <div className="pitchdeck__tabs" role="tablist" aria-label="Pitchdeck slides">
-        {deckSlides.map((item, slideIndex) => (
-          <button
-            key={item.label}
-            id={`pitchdeck-tab-${slideIndex}`}
-            className={slideIndex === index ? "is-active" : ""}
-            onClick={() => setIndex(slideIndex)}
-            onKeyDown={(event) => selectTabFromKey(event, slideIndex)}
-            role="tab"
-            aria-selected={slideIndex === index}
-            aria-controls="pitchdeck-panel"
-            tabIndex={slideIndex === index ? 0 : -1}
-            ref={(element) => {
-              tabRefs.current[slideIndex] = element;
-            }}
-            type="button"
-          >
-            <span>{String(slideIndex + 1).padStart(2, "0")}</span>
-            {item.label}
+    </section>
+  );
+}
+
+function formatTime(seconds: number) {
+  if (!Number.isFinite(seconds)) return "0:00";
+  const whole = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
+function PitchdeckOverlay() {
+  const actions = useSiteActions();
+  const [index, setIndex] = useState(0);
+  const [thumbnailsOpen, setThumbnailsOpen] = useState(true);
+  const thumbnailsInteracted = useRef(false);
+  const thumbnailsRef = useRef<HTMLDivElement>(null);
+  const wheelLocked = useRef(false);
+  const touchStart = useRef(0);
+
+  const goTo = useCallback((next: number) => {
+    const clamped = Math.max(0, Math.min(deckTabs.length - 1, next));
+    setIndex(clamped);
+    if (clamped === deckTabs.length - 1) setThumbnailsOpen(true);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") goTo(index + 1);
+      if (event.key === "ArrowLeft" || event.key === "ArrowUp") goTo(index - 1);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [goTo, index]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (!thumbnailsInteracted.current) setThumbnailsOpen(false);
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const onWheel = (event: ReactWheelEvent<HTMLElement>) => {
+    if (wheelLocked.current || Math.abs(event.deltaY) < 20) return;
+    wheelLocked.current = true;
+    goTo(index + (event.deltaY > 0 ? 1 : -1));
+    window.setTimeout(() => { wheelLocked.current = false; }, 550);
+  };
+
+  const selectThumbnail = (tabIndex: number) => {
+    thumbnailsInteracted.current = true;
+    setThumbnailsOpen(true);
+    goTo(tabIndex);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const rail = thumbnailsRef.current;
+        const button = rail?.querySelectorAll<HTMLButtonElement>("button")[tabIndex];
+        if (!rail || !button || !window.matchMedia("(max-width: 999px)").matches) return;
+        rail.scrollTo({ left: Math.max(0, button.offsetLeft - 8), behavior: "smooth" });
+      });
+    });
+  };
+
+  const style = {
+    "--deck-index": index,
+    "--deck-x": `calc(-${index * 100}% - ${index * 8}px)`,
+    "--deck-y": `calc(-${index * 100}% - ${index * 16}px)`,
+  } as CSSProperties;
+  return (
+    <section className={`replica-pitchdeck ${thumbnailsOpen ? "thumbs-open" : "thumbs-closed"}`} role="dialog" aria-modal="true" aria-label="Lama Lama pitchdeck" onWheel={onWheel} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? 0; }} onTouchEnd={(event) => { const end = event.changedTouches[0]?.clientX ?? 0; if (Math.abs(end - touchStart.current) > 40) goTo(index + (end < touchStart.current ? 1 : -1)); }}>
+      <div className="replica-pitchdeck__backdrop" />
+      <button className="replica-pitchdeck__list-toggle" onClick={() => { thumbnailsInteracted.current = true; setThumbnailsOpen((value) => !value); }} type="button" aria-label="Toggle slide list"><span /><span /><span /></button>
+      <OverlayClose label="Close pitchdeck" onClick={actions.close} />
+      <div className="replica-pitchdeck__viewport">
+        <div className="replica-pitchdeck__track" style={style}>
+          <SourcePitchdeckSlides />
+        </div>
+      </div>
+      <div className="replica-pitchdeck__thumbs" ref={thumbnailsRef} role="tablist" aria-label="Pitchdeck slides">
+        {deckTabs.map((tab, tabIndex) => (
+          <button className={`ll-slide-thumbnail ${tabIndex === index ? "is-active active" : ""}`} key={tab.label} onClick={() => selectThumbnail(tabIndex)} role="tab" aria-selected={tabIndex === index} type="button">
+            <img className="ll-part--img" src={tab.image} alt="" /><span>{tab.label}</span>
           </button>
         ))}
       </div>
@@ -376,224 +695,21 @@ function PitchdeckOverlay() {
   );
 }
 
-const projectTypes = ["Website", "Branding", "E-commerce", "Marketing"];
-
-function ProjectBriefOverlay() {
-  const [step, setStep] = useState(0);
-  const [projectType, setProjectType] = useState("");
-  const [brief, setBrief] = useState({ name: "", email: "", company: "", message: "" });
-  const [submitted, setSubmitted] = useState(false);
-  const actions = useSiteActions();
-  const dialogRef = useRef<HTMLElement>(null);
-  const successRef = useRef<HTMLDivElement>(null);
-  const fieldRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    dialogRef.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    if (submitted) successRef.current?.focus();
-  }, [submitted]);
-
-  useEffect(() => {
-    if (!submitted) fieldRef.current?.focus();
-  }, [step, submitted]);
-
-  const stepIsComplete =
-    step === 0
-      ? Boolean(projectType)
-      : step === 1
-        ? Boolean(brief.name.trim())
-        : step === 2
-          ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(brief.email)
-          : step === 3
-            ? true
-            : Boolean(brief.message.trim());
-
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!stepIsComplete) return;
-    if (step < 4) {
-      setStep((value) => value + 1);
-      return;
-    }
-    setSubmitted(true);
-  };
-
-  return (
-    <section
-      className="overlay brief-overlay theme-light"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Start a project"
-      ref={dialogRef}
-      tabIndex={-1}
-    >
-      <div className="brief-overlay__top">
-        <span className="eyebrow">[ Brief us something ]</span>
-        <span>{String(step + 1).padStart(2, "0")} / 05</span>
-        <OverlayClose label="Close project brief" />
-      </div>
-      {submitted ? (
-        <div className="brief-success" role="status" tabIndex={-1} ref={successRef}>
-          <span className="eyebrow">[ Sent with heart ]</span>
-          <h2>You just made our day.</h2>
-          <p>Now let’s see what we can make together. We’ll be in touch.</p>
-          <OpenProjectButton className="text-link" onClickOverride={() => window.location.assign("/")}>
-            Back home ↗
-          </OpenProjectButton>
-        </div>
-      ) : (
-        <form className="brief-form" onSubmit={submit}>
-          {step === 0 ? (
-            <fieldset>
-              <legend>What kind of project?</legend>
-              <div className="project-type-grid">
-                {projectTypes.map((type, index) => (
-                  <label className={projectType === type ? "is-selected" : ""} key={type}>
-                    <input
-                      type="radio"
-                      name="projectType"
-                      value={type}
-                      checked={projectType === type}
-                      onChange={() => setProjectType(type)}
-                      ref={index === 0 ? fieldRef : undefined}
-                    />
-                    <span>{type}</span>
-                    <span aria-hidden="true">{projectType === type ? "−" : "+"}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          ) : null}
-          {step === 1 ? (
-            <div className="brief-fields">
-              <label>
-                <span>What’s your name?</span>
-                <input
-                  name="name"
-                  placeholder="Jane Doe"
-                  value={brief.name}
-                  onChange={(event) => setBrief((value) => ({ ...value, name: event.target.value }))}
-                  autoComplete="name"
-                  ref={fieldRef}
-                  required
-                />
-              </label>
-            </div>
-          ) : null}
-          {step === 2 ? (
-            <div className="brief-fields">
-              <label>
-                <span>Your email</span>
-                <input
-                  name="email"
-                  type="email"
-                  placeholder="you@company.com"
-                  value={brief.email}
-                  onChange={(event) => setBrief((value) => ({ ...value, email: event.target.value }))}
-                  autoComplete="email"
-                  ref={fieldRef}
-                  required
-                />
-              </label>
-            </div>
-          ) : null}
-          {step === 3 ? (
-            <div className="brief-fields">
-              <label>
-                <span>Company name <small>(optional)</small></span>
-                <input
-                  name="company"
-                  placeholder="Acme Inc."
-                  value={brief.company}
-                  onChange={(event) => setBrief((value) => ({ ...value, company: event.target.value }))}
-                  autoComplete="organization"
-                  ref={fieldRef}
-                />
-              </label>
-            </div>
-          ) : null}
-          {step === 4 ? (
-            <label className="brief-message">
-              <span>What should we know?</span>
-              <textarea
-                name="message"
-                placeholder="Ambition, timing, context—give us the good stuff."
-                value={brief.message}
-                onChange={(event) => setBrief((value) => ({ ...value, message: event.target.value }))}
-                ref={fieldRef}
-                required
-              />
-            </label>
-          ) : null}
-          <div className="brief-form__actions">
-            <button type="button" onClick={() => (step === 0 ? actions.close() : setStep((value) => value - 1))}>
-              {step === 0 ? "Cancel" : "Back"}
-            </button>
-            {step < 4 ? (
-              <button type="submit" disabled={!stepIsComplete}>
-                Next ↗
-              </button>
-            ) : (
-              <button type="submit" disabled={!stepIsComplete}>Get in touch ↗</button>
-            )}
-          </div>
-        </form>
-      )}
-    </section>
-  );
+function SourcePitchdeckSlides() {
+  return pitchdeckSlidesMarkup.map((markup, index) => (
+    <div
+      className="replica-source-deck-slot"
+      dangerouslySetInnerHTML={{ __html: markup }}
+      key={deckTabs[index]?.label ?? index}
+    />
+  ));
 }
-
-function ReelOverlay() {
-  const [playing, setPlaying] = useState(true);
-  const [muted, setMuted] = useState(true);
-  return (
-    <section className={`overlay reel-overlay ${playing ? "is-playing" : ""}`} role="dialog" aria-modal="true" aria-label="This is us">
-      <img src="/media/all-in.jpg" alt="Abstract red fluid artwork with the words All in or nothing" />
-      <div className="reel-overlay__shade" />
-      <div className="reel-overlay__top">
-        <span className="eyebrow">[ This is us ]</span>
-        <OverlayClose label="Close video" />
-      </div>
-      <div className="reel-overlay__center">
-        <p>20+ digital freaks</p>
-        <h2>Full heart.<br />No shortcuts.</h2>
-        <p>Amsterdam based</p>
-      </div>
-      <div className="reel-controls">
-        <button onClick={() => setPlaying(!playing)} type="button">{playing ? "Pause" : "Play"}</button>
-        <div className="reel-progress"><span /></div>
-        <span>[ 0:00 ] 1:03</span>
-        <button onClick={() => setMuted(!muted)} type="button">{muted ? "Unmute" : "Mute"}</button>
-      </div>
-    </section>
-  );
-}
-
-export function OpenProjectButton({
-  children = "Start a project",
-  className = "",
-  onClickOverride,
-}: {
-  children?: ReactNode;
-  className?: string;
-  onClickOverride?: () => void;
-}) {
+export function OpenProjectButton({ children = "Start a project", className = "", onClickOverride }: { children?: ReactNode; className?: string; onClickOverride?: () => void }) {
   const actions = useSiteActions();
-  return (
-    <button className={className} onClick={onClickOverride ?? (() => actions.open("brief"))} type="button">
-      {children}
-    </button>
-  );
+  return <button className={className} onClick={onClickOverride ?? (() => actions.open("brief"))} type="button">{children}</button>;
 }
 
 export function OpenPitchdeckButton({ children = "Our pitchdeck", className = "" }: { children?: ReactNode; className?: string }) {
   const actions = useSiteActions();
-  return (
-    <button className={className} onClick={() => actions.open("pitchdeck")} type="button">
-      {children}
-    </button>
-  );
+  return <button className={className} onClick={() => actions.open("pitchdeck")} type="button">{children}</button>;
 }
