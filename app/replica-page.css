@@ -297,6 +297,61 @@
   transition: none;
 }
 
+/* The work filter owns a manual character reveal on the source site. Its fixed
+   position sits below the generic 85%-viewport trigger, so it uses the same
+   character-only treatment as case tags instead of a clip/fade entrance. */
+.source-page
+  .js-work-categories
+  [data-replica-reveal="mono"].is-replica-reveal-pending,
+.source-page
+  .js-work-categories
+  [data-replica-reveal="mono"].is-replica-revealed {
+  clip-path: none;
+  opacity: 1 !important;
+  transition: none;
+}
+
+.source-page .js-work-categories .js-active-item {
+  transition: opacity .15s cubic-bezier(.16, 1, .3, 1);
+}
+
+.source-page
+  .js-work-categories
+  .js-tag-item[data-replica-active="true"]
+  .js-active-item {
+  opacity: 1 !important;
+}
+
+.source-page
+  .js-work-categories
+  .js-tag-item[data-replica-active="false"]:focus-visible
+  .js-active-item {
+  opacity: 1 !important;
+}
+
+.source-page
+  .js-work-categories
+  .js-tag-item[data-replica-active="true"]:focus-visible
+  .js-active-item {
+  opacity: 0 !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .source-page
+    .js-work-categories
+    .js-tag-item[data-replica-active="false"]:hover
+    .js-active-item {
+    opacity: 1 !important;
+  }
+
+  .source-page
+    .js-work-categories
+    .js-tag-item[data-replica-active="true"]:hover
+    .js-active-item {
+    opacity: 0 !important;
+  }
+}
+
 .source-page [data-replica-reveal="media"].is-replica-reveal-pending {
   opacity: 0 !important;
   transition: opacity .65s cubic-bezier(.16, 1, .3, 1) var(--replica-reveal-delay, 0s);
