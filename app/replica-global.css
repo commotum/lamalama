@@ -2357,3 +2357,288 @@ body.overlay-open {
     animation-play-state: paused;
   }
 }
+
+/* Source-shaped pitchdeck shell and controller. Slide interiors remain the
+   captured production components in source.css. */
+.replica-pitchdeck {
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: visible;
+}
+
+.replica-pitchdeck.is-opening {
+  pointer-events: auto;
+}
+
+.replica-pitchdeck.is-closing {
+  pointer-events: none;
+}
+
+.replica-pitchdeck .replica-pitchdeck__backdrop {
+  backdrop-filter: blur(64px);
+  background: rgba(0, 0, 0, .8);
+}
+
+.replica-pitchdeck .replica-pitchdeck__wrapper {
+  transition-duration: 500ms;
+  transition-property: width;
+  transition-timing-function: cubic-bezier(.16, 1, .3, 1);
+}
+
+.replica-pitchdeck.thumbs-open .replica-pitchdeck__wrapper {
+  transition-duration: 750ms;
+}
+
+.replica-pitchdeck .replica-pitchdeck__slides {
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(.16, 1, .3, 1);
+  will-change: transform;
+}
+
+.replica-pitchdeck .js-pitchdeck-slide {
+  flex-shrink: 0;
+}
+
+.replica-pitchdeck .ll-part--img,
+.replica-pitchdeck .ll-part--video {
+  opacity: 1 !important;
+}
+
+.replica-pitchdeck .js-marquee-container {
+  animation: replica-source-deck-marquee 24s linear infinite;
+}
+
+.replica-pitchdeck .replica-pitchdeck__open-thumbnails {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: 500ms;
+  transition-property: opacity, visibility;
+  transition-timing-function: cubic-bezier(.16, 1, .3, 1);
+  visibility: visible;
+}
+
+.replica-pitchdeck.thumbs-open .replica-pitchdeck__open-thumbnails {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 750ms;
+  visibility: hidden;
+}
+
+.replica-pitchdeck .replica-pitchdeck__toggle-thumbnails .js-mini-bar,
+.replica-pitchdeck .replica-pitchdeck__toggle-thumbnails .js-bottom-bar {
+  transform-box: fill-box;
+}
+
+.replica-pitchdeck .replica-pitchdeck__toggle-thumbnails .js-mini-bar {
+  transform: scaleX(1);
+  transform-origin: right center;
+  transition: transform 250ms cubic-bezier(.165, .84, .44, 1);
+}
+
+.replica-pitchdeck .replica-pitchdeck__toggle-thumbnails .js-mini-bar:nth-of-type(2) {
+  transition-delay: 50ms;
+}
+
+.replica-pitchdeck .replica-pitchdeck__toggle-thumbnails .js-mini-bar:nth-of-type(3) {
+  transition-delay: 100ms;
+}
+
+.replica-pitchdeck .replica-pitchdeck__toggle-thumbnails .js-bottom-bar {
+  opacity: 1;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 350ms cubic-bezier(.165, .84, .44, 1);
+}
+
+.replica-pitchdeck.thumbs-open .replica-pitchdeck__toggle-thumbnails .js-mini-bar {
+  transform: scaleX(0);
+}
+
+.replica-pitchdeck.thumbs-open .replica-pitchdeck__toggle-thumbnails .js-bottom-bar {
+  transform: scaleX(1);
+  transition-delay: 350ms;
+}
+
+.replica-pitchdeck.thumbs-closed .replica-pitchdeck__toggle-thumbnails .js-mini-bar {
+  transform: scaleX(1);
+  transition-delay: 350ms;
+}
+
+.replica-pitchdeck.thumbs-closed .replica-pitchdeck__toggle-thumbnails .js-mini-bar:nth-of-type(2) {
+  transition-delay: 400ms;
+}
+
+.replica-pitchdeck.thumbs-closed .replica-pitchdeck__toggle-thumbnails .js-mini-bar:nth-of-type(3) {
+  transition-delay: 450ms;
+}
+
+.replica-pitchdeck.thumbs-closed .replica-pitchdeck__toggle-thumbnails .js-bottom-bar {
+  transform: scaleX(0);
+  transition-delay: 0ms;
+}
+
+@media (min-width: 1000px) {
+  .replica-pitchdeck .replica-pitchdeck__wrapper {
+    width: 100%;
+  }
+
+  .replica-pitchdeck.thumbs-open .replica-pitchdeck__wrapper {
+    width: calc(100% - var(--replica-pitchdeck-rail-width, 11.5rem));
+  }
+
+  .replica-pitchdeck .replica-pitchdeck__thumbs,
+  .replica-pitchdeck.thumbs-closed .replica-pitchdeck__thumbs {
+    align-items: stretch;
+    bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    height: auto;
+    left: 1rem;
+    min-width: 10.3125rem;
+    overflow: hidden;
+    padding: 0 1rem 0 0;
+    position: absolute;
+    right: auto;
+    top: 1rem;
+    transform: translateX(-100%);
+    transition: transform 500ms cubic-bezier(.16, 1, .3, 1);
+    width: 11.5rem;
+  }
+
+  .replica-pitchdeck.thumbs-open .replica-pitchdeck__thumbs {
+    transform: translateX(0);
+    transition-duration: 750ms;
+  }
+
+  .replica-pitchdeck.is-opening.thumbs-open .replica-pitchdeck__wrapper {
+    animation: replica-pitchdeck-wrapper-open 750ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+
+  .replica-pitchdeck.is-opening.thumbs-open .replica-pitchdeck__thumbs {
+    animation: replica-pitchdeck-rail-open 750ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+
+  .replica-pitchdeck .replica-pitchdeck__thumbs button,
+  .replica-pitchdeck.thumbs-closed .replica-pitchdeck__thumbs button {
+    flex: 0 0 3.125rem;
+    gap: 1.25rem;
+    height: 3.125rem;
+    min-height: 3.125rem;
+    padding: .6875rem 1.5rem .6875rem .75rem !important;
+    width: 10.5rem;
+  }
+
+  .replica-pitchdeck .replica-pitchdeck__thumbs button img {
+    flex-basis: 1.75rem;
+    height: 1.75rem;
+    width: 1.75rem !important;
+  }
+
+  .replica-pitchdeck .replica-pitchdeck__thumbs button span {
+    font-size: .625rem;
+  }
+
+  @keyframes replica-pitchdeck-wrapper-open {
+    from { width: 100%; }
+    to { width: calc(100% - var(--replica-pitchdeck-rail-width, 11.5rem)); }
+  }
+
+  @keyframes replica-pitchdeck-rail-open {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
+}
+
+@media (max-width: 999px) {
+  .replica-pitchdeck .ll-slides-container {
+    flex: 0 0 auto;
+    transition: none;
+  }
+
+  .replica-pitchdeck .replica-pitchdeck__wrapper {
+    width: 100%;
+  }
+
+  .replica-pitchdeck .replica-pitchdeck__thumbs,
+  .replica-pitchdeck.thumbs-closed .replica-pitchdeck__thumbs {
+    bottom: auto;
+    flex-shrink: 0;
+    left: auto;
+    overflow-x: auto;
+    position: relative;
+    right: auto;
+    top: auto;
+    transform: none;
+    transition: none;
+    width: 100%;
+  }
+
+  .replica-pitchdeck .replica-pitchdeck__thumbs:not(.--closed) {
+    align-items: center;
+    display: grid;
+    gap: 4px;
+    grid-auto-columns: minmax(max-content, 1fr);
+    grid-auto-flow: column;
+    height: 56px;
+    padding: 0 0 8px;
+  }
+
+  .replica-pitchdeck .replica-pitchdeck__thumbs:not(.--closed) button {
+    flex: none;
+    height: 48px;
+    min-height: 48px;
+    min-width: 0;
+    transition: none;
+    width: auto;
+  }
+
+  .replica-pitchdeck .replica-pitchdeck__thumbs.--closed {
+    align-items: flex-start;
+    display: grid;
+    gap: 4px;
+    grid-auto-columns: minmax(max-content, 1fr);
+    grid-auto-flow: column;
+    height: 24px;
+    padding: 7px 8px 8px;
+  }
+
+  .replica-pitchdeck .replica-pitchdeck__thumbs.--closed button,
+  .replica-pitchdeck .replica-pitchdeck__thumbs.--closed button.is-active {
+    flex: none;
+    grid-column: span 1 / span 1;
+    height: 2px;
+    margin: 0;
+    min-height: 2px;
+    min-width: 36px;
+    padding: 0 !important;
+    transition: none;
+    width: 36px;
+  }
+
+  .replica-pitchdeck .replica-pitchdeck__thumbs.--closed button.is-active {
+    grid-column: span 2 / span 2;
+  }
+
+  .replica-pitchdeck.is-flipping-thumbnails .replica-pitchdeck__thumbs {
+    overflow: visible;
+  }
+}
+
+/* Production's controller switches input modes above 1000px, while its
+   layout media query switches at 1000px. Preserve that one-pixel edge case. */
+@media (width: 1000px) {
+  .replica-pitchdeck .replica-pitchdeck__wrapper,
+  .replica-pitchdeck.thumbs-open .replica-pitchdeck__wrapper {
+    animation: none;
+    width: 100%;
+  }
+
+  .replica-pitchdeck .replica-pitchdeck__thumbs,
+  .replica-pitchdeck.thumbs-closed .replica-pitchdeck__thumbs,
+  .replica-pitchdeck.thumbs-open .replica-pitchdeck__thumbs {
+    animation: none;
+    transform: translateX(0);
+  }
+}

@@ -245,7 +245,7 @@ function createVisualAnimator(reducedMotion: boolean) {
 
 type SourceButtonController = {
   element: HTMLElement;
-  enter: () => void;
+  enter: (force?: boolean) => void;
   destroy: () => void;
 };
 
@@ -374,8 +374,8 @@ function createButtonController(
 
   return {
     element,
-    enter() {
-      if (entered) return;
+    enter(force = false) {
+      if (entered && !force) return;
       entered = true;
       primaryReveal?.show();
     },
@@ -505,8 +505,8 @@ function createContactCardController(
 
   return {
     element,
-    enter() {
-      if (entered) return;
+    enter(force = false) {
+      if (entered && !force) return;
       entered = true;
       primaryReveal.show();
     },
@@ -593,8 +593,8 @@ function createLabelButtonController(
 
   return {
     element,
-    enter() {
-      if (entered) return;
+    enter(force = false) {
+      if (entered && !force) return;
       entered = true;
       primaryReveal.show();
       animateVisual(plus, { opacity: 1, rotate: 0 }, 650, 0, EXPO_OUT);
@@ -642,8 +642,8 @@ function createLanguageSwitchController(
 
   return {
     element,
-    enter() {
-      if (entered) return;
+    enter(force = false) {
+      if (entered && !force) return;
       entered = true;
       firstReveal.show();
       secondReveal.show();
@@ -1058,7 +1058,10 @@ function enhanceContactPreview(root: HTMLElement): Cleanup {
  * Recreates the source site's shared button and Work-filter controllers for a
  * captured page or a portable replica fragment.
  */
-export function enhanceSourceButtons(root: HTMLElement) {
+export function enhanceSourceButtons(
+  root: HTMLElement,
+  options: { manualEntry?: boolean } = {},
+) {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const visualAnimator = createVisualAnimator(reducedMotion);
   const pageControlCleanups = [
@@ -1118,6 +1121,15 @@ export function enhanceSourceButtons(root: HTMLElement) {
     )
     .filter((controller): controller is FilterController => Boolean(controller));
 
+  const enterWithin = (scope: HTMLElement, force = true) => {
+    for (const controller of entryControllers) {
+      if (controller.element === scope || scope.contains(controller.element)) {
+        controller.enter(force);
+        observer?.unobserve(controller.element);
+      }
+    }
+  };
+
   const scroller = root.querySelector<HTMLElement>(".ll-scroller") ?? root;
   let observer: IntersectionObserver | null = null;
   let startFrame = 0;
@@ -1172,9 +1184,13 @@ export function enhanceSourceButtons(root: HTMLElement) {
     startFrame = 0;
     start();
   };
-  startFrame = requestAnimationFrame(waitForLoader);
+  if (options.manualEntry) {
+    for (const controller of filterControllers) controller.enter();
+  } else {
+    startFrame = requestAnimationFrame(waitForLoader);
+  }
 
-  return () => {
+  const cleanup = () => {
     active = false;
     if (startFrame) cancelAnimationFrame(startFrame);
     observer?.disconnect();
@@ -1184,4 +1200,6 @@ export function enhanceSourceButtons(root: HTMLElement) {
     for (const cleanup of iconButtonCleanups) cleanup();
     visualAnimator.destroy();
   };
+  cleanup.enterWithin = enterWithin;
+  return cleanup;
 }

@@ -10,7 +10,6 @@ import {
   type FormEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
-  type WheelEvent as ReactWheelEvent,
   useCallback,
   useContext,
   useEffect,
@@ -69,6 +68,10 @@ const deckTabs = [
   { label: "Let's talk", image: "/media/lets-talk-1.jpg" },
 ] as const;
 
+const pitchdeckSlidesInnerHtml = {
+  __html: pitchdeckSlidesMarkup.join(""),
+};
+
 function localeHref(pathname: string, locale: "en" | "nl") {
   if (locale === "en") {
     if (pathname === "/nl" || pathname === "/nl/") return "/";
@@ -97,6 +100,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMode, setMenuMode] = useState<MenuMode>("navigation");
   const [overlay, setOverlay] = useState<FullscreenOverlay>(null);
+  const [overlayClosing, setOverlayClosing] = useState(false);
+  const [pitchdeckIndex, setPitchdeckIndex] = useState(0);
+  const [pitchdeckHashOpening, setPitchdeckHashOpening] = useState(false);
+  const pendingMenuMode = useRef<MenuMode | null>(null);
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [bottomRailVisible, setBottomRailVisible] = useState(false);
@@ -121,6 +128,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
   }, []);
 
   const close = useCallback(() => {
+    if (overlay === "pitchdeck") {
+      pendingMenuMode.current = null;
+      const url = new URL(window.location.href);
+      if (url.hash === "#pitchdeck") {
+        url.hash = "";
+        window.history.replaceState(null, "", url);
+      }
+      setOverlayClosing(true);
+      return;
+    }
     if (overlay) {
       setOverlay(null);
       return;
@@ -136,13 +153,65 @@ export function SiteShell({ children }: { children: ReactNode }) {
     if (name === "pitchdeck" || name === "reel") {
       setMenuOpen(false);
       setMenuMode("navigation");
+      setOverlayClosing(false);
+      setPitchdeckHashOpening(false);
       setOverlay(name);
+      if (name === "pitchdeck") {
+        const url = new URL(window.location.href);
+        if (url.hash !== "#pitchdeck") {
+          url.hash = "pitchdeck";
+          window.history.replaceState(null, "", url);
+        }
+      }
+      return;
+    }
+    if (overlay === "pitchdeck") {
+      pendingMenuMode.current = name === "brief" ? "brief" : "navigation";
+      const url = new URL(window.location.href);
+      if (url.hash === "#pitchdeck") {
+        url.hash = "";
+        window.history.replaceState(null, "", url);
+      }
+      setOverlayClosing(true);
       return;
     }
     setOverlay(null);
     setMenuOpen(true);
     setMenuMode(name === "brief" ? "brief" : "navigation");
-  }, []);
+  }, [overlay]);
+
+  useEffect(() => {
+    if (!overlayClosing) return;
+    const timer = window.setTimeout(() => {
+      setOverlay(null);
+      setOverlayClosing(false);
+      if (pendingMenuMode.current) {
+        setMenuMode(pendingMenuMode.current);
+        setMenuOpen(true);
+        pendingMenuMode.current = null;
+      }
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [overlayClosing]);
+
+  useEffect(() => {
+    const syncPitchdeckHash = () => {
+      if (window.location.hash === "#pitchdeck") {
+        if (!loading && overlay !== "pitchdeck") {
+          setMenuOpen(false);
+          setMenuMode("navigation");
+          setOverlayClosing(false);
+          setPitchdeckHashOpening(true);
+          setOverlay("pitchdeck");
+        }
+      } else if (overlay === "pitchdeck" && !overlayClosing) {
+        close();
+      }
+    };
+    window.addEventListener("hashchange", syncPitchdeckHash);
+    syncPitchdeckHash();
+    return () => window.removeEventListener("hashchange", syncPitchdeckHash);
+  }, [close, loading, open, overlay, overlayClosing]);
 
   useEffect(() => {
     const openFromSourcePage = (event: Event) => {
@@ -180,7 +249,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     const shellOpen = menuOpen || overlay !== null;
     document.body.classList.toggle("overlay-open", shellOpen);
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" && shellOpen) close();
+      if (event.key === "Escape" && shellOpen && overlay !== "pitchdeck") close();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
@@ -212,7 +281,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <div id="content" className="replica-content">{children}</div>
         <BottomRail dutch={dutch} pathname={pathname} visible={bottomRailVisible} />
         {overlay === "reel" ? <ShowreelOverlay /> : null}
-        {overlay === "pitchdeck" ? <PitchdeckOverlay /> : null}
+        {overlay === "pitchdeck" ? (
+          <PitchdeckOverlay
+            closing={overlayClosing}
+            hashOpening={pitchdeckHashOpening}
+            initialIndex={pitchdeckIndex}
+            onIndexChange={setPitchdeckIndex}
+          />
+        ) : null}
       </div>
     </SiteActionsContext.Provider>
   );
@@ -795,18 +871,73 @@ function OverlayClose({ onClick, label }: { onClick: () => void; label: string }
   );
 }
 
-function PitchdeckListGlyph({ hover = false }: { hover?: boolean }) {
-  return (
-    <span className={`replica-pitchdeck__list-glyph ${hover ? "replica-pitchdeck__list-glyph--hover js-icon-hover" : "js-icon"}`}>
-      <svg aria-hidden="true" viewBox="0 0 16 8">
-        <rect height="2" width="16" x="0" y="0" />
-        <rect height="2" width="16" x="0" y="3" />
-        <rect className="js-mini-bar" height="2" width="4" x="0" y="6" />
-        <rect className="js-mini-bar" height="2" width="4" x="6" y="6" />
-        <rect className="js-mini-bar" height="2" width="4" x="12" y="6" />
-        <rect className="js-bottom-bar" height="2" width="16" x="0" y="6" />
+function PitchdeckIconGlyph({ kind }: { kind: "list" | "toggle" | "close" }) {
+  if (kind === "close") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 20 20">
+        <path fill="currentColor" d="M4 15.314 15.314 4l1.414 1.414L5.414 16.728z" />
+        <path fill="currentColor" d="M16.729 15.314 5.415 4 4 5.414l11.313 11.314z" />
       </svg>
-    </span>
+    );
+  }
+  if (kind === "list") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 20 20">
+        <path fill="currentColor" d="M8 4h10v2H8zM8 9h10v2H8zM8 14h10v2H8zM6 4H2v2h4zM6 9H2v2h4zM6 14H2v2h4z" />
+      </svg>
+    );
+  }
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20">
+      <rect className="js-mini-bar" x="2" y="14" width="4" height="2" fill="currentColor" />
+      <rect className="js-mini-bar" x="8" y="14" width="4" height="2" fill="currentColor" />
+      <rect className="js-mini-bar" x="14" y="14" width="4" height="2" fill="currentColor" />
+      <rect width="16" height="2" transform="matrix(1 0 0 -1 2 6)" fill="currentColor" />
+      <rect width="16" height="2" transform="matrix(1 0 0 -1 2 11)" fill="currentColor" />
+      <rect className="js-bottom-bar" x="2" y="14" width="16" height="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+function PitchdeckIconButton({
+  className,
+  expanded,
+  kind,
+  label,
+  onClick,
+  onMouseEnter,
+  preventHover = false,
+}: {
+  className: string;
+  expanded?: boolean;
+  kind: "list" | "toggle" | "close";
+  label: string;
+  onClick: () => void;
+  onMouseEnter?: () => void;
+  preventHover?: boolean;
+}) {
+  return (
+    <button
+      aria-expanded={expanded}
+      aria-label={label}
+      className={`flex items-center justify-center w-12 h-12 ll-part--buttons-icon z-10 mix-blend-exclusion text-white ${className}`}
+      data-component="parts/buttons/icon"
+      data-prevent-hover={preventHover ? "" : undefined}
+      onClick={onClick}
+      onMouseEnter={onMouseEnter}
+      type="button"
+    >
+      <span className="absolute inset-0 h-full w-full bg-white/60 opacity-0 rounded !bg-white js-backdrop-hover" />
+      <span className="absolute inset-0 h-full w-full border border-solid border-current opacity-20 rounded js-backdrop" />
+      <span className="relative size-5">
+        <i className="ll-part--icon relative inset-0 h-full w-full text-current js-icon inline-block">
+          <PitchdeckIconGlyph kind={kind} />
+        </i>
+        <i className="ll-part--icon absolute inset-0 h-full w-full text-black opacity-0 js-icon-hover !text-black inline-block">
+          <PitchdeckIconGlyph kind={kind} />
+        </i>
+      </span>
+    </button>
   );
 }
 
@@ -911,104 +1042,559 @@ function formatTime(seconds: number) {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-function PitchdeckOverlay() {
+function PitchdeckOverlay({
+  closing,
+  hashOpening,
+  initialIndex,
+  onIndexChange,
+}: {
+  closing: boolean;
+  hashOpening: boolean;
+  initialIndex: number;
+  onIndexChange: (index: number) => void;
+}) {
   const actions = useSiteActions();
   const overlayRef = useRef<HTMLElement>(null);
-  const [index, setIndex] = useState(0);
-  const [thumbnailsOpen, setThumbnailsOpen] = useState(true);
-  const thumbnailsInteracted = useRef(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const slidesRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(initialIndex);
+  const [thumbnailsOpen, setThumbnailsOpen] = useState(false);
   const thumbnailsRef = useRef<HTMLDivElement>(null);
-  const wheelLocked = useRef(false);
-  const touchStart = useRef(0);
+  const indexRef = useRef(initialIndex);
+  const transitionLocked = useRef(false);
+  const transitionTimer = useRef<number | null>(null);
+  const thumbnailsTimer = useRef<number | null>(null);
+  const wheelResetTimer = useRef<number | null>(null);
+  const wheelProgress = useRef(0);
+  const pointerStart = useRef<{
+    x: number;
+    y: number;
+    leftHalf: boolean;
+    ignored: boolean;
+    pointerType: string;
+  } | null>(null);
+  const railScrollFrame = useRef(0);
+  const initialRailFrame = useRef(0);
+  const overlayOpacityAnimation = useRef<Animation | null>(null);
+  const overlayAnimationStarted = useRef(false);
+  const thumbnailsOpenRef = useRef(false);
+  const pendingThumbnailFlip = useRef<Map<HTMLElement, DOMRect> | null>(null);
+  const thumbnailFlipAnimations = useRef(new Set<Animation>());
+  const pitchdeckButtonEnhancer = useRef<ReturnType<typeof enhanceSourceButtons> | null>(null);
+
+  const reducedMotion = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const desktopVersion = () => window.innerWidth > 1000;
+  const desktopLayout = () => window.innerWidth >= 1000;
+
+  const enterActiveSlideControls = useCallback(() => {
+    const slide = slidesRef.current?.querySelectorAll<HTMLElement>(
+      ".js-pitchdeck-slide",
+    )[indexRef.current];
+    if (slide) pitchdeckButtonEnhancer.current?.enterWithin(slide);
+  }, []);
+
+  const setThumbnailState = useCallback((nextOpen: boolean, flip = true) => {
+    if (nextOpen === thumbnailsOpenRef.current) return;
+    const overlay = overlayRef.current;
+    const wrapper = wrapperRef.current;
+    const rail = thumbnailsRef.current;
+    if (
+      flip &&
+      window.innerWidth <= 1000 &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      overlay &&
+      wrapper &&
+      rail
+    ) {
+      const elements = [
+        rail,
+        wrapper,
+        ...rail.querySelectorAll<HTMLElement>(".js-pitchdeck-thumbnail"),
+      ];
+      pendingThumbnailFlip.current = new Map(
+        elements.map((element) => [element, element.getBoundingClientRect()]),
+      );
+      for (const animation of thumbnailFlipAnimations.current) animation.cancel();
+      thumbnailFlipAnimations.current.clear();
+      overlay.classList.add("is-flipping-thumbnails");
+    }
+    thumbnailsOpenRef.current = nextOpen;
+    setThumbnailsOpen(nextOpen);
+  }, []);
+
+  useLayoutEffect(() => {
+    const firstRects = pendingThumbnailFlip.current;
+    if (!firstRects) return;
+    pendingThumbnailFlip.current = null;
+    const overlay = overlayRef.current;
+    const rail = thumbnailsRef.current;
+    if (!overlay || !rail) return;
+    overlay.classList.add("is-flipping-thumbnails");
+    const lastRects = new Map(
+      [...firstRects.keys()]
+        .filter((element) => element.isConnected)
+        .map((element) => [element, element.getBoundingClientRect()]),
+    );
+    const railFirst = firstRects.get(rail);
+    const railLast = lastRects.get(rail) ?? rail.getBoundingClientRect();
+    const railScaleX = railFirst && railLast.width ? railFirst.width / railLast.width : 1;
+    const railScaleY = railFirst && railLast.height ? railFirst.height / railLast.height : 1;
+    const animations = [...firstRects].flatMap(([element, first]) => {
+      if (!element.isConnected) return [];
+      const last = lastRects.get(element);
+      if (!last) return [];
+      if (!last.width || !last.height) return [];
+      const nestedInRail = element !== rail && rail.contains(element) && railFirst;
+      const deltaX = nestedInRail
+        ? (first.x - railFirst.x) / railScaleX - (last.x - railLast.x)
+        : first.x - last.x;
+      const deltaY = nestedInRail
+        ? (first.y - railFirst.y) / railScaleY - (last.y - railLast.y)
+        : first.y - last.y;
+      const scaleX = nestedInRail
+        ? first.width / (last.width * railScaleX)
+        : first.width / last.width;
+      const scaleY = nestedInRail
+        ? first.height / (last.height * railScaleY)
+        : first.height / last.height;
+      const animation = element.animate(
+        [
+          {
+            transform: `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})`,
+            transformOrigin: "top left",
+          },
+          { transform: "translate(0, 0) scale(1, 1)", transformOrigin: "top left" },
+        ],
+        {
+          duration: 500,
+          easing: "cubic-bezier(.16, 1, .3, 1)",
+          fill: "both",
+        },
+      );
+      thumbnailFlipAnimations.current.add(animation);
+      return [animation];
+    });
+    if (animations.length === 0) {
+      overlay.classList.remove("is-flipping-thumbnails");
+      return;
+    }
+    let remaining = animations.length;
+    for (const animation of animations) {
+      animation.addEventListener("finish", () => {
+        thumbnailFlipAnimations.current.delete(animation);
+        animation.cancel();
+        remaining -= 1;
+        if (remaining === 0) overlay.classList.remove("is-flipping-thumbnails");
+      }, { once: true });
+    }
+  }, [thumbnailsOpen]);
 
   useLayoutEffect(() => {
     const overlay = overlayRef.current;
     if (!overlay) return;
-    return enhanceSourceButtons(overlay);
+    const parsedOpacity = Number.parseFloat(getComputedStyle(overlay).opacity);
+    const firstRun = !overlayAnimationStarted.current;
+    const currentOpacity = firstRun
+      ? 0
+      : Number.isFinite(parsedOpacity)
+        ? parsedOpacity
+        : closing
+          ? 1
+          : 0;
+    overlayAnimationStarted.current = true;
+    overlayOpacityAnimation.current?.cancel();
+    overlay.style.opacity = String(currentOpacity);
+    const targetOpacity = closing ? 0 : 1;
+    const openingDuration = hashOpening ? 1250 : 850;
+    const animation = overlay.animate(
+      [{ opacity: currentOpacity }, { opacity: targetOpacity }],
+      {
+        duration: reducedMotion() ? 0 : closing ? 650 : openingDuration,
+        easing: "cubic-bezier(.16, 1, .3, 1)",
+        fill: "forwards",
+      },
+    );
+    overlayOpacityAnimation.current = animation;
+    animation.addEventListener("finish", () => {
+      if (overlayOpacityAnimation.current !== animation) return;
+      overlay.style.opacity = String(targetOpacity);
+      overlayOpacityAnimation.current = null;
+      animation.cancel();
+      if (!closing) enterActiveSlideControls();
+    }, { once: true });
+  }, [closing, enterActiveSlideControls, hashOpening]);
+
+  const clearThumbnailTimer = useCallback(() => {
+    if (thumbnailsTimer.current) window.clearTimeout(thumbnailsTimer.current);
+    thumbnailsTimer.current = null;
   }, []);
 
-  const goTo = useCallback((next: number) => {
-    const clamped = Math.max(0, Math.min(deckTabs.length - 1, next));
-    setIndex(clamped);
-    if (clamped === deckTabs.length - 1) setThumbnailsOpen(true);
+  const positionSlides = useCallback((animate = true) => {
+    const slides = slidesRef.current;
+    const slide = slides?.querySelectorAll<HTMLElement>(".js-pitchdeck-slide")[
+      indexRef.current
+    ];
+    if (!slides || !slide) return;
+    slides.style.transitionDuration =
+      animate && !reducedMotion() ? "400ms" : "0ms";
+    slides.style.transform = desktopLayout()
+      ? `translate3d(0, ${-slide.offsetTop}px, 0)`
+      : `translate3d(${-slide.offsetLeft}px, 0, 0)`;
   }, []);
 
-  useEffect(() => {
-    const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "ArrowRight" || event.key === "ArrowDown") goTo(index + 1);
-      if (event.key === "ArrowLeft" || event.key === "ArrowUp") goTo(index - 1);
+  const animateRailToActive = useCallback((tabIndex: number) => {
+    const rail = thumbnailsRef.current;
+    const button = rail?.querySelectorAll<HTMLButtonElement>(
+      ".js-pitchdeck-thumbnail",
+    )[tabIndex];
+    if (!rail || !button || desktopVersion()) return;
+    cancelAnimationFrame(railScrollFrame.current);
+    const start = rail.scrollLeft;
+    const destination = Math.max(0, button.offsetLeft - 8);
+    const distance = destination - start;
+    if (reducedMotion() || Math.abs(distance) < 1) {
+      rail.scrollLeft = destination;
+      return;
+    }
+    const started = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - started) / 650);
+      const eased = progress === 1 ? 1 : 1 - 2 ** (-10 * progress);
+      rail.scrollLeft = start + distance * eased;
+      if (progress < 1) railScrollFrame.current = requestAnimationFrame(tick);
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [goTo, index]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (!thumbnailsInteracted.current) setThumbnailsOpen(false);
-    }, 2500);
-    return () => window.clearTimeout(timer);
+    railScrollFrame.current = requestAnimationFrame(tick);
   }, []);
 
-  const onWheel = (event: ReactWheelEvent<HTMLElement>) => {
-    if (wheelLocked.current || Math.abs(event.deltaY) < 20) return;
-    wheelLocked.current = true;
-    goTo(index + (event.deltaY > 0 ? 1 : -1));
-    window.setTimeout(() => { wheelLocked.current = false; }, 550);
-  };
+  const goTo = useCallback(
+    (next: number, direct = false) => {
+      const clamped = Math.max(0, Math.min(deckTabs.length - 1, next));
+      if (clamped === indexRef.current) return;
+      if (transitionLocked.current && !direct) return;
+      indexRef.current = clamped;
+      setIndex(clamped);
+      onIndexChange(clamped);
+      if (clamped === deckTabs.length - 1) {
+        clearThumbnailTimer();
+        setThumbnailState(true);
+      }
+      if (!reducedMotion()) {
+        transitionLocked.current = true;
+        if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
+        transitionTimer.current = window.setTimeout(() => {
+          transitionLocked.current = false;
+          transitionTimer.current = null;
+          enterActiveSlideControls();
+        }, 400);
+      } else {
+        enterActiveSlideControls();
+      }
+      window.requestAnimationFrame(() => {
+        positionSlides(true);
+        animateRailToActive(clamped);
+      });
+    },
+    [animateRailToActive, clearThumbnailTimer, enterActiveSlideControls, onIndexChange, positionSlides, setThumbnailState],
+  );
+
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+    const railWidth = thumbnailsRef.current?.scrollWidth ?? 181;
+    overlay.style.setProperty("--replica-pitchdeck-rail-width", `${railWidth}px`);
+    positionSlides(false);
+    const cleanupButtons = enhanceSourceButtons(overlay, { manualEntry: true });
+    pitchdeckButtonEnhancer.current = cleanupButtons;
+    overlay
+      .querySelectorAll<HTMLElement>(".js-pitchdeck-slide")
+      .forEach((slide) => slide.removeAttribute("role"));
+    const videos = [...overlay.querySelectorAll<HTMLVideoElement>("video")];
+    for (const video of videos) video.muted = true;
+    initialRailFrame.current = window.requestAnimationFrame(() => {
+      setThumbnailState(true);
+    });
+    return () => {
+      cancelAnimationFrame(initialRailFrame.current);
+      pitchdeckButtonEnhancer.current = null;
+      cleanupButtons();
+      for (const video of videos) video.pause();
+    };
+  }, [positionSlides, setThumbnailState]);
+
+  useEffect(() => {
+    const slides = overlayRef.current?.querySelectorAll<HTMLElement>(
+      ".js-pitchdeck-slide",
+    );
+    slides?.forEach((slide, slideIndex) => {
+      slide.setAttribute("aria-hidden", slideIndex === index ? "false" : "true");
+      for (const video of slide.querySelectorAll<HTMLVideoElement>("video")) {
+        if (slideIndex === index && !closing) {
+          void video.play().catch(() => undefined);
+        } else {
+          video.pause();
+        }
+      }
+    });
+  }, [closing, index]);
+
+  useEffect(() => {
+    clearThumbnailTimer();
+    thumbnailsTimer.current = window.setTimeout(() => {
+      if (indexRef.current !== deckTabs.length - 1) setThumbnailState(false);
+    }, 2500);
+    return clearThumbnailTimer;
+  }, [clearThumbnailTimer, setThumbnailState]);
+
+  useEffect(() => {
+    if (closing) return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (closing) return;
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        goTo(indexRef.current + 1, true);
+      }
+      if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        goTo(indexRef.current - 1, true);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [closing, goTo]);
+
+  useEffect(() => {
+    if (closing) return;
+    const slides = slidesRef.current;
+    if (!slides) return;
+    const ignoredTarget = (target: EventTarget | null) => {
+      const ignored = target instanceof Element ? target.closest<HTMLElement>("[data-ignore]") : null;
+      if (!ignored) return false;
+      return ignored.dataset.ignore !== "mobile-only" || window.innerWidth < 600;
+    };
+    const onWheel = (event: globalThis.WheelEvent) => {
+      if (closing) return;
+      if (ignoredTarget(event.target)) return;
+      event.preventDefault();
+      if (transitionLocked.current) return;
+      if (!desktopVersion() && Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      const delta = desktopVersion() ? event.deltaY : event.deltaX;
+      wheelProgress.current += delta;
+      if (wheelResetTimer.current) window.clearTimeout(wheelResetTimer.current);
+      wheelResetTimer.current = window.setTimeout(() => {
+        wheelProgress.current = 0;
+      }, 140);
+      const tolerance = desktopLayout() ? 300 : 40;
+      if (Math.abs(wheelProgress.current) < tolerance) return;
+      goTo(indexRef.current + (wheelProgress.current > 0 ? 1 : -1));
+      wheelProgress.current = 0;
+    };
+    const onPointerDown = (event: globalThis.PointerEvent) => {
+      if (closing || transitionLocked.current) {
+        pointerStart.current = null;
+        return;
+      }
+      if (ignoredTarget(event.target)) {
+        pointerStart.current = {
+          x: event.clientX,
+          y: event.clientY,
+          leftHalf: false,
+          ignored: true,
+          pointerType: event.pointerType,
+        };
+        return;
+      }
+      if (event.pointerType !== "mouse") event.preventDefault();
+      pointerStart.current = {
+        x: event.clientX,
+        y: event.clientY,
+        leftHalf:
+          event.clientX <
+          slides.getBoundingClientRect().left + slides.getBoundingClientRect().width / 2,
+        ignored: false,
+        pointerType: event.pointerType,
+      };
+    };
+    const onPointerUp = (event: globalThis.PointerEvent) => {
+      const start = pointerStart.current;
+      pointerStart.current = null;
+      if (!start || start.ignored || transitionLocked.current) return;
+      if (start.pointerType !== "mouse") event.preventDefault();
+      const deltaX = event.clientX - start.x;
+      const deltaY = event.clientY - start.y;
+      if (desktopVersion()) {
+        if (start.pointerType !== "mouse" && Math.abs(deltaY) >= 300) {
+          goTo(indexRef.current + (deltaY > 0 ? 1 : -1));
+        }
+        return;
+      }
+      const tolerance = desktopLayout() ? 300 : 40;
+      if (Math.abs(deltaX) >= tolerance && Math.abs(deltaX) > Math.abs(deltaY)) {
+        goTo(indexRef.current + (deltaX < 0 ? 1 : -1));
+        return;
+      }
+      if (Math.abs(deltaY) >= tolerance && Math.abs(deltaY) >= Math.abs(deltaX)) {
+        return;
+      }
+      const bounds = slides.getBoundingClientRect();
+      const releasedLeft = event.clientX < bounds.left + bounds.width / 2;
+      if (releasedLeft === start.leftHalf) {
+        goTo(indexRef.current + (releasedLeft ? -1 : 1));
+      }
+    };
+    const onPointerMove = (event: globalThis.PointerEvent) => {
+      const start = pointerStart.current;
+      if (start && !start.ignored && start.pointerType !== "mouse") event.preventDefault();
+    };
+    const cancelPointer = () => {
+      pointerStart.current = null;
+    };
+    slides.addEventListener("wheel", onWheel, { passive: false });
+    slides.addEventListener("pointerdown", onPointerDown, { passive: false });
+    slides.addEventListener("pointermove", onPointerMove, { passive: false });
+    slides.addEventListener("pointerup", onPointerUp, { passive: false });
+    slides.addEventListener("pointercancel", cancelPointer);
+    return () => {
+      slides.removeEventListener("wheel", onWheel);
+      slides.removeEventListener("pointerdown", onPointerDown);
+      slides.removeEventListener("pointermove", onPointerMove);
+      slides.removeEventListener("pointerup", onPointerUp);
+      slides.removeEventListener("pointercancel", cancelPointer);
+    };
+  }, [closing, goTo]);
+
+  useEffect(() => {
+    let wasDesktop = desktopVersion();
+    const onResize = () => {
+      const isDesktop = desktopVersion();
+      const overlay = overlayRef.current;
+      if (overlay) {
+        overlay.style.setProperty(
+          "--replica-pitchdeck-rail-width",
+          `${thumbnailsRef.current?.scrollWidth ?? 181}px`,
+        );
+      }
+      if (wasDesktop && !isDesktop) setThumbnailState(false, false);
+      wasDesktop = isDesktop;
+      positionSlides(false);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [positionSlides, setThumbnailState]);
+
+  useEffect(
+    () => () => {
+      if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
+      if (wheelResetTimer.current) window.clearTimeout(wheelResetTimer.current);
+      cancelAnimationFrame(railScrollFrame.current);
+      cancelAnimationFrame(initialRailFrame.current);
+      overlayOpacityAnimation.current?.cancel();
+      for (const animation of thumbnailFlipAnimations.current) animation.cancel();
+      thumbnailFlipAnimations.current.clear();
+    },
+    [],
+  );
 
   const selectThumbnail = (tabIndex: number) => {
-    thumbnailsInteracted.current = true;
-    setThumbnailsOpen(true);
-    goTo(tabIndex);
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        const rail = thumbnailsRef.current;
-        const button = rail?.querySelectorAll<HTMLButtonElement>("button")[tabIndex];
-        if (!rail || !button || !window.matchMedia("(max-width: 999px)").matches) return;
-        rail.scrollTo({ left: Math.max(0, button.offsetLeft - 8), behavior: "smooth" });
-      });
-    });
+    clearThumbnailTimer();
+    setThumbnailState(true);
+    goTo(tabIndex, true);
   };
 
-  const style = {
-    "--deck-index": index,
-    "--deck-x": `calc(-${index * 100}% - ${index * 8}px)`,
-    "--deck-y": `calc(-${index * 100}% - ${index * 16}px)`,
-  } as CSSProperties;
+  const closeThumbnailsFromCanvas = useCallback((event: { target: EventTarget | null }) => {
+    if (window.innerWidth <= 1000 || !thumbnailsOpen) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest(".js-open-thumbnails,.js-toggle-thumbnails")) return;
+    setThumbnailState(false, false);
+  }, [setThumbnailState, thumbnailsOpen]);
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    const rail = thumbnailsRef.current;
+    if (!wrapper || !rail) return;
+    const closeFromWrapper = (event: MouseEvent) => {
+      closeThumbnailsFromCanvas(event);
+    };
+    const openFromRail = () => setThumbnailState(true);
+    wrapper.addEventListener("click", closeFromWrapper);
+    rail.addEventListener("click", openFromRail);
+    return () => {
+      wrapper.removeEventListener("click", closeFromWrapper);
+      rail.removeEventListener("click", openFromRail);
+    };
+  }, [closeThumbnailsFromCanvas, setThumbnailState]);
+
   return (
-    <section className={`replica-pitchdeck ${thumbnailsOpen ? "thumbs-open" : "thumbs-closed"}`} role="dialog" aria-modal="true" aria-label="Lama Lama pitchdeck" onWheel={onWheel} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? 0; }} onTouchEnd={(event) => { const end = event.changedTouches[0]?.clientX ?? 0; if (Math.abs(end - touchStart.current) > 40) goTo(index + (end < touchStart.current ? 1 : -1)); }} ref={overlayRef}>
-      <div className="replica-pitchdeck__backdrop" />
-      <button className="replica-pitchdeck__list-toggle replica-icon-button" data-replica-icon-button onClick={() => { thumbnailsInteracted.current = true; setThumbnailsOpen((value) => !value); }} type="button" aria-label="Toggle slide list" aria-expanded={thumbnailsOpen}>
-        <span className="replica-icon-button__backdrop js-backdrop" />
-        <span className="replica-icon-button__backdrop-hover js-backdrop-hover" />
-        <PitchdeckListGlyph />
-        <PitchdeckListGlyph hover />
-      </button>
-      <OverlayClose label="Close pitchdeck" onClick={actions.close} />
-      <div className="replica-pitchdeck__viewport">
-        <div className="replica-pitchdeck__track" style={style}>
-          <SourcePitchdeckSlides />
+    <section
+      aria-label="Lama Lama pitchdeck"
+      aria-modal="true"
+      className={`ll-pitchdeck fixed inset-0 flex w-full h-full z-[30] -lg:flex-col -lg:items-stretch js-pitchdeck-container replica-pitchdeck ${thumbnailsOpen ? "thumbs-open" : "thumbs-closed"} ${closing ? "is-closing" : "is-opening"} ${hashOpening ? "is-hash-opening" : ""}`}
+      ref={overlayRef}
+      role="dialog"
+    >
+      <div className="absolute inset-0 bg-black/80 backdrop-blur-3xl js-backdrop replica-pitchdeck__backdrop" />
+      <div className="ll-slides-container">
+        <div
+          className="relative w-full h-full lg:ml-auto js-pitchdeck-wrapper replica-pitchdeck__wrapper"
+          ref={wrapperRef}
+        >
+          <div className="relative w-full h-full">
+            <div
+              className="relative flex gap-4 w-full shrink-0 -lg:h-full -lg:items-stretch -lg:gap-2 lg:flex-col js-pitchdeck-slides replica-pitchdeck__slides"
+              dangerouslySetInnerHTML={pitchdeckSlidesInnerHtml}
+              ref={slidesRef}
+            />
+            <PitchdeckIconButton
+              className="absolute left-4 top-4 -lg:hidden js-open-thumbnails replica-pitchdeck__open-thumbnails"
+              kind="list"
+              label="Open slide index"
+              onClick={() => setThumbnailState(true, false)}
+              onMouseEnter={() => setThumbnailState(true, false)}
+              preventHover
+            />
+            <PitchdeckIconButton
+              className="absolute top-2 left-2 lg:hidden js-toggle-thumbnails replica-pitchdeck__toggle-thumbnails"
+              expanded={thumbnailsOpen}
+              kind="toggle"
+              label={thumbnailsOpen ? "Collapse slide index" : "Open slide index"}
+              onClick={() => {
+                clearThumbnailTimer();
+                setThumbnailState(!thumbnailsOpenRef.current);
+              }}
+            />
+          </div>
         </div>
       </div>
-      <div className="replica-pitchdeck__thumbs" ref={thumbnailsRef} role="tablist" aria-label="Pitchdeck slides">
+      <PitchdeckIconButton
+        className="ll-close-pitchdeck absolute right-8 top-8 -lg:top-4 -lg:right-4 js-close-pitchdeck"
+        kind="close"
+        label="Close pitchdeck"
+        onClick={actions.close}
+      />
+      <div
+        aria-label="Pitchdeck slides"
+        className={`ll-block--pitchdeck-thumbnails js-pitchdeck-thumbnails replica-pitchdeck__thumbs ${thumbnailsOpen ? "" : "--closed"}`}
+        onMouseLeave={() => {
+          if (desktopVersion()) setThumbnailState(false, false);
+        }}
+        ref={thumbnailsRef}
+        tabIndex={-1}
+      >
         {deckTabs.map((tab, tabIndex) => (
-          <button className={`ll-slide-thumbnail ${tabIndex === index ? "is-active active" : ""}`} key={tab.label} onClick={() => selectThumbnail(tabIndex)} role="tab" aria-selected={tabIndex === index} type="button">
-            <img className="ll-part--img" src={tab.image} alt="" /><span>{tab.label}</span>
+          <button
+            className={`ll-slide-thumbnail js-pitchdeck-thumbnail ${tabIndex === index ? "is-active active" : ""}`}
+            key={tab.label}
+            onClick={(event) => {
+              event.stopPropagation();
+              selectThumbnail(tabIndex);
+            }}
+            type="button"
+          >
+            <img className="ll-part--img !w-7 aspect-square object-cover" src={tab.image} alt="" width="59" height="56" />
+            <span className="whitespace-nowrap">{tab.label}</span>
           </button>
         ))}
       </div>
     </section>
   );
-}
-
-function SourcePitchdeckSlides() {
-  return pitchdeckSlidesMarkup.map((markup, index) => (
-    <div
-      className="replica-source-deck-slot"
-      dangerouslySetInnerHTML={{ __html: markup }}
-      key={deckTabs[index]?.label ?? index}
-    />
-  ));
 }
 export function OpenProjectButton({ children = "Start a project", className = "", onClickOverride }: { children?: ReactNode; className?: string; onClickOverride?: () => void }) {
   const actions = useSiteActions();

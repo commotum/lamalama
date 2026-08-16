@@ -17,6 +17,7 @@
     "qa:visual:matrix": "node scripts/visual-matrix.mjs",
     "qa:visual:aggregate": "node scripts/aggregate-visual-matrix.mjs",
     "qa:interactions": "node scripts/interaction-qa.mjs",
+    "qa:pitchdeck": "node scripts/pitchdeck-qa.mjs",
     "qa:routes": "node scripts/route-audit.mjs",
     "sync:responsive-media": "node scripts/generate-responsive-media-metadata.mjs",
     "sync:video-manifest": "node scripts/generate-source-video-manifest.mjs",
