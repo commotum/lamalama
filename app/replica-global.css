@@ -454,13 +454,49 @@ body.overlay-open {
   width: 100%;
 }
 
-.replica-outline-button {
-  border: 1px solid rgba(249, 244, 235, .2) !important;
+.replica-shell-motion-button {
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0 !important;
+  position: relative;
 }
 
-.replica-outline-button:hover,
-.replica-outline-button:focus-visible {
-  background: rgba(249, 244, 235, .12);
+.replica-shell-motion-button__inner,
+.replica-shell-motion-button__hover {
+  align-items: center;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 0 1rem;
+  position: absolute;
+  z-index: 2;
+}
+
+.replica-shell-motion-button__backdrop,
+.replica-shell-motion-button__hover-backdrop {
+  border-radius: inherit;
+  inset: 0;
+  position: absolute;
+}
+
+.replica-shell-motion-button__hover-backdrop {
+  background: var(--replica-off-white);
+  opacity: 0;
+  z-index: 1;
+}
+
+.replica-shell-motion-button__hover {
+  color: var(--replica-off-black);
+  z-index: 3;
+}
+
+.replica-shell-motion-button .replica-shell-mono {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.replica-outline-button {
+  border: 1px solid rgba(249, 244, 235, .2) !important;
 }
 
 .replica-solid-button {
@@ -468,9 +504,23 @@ body.overlay-open {
   color: var(--replica-off-black) !important;
 }
 
-.replica-solid-button:hover,
-.replica-solid-button:focus-visible {
-  background: #fff !important;
+.replica-solid-button.replica-shell-motion-button {
+  background: transparent !important;
+}
+
+.replica-solid-button.replica-shell-motion-button
+  .replica-shell-motion-button__backdrop {
+  background: var(--replica-off-white);
+}
+
+.replica-solid-button.replica-shell-motion-button
+  .replica-shell-motion-button__hover-backdrop {
+  background: var(--replica-off-black);
+}
+
+.replica-solid-button.replica-shell-motion-button
+  .replica-shell-motion-button__hover {
+  color: var(--replica-off-white);
 }
 
 .replica-brief {
@@ -645,7 +695,7 @@ body.overlay-open {
 .replica-contact-card {
   align-items: center;
   border-radius: .25rem;
-  color: var(--replica-black);
+  color: var(--replica-off-black);
   display: none;
   font-family: "Sometype", monospace;
   font-size: .625rem;
@@ -669,12 +719,16 @@ body.overlay-open {
   background: rgba(249, 244, 235, .6);
   inset: 0;
   position: absolute;
-  transition: background-color .25s var(--replica-ease-out);
+  z-index: 0;
 }
 
-.replica-contact-card:hover .replica-contact-card__backdrop,
-.replica-contact-card:focus-visible .replica-contact-card__backdrop {
-  background: rgb(249, 244, 235);
+.replica-contact-card__hover-backdrop {
+  background: var(--replica-off-white);
+  border-radius: inherit;
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  z-index: 1;
 }
 
 .replica-contact-card img {
@@ -683,11 +737,20 @@ body.overlay-open {
   object-fit: cover;
   position: relative;
   width: 1.75rem;
+  z-index: 2;
 }
 
-.replica-contact-card > span:last-child {
+.replica-contact-card__label,
+.replica-contact-card__hover-label {
   position: relative;
   white-space: nowrap;
+  z-index: 2;
+}
+
+.replica-contact-card__hover-label {
+  color: var(--replica-off-black);
+  position: absolute;
+  right: 2rem;
 }
 
 .replica-shell.is-light .replica-header,
@@ -712,9 +775,12 @@ body.overlay-open {
   background: rgba(1, 1, 1, .6);
 }
 
-.replica-shell.is-light .replica-contact-card:hover .replica-contact-card__backdrop,
-.replica-shell.is-light .replica-contact-card:focus-visible .replica-contact-card__backdrop {
-  background: rgb(1, 1, 1);
+.replica-shell.is-light .replica-contact-card__hover-label {
+  color: var(--replica-off-white);
+}
+
+.replica-shell.is-light .replica-contact-card__hover-backdrop {
+  background: var(--replica-off-black);
 }
 
 .replica-mobile-reel {
@@ -850,6 +916,41 @@ body.overlay-open {
   gap: .25rem;
 }
 
+.replica-shell-label-contents {
+  align-items: center;
+  display: inline-flex;
+  gap: .25rem;
+}
+
+.replica-shell-label-copy {
+  display: inline-block;
+  position: relative;
+}
+
+.replica-shell-label-copy .js-mono-text-reveal-text {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.replica-shell-label-copy .js-mono-text-reveal-hover {
+  position: relative;
+}
+
+.replica-shell-label-plus {
+  display: inline-block;
+  flex: 0 0 .4375rem;
+  height: .4375rem;
+  opacity: 0;
+  transform-origin: center;
+  width: .4375rem;
+}
+
+.replica-shell-label-plus svg {
+  height: 100%;
+  width: 100%;
+}
+
 .replica-bottom-rail__inner > a svg {
   flex: 0 0 .4375rem;
   height: .4375rem;
@@ -891,7 +992,7 @@ body.overlay-open {
   align-items: center;
   background: transparent !important;
   backdrop-filter: none;
-  border: 1px solid rgba(249, 244, 235, .2) !important;
+  border: 0 !important;
   border-radius: 0;
   color: var(--replica-off-white);
   display: flex;
@@ -902,6 +1003,47 @@ body.overlay-open {
   top: 16px;
   width: 48px;
   z-index: 5;
+}
+
+.replica-icon-button {
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.replica-icon-button__backdrop,
+.replica-icon-button__backdrop-hover {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity .25s cubic-bezier(.16, 1, .3, 1);
+  z-index: 0;
+}
+
+.replica-icon-button__backdrop {
+  background: transparent;
+  border: 1px solid currentColor;
+  opacity: .2;
+}
+
+.replica-icon-button__backdrop-hover {
+  background: currentColor;
+  opacity: 0;
+}
+
+.replica-icon-button__icon,
+.replica-pitchdeck__list-glyph {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity .25s cubic-bezier(.16, 1, .3, 1);
+  z-index: 1;
+}
+
+.replica-icon-button__icon--hover,
+.replica-pitchdeck__list-glyph--hover {
+  color: var(--replica-off-black);
+  opacity: 0;
+  z-index: 2;
 }
 
 .replica-overlay-close i {
@@ -949,7 +1091,7 @@ body.overlay-open {
   opacity: 0;
   right: 24px;
   top: 24px;
-  transition: opacity .25s;
+  transition: opacity .85s cubic-bezier(.165, .84, .44, 1);
   width: 40px;
 }
 
@@ -972,7 +1114,7 @@ body.overlay-open {
   position: absolute;
   right: 16px;
   text-transform: uppercase;
-  transition: opacity .25s;
+  transition: opacity .85s cubic-bezier(.165, .84, .44, 1);
 }
 
 .replica-video-modal.show-controls .replica-video-controls {
@@ -1061,11 +1203,15 @@ body.overlay-open {
   top: 16px;
 }
 
+.replica-pitchdeck > .replica-overlay-close i {
+  width: 20px;
+}
+
 .replica-pitchdeck__list-toggle {
   align-items: center;
   background: transparent !important;
   backdrop-filter: none;
-  border: 1px solid rgba(249, 244, 235, .2) !important;
+  border: 0 !important;
   border-radius: 0;
   display: flex;
   flex-direction: column;
@@ -1079,10 +1225,87 @@ body.overlay-open {
   z-index: 5;
 }
 
-.replica-pitchdeck__list-toggle span {
-  background: currentColor;
-  height: 1px;
-  width: 20px;
+@media (max-width: 999px) {
+  .replica-pitchdeck__list-toggle {
+    left: 8px;
+    top: 8px;
+  }
+}
+
+.replica-pitchdeck__list-glyph {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.replica-pitchdeck__list-glyph svg {
+  fill: currentColor;
+  height: 8px;
+  overflow: visible;
+  width: 16px;
+}
+
+.replica-pitchdeck__list-glyph .js-mini-bar,
+.replica-pitchdeck__list-glyph .js-bottom-bar {
+  transform-box: fill-box;
+  transform-origin: right;
+  transition: transform .25s cubic-bezier(.165, .84, .44, 1);
+}
+
+.replica-pitchdeck__list-glyph .js-bottom-bar {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.replica-pitchdeck.thumbs-open
+  .replica-pitchdeck__list-glyph
+  .js-mini-bar {
+  transform: scaleX(0);
+}
+
+.replica-pitchdeck.thumbs-open
+  .replica-pitchdeck__list-glyph
+  .js-mini-bar[x="6"] {
+  transition-delay: .05s;
+}
+
+.replica-pitchdeck.thumbs-open
+  .replica-pitchdeck__list-glyph
+  .js-mini-bar[x="12"] {
+  transition-delay: .1s;
+}
+
+.replica-pitchdeck.thumbs-open
+  .replica-pitchdeck__list-glyph
+  .js-bottom-bar {
+  transform: scaleX(1);
+  transition-duration: .35s;
+}
+
+.replica-pitchdeck.thumbs-closed
+  .replica-pitchdeck__list-glyph
+  .js-mini-bar {
+  transform: scaleX(1);
+  transition-delay: .35s;
+}
+
+.replica-pitchdeck.thumbs-closed
+  .replica-pitchdeck__list-glyph
+  .js-mini-bar[x="6"] {
+  transition-delay: .4s;
+}
+
+.replica-pitchdeck.thumbs-closed
+  .replica-pitchdeck__list-glyph
+  .js-mini-bar[x="12"] {
+  transition-delay: .45s;
+}
+
+.replica-pitchdeck.thumbs-closed
+  .replica-pitchdeck__list-glyph
+  .js-bottom-bar {
+  transform: scaleX(0);
+  transition-duration: .35s;
 }
 
 .replica-pitchdeck__viewport {

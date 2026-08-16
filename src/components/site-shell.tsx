@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { pitchdeckSlidesMarkup } from "@/src/data/pitchdeck-slides";
+import { enhanceSourceButtons } from "@/src/replica-kit/enhance-source-buttons";
 import {
   createContext,
   type CSSProperties,
@@ -376,12 +377,87 @@ function ExternalGlyph() {
   );
 }
 
+function ShellMonoLabel({ className = "", label }: { className?: string; label: string }) {
+  return (
+    <span className={`replica-shell-mono relative ll-part--mono-text-reveal js-mono-text-reveal ${className}`}>
+      <span className="js-animation-target absolute left-0 right-0 js-text-container">{label}</span>
+      <span className="opacity-0 js-text-container">{label}</span>
+    </span>
+  );
+}
+
+type ShellMotionButtonProps = {
+  className: string;
+  href?: string;
+  label: string;
+  onClick?: () => void;
+  type?: "button" | "submit";
+};
+
+function ShellMotionButton({
+  className,
+  href,
+  label,
+  onClick,
+  type = "button",
+}: ShellMotionButtonProps) {
+  const contents = (
+    <>
+      <span className="replica-shell-motion-button__hover-backdrop js-backdrop-hover" />
+      <span className="replica-shell-motion-button__inner js-inner">
+        <span className="replica-shell-motion-button__backdrop js-backdrop" />
+        <ShellMonoLabel className="js-text" label={label} />
+      </span>
+      <span className="replica-shell-motion-button__hover js-hover-inner">
+        <ShellMonoLabel className="js-text-hover opacity-0" label={label} />
+      </span>
+    </>
+  );
+  const sharedProps = {
+    className: `${className} replica-shell-motion-button ll-part--buttons-button`,
+    "data-component": "parts/buttons/button",
+    "data-replica-shell-button": "true",
+  } as const;
+
+  if (href) {
+    return (
+      <a {...sharedProps} href={href} onClick={onClick}>
+        {contents}
+      </a>
+    );
+  }
+  return (
+    <button {...sharedProps} onClick={onClick} type={type}>
+      {contents}
+    </button>
+  );
+}
+
+function ShellLabelContents({ label, plus = true }: { label: string; plus?: boolean }) {
+  return (
+    <span className="replica-shell-label-contents">
+      <span className="replica-shell-label-copy">
+        <ShellMonoLabel className="js-mono-text-reveal-text" label={label} />
+        <ShellMonoLabel className="js-mono-text-reveal-hover" label={label} />
+      </span>
+      {plus ? <span className="replica-shell-label-plus js-plus"><SocialPlus /></span> : null}
+    </span>
+  );
+}
+
 function MenuNavigation({ dutch, menuOpen, onOpenBrief, onOpenPitchdeck }: { dutch: boolean; menuOpen: boolean; onOpenBrief: () => void; onOpenPitchdeck: () => void }) {
   const [servicesOpen, setServicesOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const serviceListRef = useRef<HTMLDivElement>(null);
   const serviceListAnimationRef = useRef<Animation | null>(null);
   const serviceItems = dutch ? servicesNl : services;
   const dropdownOpen = menuOpen && servicesOpen;
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    return enhanceSourceButtons(nav);
+  }, [dutch]);
 
   useLayoutEffect(() => {
     const list = serviceListRef.current;
@@ -425,7 +501,7 @@ function MenuNavigation({ dutch, menuOpen, onOpenBrief, onOpenPitchdeck }: { dut
   }, [menuOpen]);
 
   return (
-    <nav className="replica-menu-nav" aria-label="Primary navigation">
+    <nav className="replica-menu-nav" aria-label="Primary navigation" ref={navRef}>
       <MenuRow href={dutch ? "/nl/werk/" : "/work/"} label={dutch ? "Werk" : "Work"} revealDelay={0} />
       <div className={`replica-menu-services ${dropdownOpen ? "is-open" : ""}`}>
         <button
@@ -455,11 +531,11 @@ function MenuNavigation({ dutch, menuOpen, onOpenBrief, onOpenPitchdeck }: { dut
       <MenuRow href={dutch ? "/nl/contact/" : "/contact/"} label="Contact" revealDelay={.2} />
 
       <div className="replica-menu-nav__pitchdeck">
-        <button className="replica-outline-button" onClick={onOpenPitchdeck} type="button">{dutch ? "Ons pitchdeck" : "Our pitchdeck"}</button>
+        <ShellMotionButton className="replica-outline-button" label={dutch ? "Ons pitchdeck" : "Our pitchdeck"} onClick={onOpenPitchdeck} />
       </div>
       <div className="replica-menu-nav__actions">
-        <a className="replica-solid-button" href="#cal">{dutch ? "Plan een gesprek" : "Schedule a call"}</a>
-        <button className="replica-solid-button" onClick={onOpenBrief} type="button">{dutch ? "Start een project" : "Start a project"}</button>
+        <ShellMotionButton className="replica-solid-button" href="#cal" label={dutch ? "Plan een gesprek" : "Schedule a call"} />
+        <ShellMotionButton className="replica-solid-button" label={dutch ? "Start een project" : "Start a project"} onClick={onOpenBrief} />
       </div>
     </nav>
   );
@@ -498,11 +574,18 @@ function ProjectBrief({ dutch, onCancel }: { dutch: boolean; onCancel: () => voi
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement | HTMLFormElement>(null);
   const fieldRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   const labels = dutch
     ? ["Wat voor project?", "Wat is je naam?", "Je e-mailadres", "Hoe heet je bedrijf?", "Wat moeten we weten?"]
     : ["What kind of project?", "What's your name?", "Your email", "What is your company's name?", "What should we know?"];
+
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    return enhanceSourceButtons(root);
+  }, [dutch, step, submitted]);
 
   const validate = () => {
     const valid = [data.projectTypes.length > 0, data.name.trim().length > 0, /^\S+@\S+\.\S+$/.test(data.email), true, data.message.trim().length > 0][step];
@@ -533,16 +616,16 @@ function ProjectBrief({ dutch, onCancel }: { dutch: boolean; onCancel: () => voi
 
   if (submitted) {
     return (
-      <div className="replica-brief replica-brief--message">
+      <div className="replica-brief replica-brief--message" ref={rootRef}>
         <div className="replica-brief__status is-success" />
         <div><p>{dutch ? "Je hebt onze dag gemaakt." : "You just made our day."}</p><p>{dutch ? "We nemen snel contact op." : "Now let’s see what we can make together. We’ll be in touch."}</p></div>
-        <div className="replica-brief__buttons"><button className="replica-solid-button" onClick={onCancel} type="button">Close</button></div>
+        <div className="replica-brief__buttons"><ShellMotionButton className="replica-solid-button" label="Close" onClick={onCancel} /></div>
       </div>
     );
   }
 
   return (
-    <form className="replica-brief" onSubmit={onSubmit}>
+    <form className="replica-brief" onSubmit={onSubmit} ref={rootRef}>
       <div className="replica-brief__progress"><i style={{ transform: `scaleX(${(step + 1) / 5})` }} /></div>
       <div className="replica-brief__fields" ref={scrollRef}>
         <div className={`replica-brief__field ${step === 0 ? "is-active" : ""}`} ref={(node) => { fieldRefs.current[0] = node; }}>
@@ -564,8 +647,8 @@ function ProjectBrief({ dutch, onCancel }: { dutch: boolean; onCancel: () => voi
         </div>
       </div>
       <div className="replica-brief__buttons">
-        <button className="replica-outline-button" onClick={step === 0 ? onCancel : () => moveTo(step - 1)} type="button">{step === 0 ? "Cancel" : "Back"}</button>
-        <button className="replica-solid-button" type="submit">{step === 4 ? "Submit" : "Next"}</button>
+        <ShellMotionButton className="replica-outline-button" key={step === 0 ? "cancel" : "back"} label={step === 0 ? "Cancel" : "Back"} onClick={step === 0 ? onCancel : () => moveTo(step - 1)} />
+        <ShellMotionButton className="replica-solid-button" key={step === 4 ? "submit" : "next"} label={step === 4 ? "Submit" : "Next"} type="submit" />
       </div>
     </form>
   );
@@ -583,17 +666,68 @@ function BriefInput({ active, error = "", inputRef, label, onChange, placeholder
 }
 
 function DesktopContactCard({ dutch }: { dutch: boolean }) {
+  const cardRef = useRef<HTMLAnchorElement>(null);
+  useLayoutEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    const cleanupButtons = enhanceSourceButtons(card);
+    const previousOpacity = card.style.opacity;
+    const previousPointerEvents = card.style.pointerEvents;
+    card.style.opacity = "0";
+    card.style.pointerEvents = "none";
+    let frame = 0;
+    let entrance: Animation | null = null;
+    const waitForLoader = () => {
+      if (document.querySelector(".replica-loader")) {
+        frame = requestAnimationFrame(waitForLoader);
+        return;
+      }
+      card.style.pointerEvents = "auto";
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        card.style.opacity = "1";
+        return;
+      }
+      entrance = card.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 950,
+        easing: "cubic-bezier(.165, .84, .44, 1)",
+        fill: "both",
+      });
+      entrance.addEventListener("finish", () => {
+        card.style.opacity = "1";
+        entrance?.cancel();
+        entrance = null;
+      }, { once: true });
+    };
+    frame = requestAnimationFrame(waitForLoader);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      entrance?.cancel();
+      card.style.opacity = previousOpacity;
+      card.style.pointerEvents = previousPointerEvents;
+      cleanupButtons();
+    };
+  }, [dutch]);
+
+  const label = dutch ? "Contact" : "Get in touch";
   return (
-    <a className="replica-contact-card" href={dutch ? "/nl/contact/" : "/contact/"}>
+    <a
+      className="replica-contact-card"
+      data-component="blocks/contact_card"
+      href={dutch ? "/nl/contact/" : "/contact/"}
+      ref={cardRef}
+    >
       <span className="replica-contact-card__backdrop" />
+      <span className="replica-contact-card__hover-backdrop js-backdrop" />
       <img src="/media/lars.jpg" alt="" />
-      <span>{dutch ? "Contact" : "Get in touch"}</span>
+      <ShellMonoLabel className="replica-contact-card__hover-label js-contact-card-reveal-hover" label={label} />
+      <ShellMonoLabel className="replica-contact-card__label js-contact-card-reveal" label={label} />
     </a>
   );
 }
 
 function BottomRail({ dutch, pathname, visible }: { dutch: boolean; pathname: string; visible: boolean }) {
   const [time, setTime] = useState(["--", "--", "--"]);
+  const railRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const update = () => setTime(
       new Intl.DateTimeFormat("en-GB", {
@@ -608,8 +742,13 @@ function BottomRail({ dutch, pathname, visible }: { dutch: boolean; pathname: st
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
   }, []);
+  useLayoutEffect(() => {
+    const rail = railRef.current;
+    if (!rail || !visible) return;
+    return enhanceSourceButtons(rail);
+  }, [dutch, pathname, visible]);
   return (
-    <div className={`replica-bottom-rail js-sticky-bar ${visible ? "is-visible" : ""}`}>
+    <div className={`replica-bottom-rail js-sticky-bar ${visible ? "is-visible" : ""}`} ref={railRef}>
       <div className="replica-bottom-rail__inner">
         <span>20+ digital freaks</span>
         <span>Amsterdam based</span>
@@ -624,12 +763,12 @@ function BottomRail({ dutch, pathname, visible }: { dutch: boolean; pathname: st
           <span className="replica-bottom-rail__clock-part">]</span>
         </span>
         <span className="replica-bottom-rail__follow">Follow us</span>
-        <a href="https://instagram.com/lamalamaNL" target="_blank" rel="noreferrer">instagram <SocialPlus /></a>
-        <a href="https://www.linkedin.com/company/lama-lama/" target="_blank" rel="noreferrer">linkedin <SocialPlus /></a>
-        <span className="replica-language-switch">
-          <a className={dutch ? "" : "is-muted"} href={localeHref(pathname, "nl")}>nl</a>
-          <a className="replica-language-switch__toggle" href={localeHref(pathname, dutch ? "en" : "nl")} aria-label={dutch ? "Switch to English" : "Switch to Nederlands"}><i className={dutch ? "" : "is-right"} /></a>
-          <a className={dutch ? "is-muted" : ""} href={localeHref(pathname, "en")}>en</a>
+        <a className="ll-part--buttons-label" href="https://instagram.com/lamalamaNL" target="_blank" rel="noreferrer"><ShellLabelContents label="instagram" /></a>
+        <a className="ll-part--buttons-label" href="https://www.linkedin.com/company/lama-lama/" target="_blank" rel="noreferrer"><ShellLabelContents label="linkedin" /></a>
+        <span className="replica-language-switch ll-part--lang-switch" data-component="parts/lang_switch">
+          <a className={dutch ? "" : "is-muted"} href={localeHref(pathname, "nl")}><ShellMonoLabel className="js-first-label" label="nl" /></a>
+          <a className="replica-language-switch__toggle js-lang-switch-toggle" href={localeHref(pathname, dutch ? "en" : "nl")} aria-label={dutch ? "Switch to English" : "Switch to Nederlands"}><i className={dutch ? "" : "is-right"} /></a>
+          <a className={dutch ? "is-muted" : ""} href={localeHref(pathname, "en")}><ShellMonoLabel className="js-second-label" label="en" /></a>
         </span>
       </div>
     </div>
@@ -646,11 +785,34 @@ function SocialPlus() {
 }
 
 function OverlayClose({ onClick, label }: { onClick: () => void; label: string }) {
-  return <button className="replica-overlay-close" onClick={onClick} type="button" aria-label={label}><i /><i /></button>;
+  return (
+    <button className="replica-overlay-close replica-icon-button" data-replica-icon-button onClick={onClick} type="button" aria-label={label}>
+      <span className="replica-icon-button__backdrop js-backdrop" />
+      <span className="replica-icon-button__backdrop-hover js-backdrop-hover" />
+      <span className="replica-icon-button__icon js-icon"><i /><i /></span>
+      <span className="replica-icon-button__icon replica-icon-button__icon--hover js-icon-hover"><i /><i /></span>
+    </button>
+  );
+}
+
+function PitchdeckListGlyph({ hover = false }: { hover?: boolean }) {
+  return (
+    <span className={`replica-pitchdeck__list-glyph ${hover ? "replica-pitchdeck__list-glyph--hover js-icon-hover" : "js-icon"}`}>
+      <svg aria-hidden="true" viewBox="0 0 16 8">
+        <rect height="2" width="16" x="0" y="0" />
+        <rect height="2" width="16" x="0" y="3" />
+        <rect className="js-mini-bar" height="2" width="4" x="0" y="6" />
+        <rect className="js-mini-bar" height="2" width="4" x="6" y="6" />
+        <rect className="js-mini-bar" height="2" width="4" x="12" y="6" />
+        <rect className="js-bottom-bar" height="2" width="16" x="0" y="6" />
+      </svg>
+    </span>
+  );
 }
 
 function ShowreelOverlay() {
   const actions = useSiteActions();
+  const overlayRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const progressRef = useRef<HTMLButtonElement>(null);
   const hideTimer = useRef<number | null>(null);
@@ -679,6 +841,12 @@ function ShowreelOverlay() {
       video.pause();
     };
   }, [showControls]);
+
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+    return enhanceSourceButtons(overlay);
+  }, [muted, playing]);
 
   const togglePlaying = () => {
     const video = videoRef.current;
@@ -709,7 +877,7 @@ function ShowreelOverlay() {
   };
 
   return (
-    <section className={`replica-video-modal ${controlsVisible ? "show-controls" : ""}`} role="dialog" aria-modal="true" aria-label="Lama Lama showreel" onMouseMove={showControls}>
+    <section className={`replica-video-modal ${controlsVisible ? "show-controls" : ""}`} role="dialog" aria-modal="true" aria-label="Lama Lama showreel" onMouseMove={showControls} ref={overlayRef}>
       <video
         className="replica-video-modal__video"
         onClick={togglePlaying}
@@ -728,10 +896,10 @@ function ShowreelOverlay() {
       <div className="replica-video-controls">
         <button className="replica-video-controls__progress" onClick={seek} ref={progressRef} type="button" aria-label="Seek video"><i style={{ transform: `scaleX(${duration ? current / duration : 0})` }} /></button>
         <div className="replica-video-controls__left">
-          <button onClick={togglePlaying} type="button">{playing ? "Pause" : "Play"}</button>
+          <button className="replica-video-control-label ll-part--buttons-label" key={playing ? "pause" : "play"} onClick={togglePlaying} type="button"><ShellLabelContents label={playing ? "Pause" : "Play"} plus={false} /></button>
           <span>[ <i /> {formatTime(current)} ] {formatTime(duration)}</span>
         </div>
-        <button onClick={toggleMute} type="button">{muted ? "Unmute" : "Mute"}</button>
+        <button className="replica-video-control-label ll-part--buttons-label" key={muted ? "unmute" : "mute"} onClick={toggleMute} type="button"><ShellLabelContents label={muted ? "Unmute" : "Mute"} plus={false} /></button>
       </div>
     </section>
   );
@@ -745,12 +913,19 @@ function formatTime(seconds: number) {
 
 function PitchdeckOverlay() {
   const actions = useSiteActions();
+  const overlayRef = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
   const [thumbnailsOpen, setThumbnailsOpen] = useState(true);
   const thumbnailsInteracted = useRef(false);
   const thumbnailsRef = useRef<HTMLDivElement>(null);
   const wheelLocked = useRef(false);
   const touchStart = useRef(0);
+
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+    return enhanceSourceButtons(overlay);
+  }, []);
 
   const goTo = useCallback((next: number) => {
     const clamped = Math.max(0, Math.min(deckTabs.length - 1, next));
@@ -801,9 +976,14 @@ function PitchdeckOverlay() {
     "--deck-y": `calc(-${index * 100}% - ${index * 16}px)`,
   } as CSSProperties;
   return (
-    <section className={`replica-pitchdeck ${thumbnailsOpen ? "thumbs-open" : "thumbs-closed"}`} role="dialog" aria-modal="true" aria-label="Lama Lama pitchdeck" onWheel={onWheel} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? 0; }} onTouchEnd={(event) => { const end = event.changedTouches[0]?.clientX ?? 0; if (Math.abs(end - touchStart.current) > 40) goTo(index + (end < touchStart.current ? 1 : -1)); }}>
+    <section className={`replica-pitchdeck ${thumbnailsOpen ? "thumbs-open" : "thumbs-closed"}`} role="dialog" aria-modal="true" aria-label="Lama Lama pitchdeck" onWheel={onWheel} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? 0; }} onTouchEnd={(event) => { const end = event.changedTouches[0]?.clientX ?? 0; if (Math.abs(end - touchStart.current) > 40) goTo(index + (end < touchStart.current ? 1 : -1)); }} ref={overlayRef}>
       <div className="replica-pitchdeck__backdrop" />
-      <button className="replica-pitchdeck__list-toggle" onClick={() => { thumbnailsInteracted.current = true; setThumbnailsOpen((value) => !value); }} type="button" aria-label="Toggle slide list"><span /><span /><span /></button>
+      <button className="replica-pitchdeck__list-toggle replica-icon-button" data-replica-icon-button onClick={() => { thumbnailsInteracted.current = true; setThumbnailsOpen((value) => !value); }} type="button" aria-label="Toggle slide list" aria-expanded={thumbnailsOpen}>
+        <span className="replica-icon-button__backdrop js-backdrop" />
+        <span className="replica-icon-button__backdrop-hover js-backdrop-hover" />
+        <PitchdeckListGlyph />
+        <PitchdeckListGlyph hover />
+      </button>
       <OverlayClose label="Close pitchdeck" onClick={actions.close} />
       <div className="replica-pitchdeck__viewport">
         <div className="replica-pitchdeck__track" style={style}>

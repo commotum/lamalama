@@ -138,8 +138,44 @@
   isolation: isolate;
 }
 
+/* Case-page navigation is fixed inside the hero theme container in the source
+   markup. Releasing only that container's local stacking context lets its z-10
+   button remain above later case media while the global menu still stays above
+   it at z-22. English case heroes do not contain negative-z backdrop items. */
+.source-page
+  .ll-section--hero_case
+  > [data-component="blocks/backdrop_theme"] {
+  isolation: auto;
+}
+
 .source-page [data-component="blocks/backdrop_theme"] > .ll-block--backdrop-item {
   z-index: -1;
+}
+
+/* The original contact control enters a camera/WebGL room. The clone keeps
+   the interaction intact without requesting camera access by revealing the
+   supplied showreel as a full-bleed placeholder. */
+:is(.source-page, .ll-replica-fragment).is-replica-contact-preview
+  .js-page-backdrop {
+  opacity: 1 !important;
+  pointer-events: none;
+}
+
+:is(.source-page, .ll-replica-fragment).is-replica-contact-preview
+  .ll-section--contact
+  > .ll-container[data-component="blocks/backdrop_theme"]
+  > :not(.js-video-room-backdrop-video-item) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity .45s cubic-bezier(.165, .84, .44, 1);
+}
+
+:is(.source-page, .ll-replica-fragment).is-replica-contact-preview
+  .js-contact-revert-container {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 2;
+  transition: opacity .45s cubic-bezier(.165, .84, .44, 1);
 }
 
 .source-page .ll-section--hero_extended > .ll-container > [class*="col-start"] {
@@ -311,47 +347,6 @@
   transition: none;
 }
 
-.source-page .js-work-categories .js-active-item {
-  transition: opacity .15s cubic-bezier(.16, 1, .3, 1);
-}
-
-.source-page
-  .js-work-categories
-  .js-tag-item[data-replica-active="true"]
-  .js-active-item {
-  opacity: 1 !important;
-}
-
-.source-page
-  .js-work-categories
-  .js-tag-item[data-replica-active="false"]:focus-visible
-  .js-active-item {
-  opacity: 1 !important;
-}
-
-.source-page
-  .js-work-categories
-  .js-tag-item[data-replica-active="true"]:focus-visible
-  .js-active-item {
-  opacity: 0 !important;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .source-page
-    .js-work-categories
-    .js-tag-item[data-replica-active="false"]:hover
-    .js-active-item {
-    opacity: 1 !important;
-  }
-
-  .source-page
-    .js-work-categories
-    .js-tag-item[data-replica-active="true"]:hover
-    .js-active-item {
-    opacity: 0 !important;
-  }
-}
-
 .source-page [data-replica-reveal="media"].is-replica-reveal-pending {
   opacity: 0 !important;
   transition: opacity .65s cubic-bezier(.16, 1, .3, 1) var(--replica-reveal-delay, 0s);
@@ -394,20 +389,6 @@
 
 .source-page .js-member-item.is-replica-active .js-line {
   transform: scaleX(1);
-}
-
-.source-page .ll-block--contact-card .js-contact-card-reveal-hover {
-  opacity: 0 !important;
-}
-
-.source-page .ll-block--contact-card:hover .js-contact-card-reveal-hover,
-.source-page .ll-block--contact-card:focus-visible .js-contact-card-reveal-hover {
-  opacity: 1 !important;
-}
-
-.source-page .ll-block--contact-card:hover .js-contact-card-reveal,
-.source-page .ll-block--contact-card:focus-visible .js-contact-card-reveal {
-  opacity: 0 !important;
 }
 
 .source-page .js-scroll-content {
@@ -487,6 +468,15 @@
     width: 0;
   }
 
+}
+
+/* The source raises the filter rail by 56px when the global bottom rail is
+   visible at every viewport size (8px + 56px on mobile, 16px + 56px desktop). */
+html[data-bottom-rail="visible"] .source-page .js-work-categories {
+  bottom: calc(64 / 16 * 1rem);
+}
+
+@media (min-width: 1000px) {
   html[data-bottom-rail="visible"] .source-page .js-work-categories {
     bottom: calc(72 / 16 * 1rem);
   }

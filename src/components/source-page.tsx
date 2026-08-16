@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { applyResponsiveMediaAspectMetadata } from "@/src/lib/responsive-media";
 import { enhanceCaseItems } from "@/src/replica-kit/enhance-case-items";
+import { enhanceSourceButtons } from "@/src/replica-kit/enhance-source-buttons";
 
 function sourceKey(route: string) {
   const normalized = route.replace(/^\/+|\/+$/g, "");
@@ -223,6 +224,9 @@ export function SourcePage({ route }: { route: string }) {
     addTargets("#page .js-mono-text-reveal", "mono", (element) =>
       !element.classList.contains("js-text-hover") &&
       !element.classList.contains("js-view-hover") &&
+      !element.closest(
+        '.ll-part--buttons-button, .ll-part--buttons-label, .ll-part--case-filter, .ll-block--contact-card, .ll-part--lang-switch, [data-component="parts/buttons/button"], [data-component="blocks/contact_card"], [data-component="parts/lang_switch"]',
+      ) &&
       !element.closest('.js-hover-inner, [aria-hidden="true"]'),
     );
     addTargets(
@@ -628,6 +632,9 @@ export function SourcePage({ route }: { route: string }) {
     }
 
     const sourcePageRoot = document.querySelector<HTMLElement>(".source-page");
+    const cleanupSourceButtons = sourcePageRoot
+      ? enhanceSourceButtons(sourcePageRoot)
+      : () => undefined;
     const cleanupCaseItems = sourcePageRoot
       ? enhanceCaseItems(sourcePageRoot, {
           onLayoutChange: () => {
@@ -1360,6 +1367,14 @@ export function SourcePage({ route }: { route: string }) {
         window.dispatchEvent(new CustomEvent("ll:open-overlay", { detail: "reel" }));
       }
 
+      const pitchdeckTrigger = target?.closest(
+        ".js-open-pitchdeck-sticky, [data-open-pitchdeck]",
+      );
+      if (pitchdeckTrigger) {
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent("ll:open-overlay", { detail: "pitchdeck" }));
+      }
+
       const formTrigger = target?.closest('a[href="#form"], [data-open-form]');
       if (formTrigger) {
         event.preventDefault();
@@ -1378,6 +1393,7 @@ export function SourcePage({ route }: { route: string }) {
       effectActive = false;
       delete document.documentElement.dataset.sourceReady;
       videoObserver.disconnect();
+      cleanupSourceButtons();
       cleanupCaseItems();
       if (stickyFrame) cancelAnimationFrame(stickyFrame);
       if (workCategoriesStartFrame) cancelAnimationFrame(workCategoriesStartFrame);

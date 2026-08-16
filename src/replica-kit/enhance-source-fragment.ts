@@ -5,6 +5,7 @@ import type {
   ReplicaKitConfig,
 } from "./types";
 import { enhanceCaseItems } from "./enhance-case-items";
+import { enhanceSourceButtons } from "./enhance-source-buttons";
 
 const headerIcons = new Set<ReplicaHeaderIcon>([
   "logo",
@@ -31,6 +32,10 @@ export function enhanceSourceFragment(
     if (children) children.hidden = true;
     settings.dataset.replicaCollapsed = "true";
   }
+
+  cleanup.push(
+    enhanceSourceButtons(root),
+  );
 
   cleanup.push(
     enhanceCaseItems(root, {
@@ -183,7 +188,7 @@ export function enhanceSourceFragment(
       onOpenOverlay?.("brief");
       return;
     }
-    if (target.closest('[data-open-pitchdeck]')) {
+    if (target.closest('.js-open-pitchdeck-sticky, [data-open-pitchdeck]')) {
       event.preventDefault();
       onOpenOverlay?.("pitchdeck");
       return;
