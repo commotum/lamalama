@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { applyResponsiveMediaAspectMetadata } from "@/src/lib/responsive-media";
+import { composeSharedCaseIndexMarkup } from "@/src/replica-kit/compose-shared-case-index";
 import { enhanceCaseItems } from "@/src/replica-kit/enhance-case-items";
 import { enhanceSourceButtons } from "@/src/replica-kit/enhance-source-buttons";
 
@@ -17,12 +18,20 @@ export function SourcePage({ route }: { route: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/source-pages/${sourceKey(route)}.html`)
-      .then((response) => {
+    const fetchSourceMarkup = (sourceRoute: string) =>
+      fetch(`/source-pages/${sourceKey(sourceRoute)}.html`).then((response) => {
         if (!response.ok) throw new Error(`Source page returned ${response.status}`);
         return response.text();
-      })
-      .then(async (html) => {
+      });
+
+    Promise.all([
+      fetchSourceMarkup(route),
+      route === "/" ? fetchSourceMarkup("/work/") : Promise.resolve(null),
+    ])
+      .then(async ([pageMarkup, canonicalWorkMarkup]) => {
+        const html = canonicalWorkMarkup
+          ? composeSharedCaseIndexMarkup(pageMarkup, canonicalWorkMarkup)
+          : pageMarkup;
         if (document.fonts) {
           await Promise.allSettled([
             document.fonts.load('300 16px "SuisseBPIntl"'),

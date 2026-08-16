@@ -301,7 +301,13 @@ function createButtonController(
   }
   if (backdropHover) backdropHover.style.opacity = inverted ? "1" : "0";
   if (arrow) arrow.style.scale = "1";
-  if (arrowHover) arrowHover.style.scale = "0";
+  if (arrowHover) {
+    // Captured Tailwind markup also applies `transform: scale(0)` through the
+    // `scale-0` class. Neutralize that legacy transform so the individual CSS
+    // scale animated below can actually reveal the inverted arrow layer.
+    arrowHover.style.transform = "none";
+    arrowHover.style.scale = "0";
+  }
   if (passedChildren) passedChildren.style.opacity = "1";
   if (passedChildrenHover) passedChildrenHover.style.opacity = "0";
 
