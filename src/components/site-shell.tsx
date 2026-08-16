@@ -13,6 +13,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -244,6 +245,42 @@ function GlobalHeader({
   setMenuOpen,
 }: GlobalHeaderProps) {
   const actions = useSiteActions();
+  const menuExpandRef = useRef<HTMLDivElement>(null);
+  const menuHeightAnimationRef = useRef<Animation | null>(null);
+
+  useLayoutEffect(() => {
+    const expand = menuExpandRef.current;
+    if (!expand) return;
+
+    const from = expand.getBoundingClientRect().height;
+    const to = menuOpen ? expand.scrollHeight : 0;
+    menuHeightAnimationRef.current?.cancel();
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      expand.style.height = menuOpen ? "auto" : "0px";
+      return;
+    }
+
+    expand.style.height = `${from}px`;
+    const animation = expand.animate(
+      [{ height: `${from}px` }, { height: `${to}px` }],
+      {
+        duration: 450,
+        easing: "linear(0, .194755, .35158, .477863, .579552, .661436, .727373, .780468, .823223, .857651, .885374, .907698, .925675, .94015, .951806, .961192, .96875, .974836, .979737, .983683, .986861, .98942, .99148, .99314, .994476, .995552, .996418, .997116, .997677, .99813, .998494, .998787, 1)",
+        fill: "both",
+      },
+    );
+    menuHeightAnimationRef.current = animation;
+    animation.onfinish = () => {
+      if (menuHeightAnimationRef.current !== animation) return;
+      expand.style.height = menuOpen ? "auto" : "0px";
+      animation.cancel();
+      menuHeightAnimationRef.current = null;
+    };
+  }, [menuOpen]);
+
+  useEffect(() => () => menuHeightAnimationRef.current?.cancel(), []);
+
   const toggleMenu = () => {
     if (menuOpen) {
       setMenuMode("navigation");
@@ -259,7 +296,14 @@ function GlobalHeader({
       <div className={`replica-menu js-menu ${menuOpen ? "is-open" : ""} ${menuMode === "brief" ? "is-form" : ""}`}>
         <div className="replica-menu__glass" />
         <div className="replica-menu__topline">
-          <button className="replica-menu__topline-hit" onClick={toggleMenu} type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} />
+          <button
+            className="replica-menu__topline-hit"
+            onClick={toggleMenu}
+            type="button"
+            aria-controls="replica-primary-menu"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+          />
           <Link className="replica-pixel-logo" href={dutch ? "/nl/" : "/"} aria-label="Go to Lama Lama homepage">
             {Array.from(pixelIcons[headerChrome.icon].replaceAll("/", "")).map((pixel, index) => (
               <i className={pixel === "1" ? "is-on" : ""} key={index} />
@@ -270,7 +314,13 @@ function GlobalHeader({
             <i /><i /><i />
           </button>
         </div>
-        <div className="replica-menu__expand">
+        <div
+          className="replica-menu__expand"
+          id="replica-primary-menu"
+          ref={menuExpandRef}
+          aria-hidden={!menuOpen}
+          inert={menuOpen ? undefined : true}
+        >
           <div className="replica-menu__clip">
             <div className="replica-menu__scroll">
               {menuMode === "brief" ? (
@@ -278,6 +328,7 @@ function GlobalHeader({
               ) : (
                 <MenuNavigation
                   dutch={dutch}
+                  menuOpen={menuOpen}
                   onOpenBrief={() => setMenuMode("brief")}
                   onOpenPitchdeck={() => actions.open("pitchdeck")}
                 />
@@ -297,7 +348,7 @@ function GlobalHeader({
 
       {showContactCard ? <DesktopContactCard dutch={dutch} /> : null}
 
-      <button className={`replica-mobile-reel ${menuOpen ? "is-visible" : ""}`} onClick={() => actions.open("reel")} type="button">
+      <button className={`replica-mobile-reel ${menuOpen && menuMode === "navigation" ? "is-visible" : ""}`} onClick={() => actions.open("reel")} type="button">
         <span className="replica-mobile-reel__preview"><video src="/Showreel.mp4" autoPlay loop muted playsInline preload="metadata" /></span>
         <span>{dutch ? "Dit zijn wij" : "This is us"}</span>
       </button>
@@ -325,27 +376,83 @@ function ExternalGlyph() {
   );
 }
 
-function MenuNavigation({ dutch, onOpenBrief, onOpenPitchdeck }: { dutch: boolean; onOpenBrief: () => void; onOpenPitchdeck: () => void }) {
+function MenuNavigation({ dutch, menuOpen, onOpenBrief, onOpenPitchdeck }: { dutch: boolean; menuOpen: boolean; onOpenBrief: () => void; onOpenPitchdeck: () => void }) {
   const [servicesOpen, setServicesOpen] = useState(false);
+  const serviceListRef = useRef<HTMLDivElement>(null);
+  const serviceListAnimationRef = useRef<Animation | null>(null);
   const serviceItems = dutch ? servicesNl : services;
+  const dropdownOpen = menuOpen && servicesOpen;
+
+  useLayoutEffect(() => {
+    const list = serviceListRef.current;
+    if (!list) return;
+
+    const from = list.getBoundingClientRect().height;
+    const to = dropdownOpen
+      ? list.firstElementChild?.getBoundingClientRect().height ?? list.scrollHeight
+      : 0;
+    serviceListAnimationRef.current?.cancel();
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      list.style.height = dropdownOpen ? "auto" : "0px";
+      return;
+    }
+
+    list.style.height = `${from}px`;
+    const animation = list.animate(
+      [{ height: `${from}px` }, { height: `${to}px` }],
+      {
+        duration: 450,
+        easing: "linear(0, .194755, .35158, .477863, .579552, .661436, .727373, .780468, .823223, .857651, .885374, .907698, .925675, .94015, .951806, .961192, .96875, .974836, .979737, .983683, .986861, .98942, .99148, .99314, .994476, .995552, .996418, .997116, .997677, .99813, .998494, .998787, 1)",
+        fill: "both",
+      },
+    );
+    serviceListAnimationRef.current = animation;
+    animation.onfinish = () => {
+      if (serviceListAnimationRef.current !== animation) return;
+      list.style.height = dropdownOpen ? "auto" : "0px";
+      animation.cancel();
+      serviceListAnimationRef.current = null;
+    };
+  }, [dropdownOpen]);
+
+  useEffect(() => () => serviceListAnimationRef.current?.cancel(), []);
+
+  useEffect(() => {
+    if (menuOpen) return;
+    const reset = window.setTimeout(() => setServicesOpen(false), 0);
+    return () => window.clearTimeout(reset);
+  }, [menuOpen]);
+
   return (
     <nav className="replica-menu-nav" aria-label="Primary navigation">
-      <MenuRow href={dutch ? "/nl/werk/" : "/work/"} label={dutch ? "Werk" : "Work"} />
-      <div className={`replica-menu-services ${servicesOpen ? "is-open" : ""}`}>
-        <button className="replica-menu-row" onClick={() => setServicesOpen((value) => !value)} type="button" aria-expanded={servicesOpen}>
+      <MenuRow href={dutch ? "/nl/werk/" : "/work/"} label={dutch ? "Werk" : "Work"} revealDelay={0} />
+      <div className={`replica-menu-services ${dropdownOpen ? "is-open" : ""}`}>
+        <button
+          className="replica-menu-row"
+          onClick={() => setServicesOpen((value) => !value)}
+          style={{ "--replica-menu-row-delay": ".05s" } as CSSProperties}
+          type="button"
+          aria-expanded={dropdownOpen}
+        >
           <PixelGlyph />
-          <span>{dutch ? "Wat wij doen" : "What we do"}</span>
+          <span className="replica-menu-row__label">{dutch ? "Wat wij doen" : "What we do"}</span>
           <span className="replica-service-toggle" aria-hidden="true"><i /><i /><i /><i /><i /></span>
         </button>
-        <div className="replica-service-list">
+        <div
+          className="replica-service-list"
+          ref={serviceListRef}
+          aria-hidden={!dropdownOpen}
+          inert={dropdownOpen ? undefined : true}
+        >
           <div>
-            {serviceItems.map((item) => <MenuRow child href={item.href} key={item.href} label={item.label} />)}
+            {serviceItems.map((item, index) => <MenuRow child href={item.href} key={item.href} label={item.label} revealDelay={index * .05} />)}
           </div>
         </div>
       </div>
-      <MenuRow href={dutch ? "/nl/over-ons/" : "/about-us/"} label={dutch ? "Over ons" : "About us"} />
-      <MenuRow external href="https://lamalama.homerun.co/" label={dutch ? "Vacatures" : "Careers"} />
-      <MenuRow href={dutch ? "/nl/contact/" : "/contact/"} label="Contact" />
+      <MenuRow href={dutch ? "/nl/over-ons/" : "/about-us/"} label={dutch ? "Over ons" : "About us"} revealDelay={.1} />
+      <MenuRow external href="https://lamalama.homerun.co/" label={dutch ? "Vacatures" : "Careers"} revealDelay={.15} />
+      <MenuRow href={dutch ? "/nl/contact/" : "/contact/"} label="Contact" revealDelay={.2} />
 
       <div className="replica-menu-nav__pitchdeck">
         <button className="replica-outline-button" onClick={onOpenPitchdeck} type="button">{dutch ? "Ons pitchdeck" : "Our pitchdeck"}</button>
@@ -358,12 +465,18 @@ function MenuNavigation({ dutch, onOpenBrief, onOpenPitchdeck }: { dutch: boolea
   );
 }
 
-function MenuRow({ child = false, external = false, href, label }: { child?: boolean; external?: boolean; href: string; label: string }) {
+function MenuRow({ child = false, external = false, href, label, revealDelay = 0 }: { child?: boolean; external?: boolean; href: string; label: string; revealDelay?: number }) {
   return (
-    <a className={`replica-menu-row ${child ? "is-child" : ""}`} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+    <a
+      className={`replica-menu-row ${child ? "is-child" : ""}`}
+      href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+      style={{ "--replica-menu-row-delay": `${revealDelay}s` } as CSSProperties}
+    >
       {child ? <span className="replica-menu-child-dot" aria-hidden="true" /> : null}
       {!child && !external ? <PixelGlyph /> : null}
-      <span>{label}</span>
+      <span className={`replica-menu-row__label ${external ? "" : "has-inner-offset"}`}>{label}</span>
       {external ? <ExternalGlyph /> : null}
     </a>
   );
