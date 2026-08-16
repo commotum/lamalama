@@ -449,6 +449,7 @@ export function SourcePage({ route }: { route: string }) {
     }
 
     const videos = [...document.querySelectorAll<HTMLVideoElement>("#page video")];
+    let flowVideoIndex = 0;
     for (const video of videos) {
       const declaredWidth = Number(video.dataset.width || video.getAttribute("width"));
       const declaredHeight = Number(video.dataset.height || video.getAttribute("height"));
@@ -461,6 +462,21 @@ export function SourcePage({ route }: { route: string }) {
       if (isFlowWebglVideo && declaredWidth > 0 && declaredHeight > 0) {
         video.classList.add("replica-flow-video");
         video.style.setProperty("--replica-video-ratio", `${declaredWidth} / ${declaredHeight}`);
+        if (route.endsWith("/cases/bottleup/") && flowVideoIndex === 0) {
+          video.classList.add("replica-video-ratio--bottleup-primary");
+        }
+        if (route.endsWith("/cases/mixr/") && flowVideoIndex === 0) {
+          video.classList.add("replica-video-ratio--mixr-primary");
+        }
+        if (route.endsWith("/cases/youngcapital-next/")) {
+          if (flowVideoIndex === 0) {
+            video.classList.add("replica-video-ratio--youngcapital-primary");
+          }
+          if (flowVideoIndex === 1) {
+            video.classList.add("replica-video-ratio--youngcapital-secondary");
+          }
+        }
+        flowVideoIndex += 1;
       }
     }
     const videoObserver = new IntersectionObserver(

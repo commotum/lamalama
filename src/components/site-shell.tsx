@@ -561,7 +561,12 @@ function ShowreelOverlay() {
   const togglePlaying = () => {
     const video = videoRef.current;
     if (!video) return;
-    if (video.paused) void video.play(); else video.pause();
+    if (video.paused) {
+      void video.play();
+    } else {
+      video.pause();
+      setPlaying(false);
+    }
     showControls();
   };
 
@@ -588,7 +593,6 @@ function ShowreelOverlay() {
         onClick={togglePlaying}
         onDurationChange={(event) => setDuration(event.currentTarget.duration || 0)}
         onEnded={() => setPlaying(false)}
-        onPause={() => setPlaying(false)}
         onPlay={() => setPlaying(true)}
         onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)}
         playsInline

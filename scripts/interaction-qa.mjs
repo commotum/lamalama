@@ -265,7 +265,7 @@ async function collectState(page, state, local) {
 
       if (stateKind.startsWith("menu") || stateKind === "services" || stateKind === "brief") {
         add("menu", ".js-menu", ".replica-menu");
-        add("menuToggle", ".js-menu-toggle-button", ".replica-menu__topline");
+        add("menuToggle", ".js-menu-toggle-button", ".replica-hamburger");
       }
       if (stateKind === "menu-open") {
         add("pitchButton", ".js-open-pitchdeck", ".replica-menu-nav__pitchdeck button");
@@ -279,8 +279,8 @@ async function collectState(page, state, local) {
         add("next", ".js-form-next", ".replica-brief__buttons button:last-child");
       }
       if (stateKind === "reel") {
-        add("overlay", ".js-video-modal", ".replica-video-modal");
-        add("video", ".js-video-modal video", ".replica-video-modal__video");
+        add("overlay", ".js-video-modal-container", ".replica-video-modal");
+        add("video", ".js-video-modal-container .js-video-modal-item", ".replica-video-modal__video");
         add("controls", ".js-controls", ".replica-video-controls");
         add("progress", ".js-progress-line-button", ".replica-video-controls__progress");
         add("play", ".js-play-button", ".replica-video-controls__left button");
@@ -300,6 +300,14 @@ async function collectState(page, state, local) {
         const thumb = document.querySelectorAll(thumbSelector)[slideIndex];
         landmarks.slide = datum(slide);
         landmarks.activeThumb = datum(thumb);
+        const rail = thumb?.parentElement;
+        if (landmarks.activeThumb && rail) {
+          const thumbRect = thumb.getBoundingClientRect();
+          const railRect = rail.getBoundingClientRect();
+          landmarks.activeThumb.contentX = round(
+            thumbRect.x - railRect.x + rail.scrollLeft,
+          );
+        }
         add("thumbs", ".js-pitchdeck-thumbnails", ".replica-pitchdeck__thumbs");
         add("close", ".js-close-pitchdeck", ".replica-pitchdeck > .replica-overlay-close");
         semantic = slide
@@ -342,14 +350,31 @@ function geometryComparison(reference, local, state, viewportName, tolerance) {
       if (!ignored.has(name)) missing += 1;
       continue;
     }
+    const useLogicalThumbX =
+      name === "activeThumb" &&
+      state.kind === "pitch" &&
+      viewportName.startsWith("mobile") &&
+      Number.isFinite(source.contentX) &&
+      Number.isFinite(replica.contentX);
     const delta = Object.fromEntries(
       ["x", "y", "width", "height"].map((key) => [
         key,
-        Math.round((replica.rect[key] - source.rect[key]) * 10) / 10,
+        Math.round((
+          key === "x" && useLogicalThumbX
+            ? replica.contentX - source.contentX
+            : replica.rect[key] - source.rect[key]
+        ) * 10) / 10,
       ]),
     );
     const landmarkMax = Math.max(...Object.values(delta).map(Math.abs));
-    landmarks[name] = { source, local: replica, delta, maxDelta: landmarkMax, ignored: ignored.has(name) };
+    landmarks[name] = {
+      source,
+      local: replica,
+      delta,
+      maxDelta: landmarkMax,
+      ignored: ignored.has(name),
+      ...(useLogicalThumbX ? { xCoordinate: "rail-content" } : {}),
+    };
     if (!ignored.has(name)) maxDelta = Math.max(maxDelta, landmarkMax);
   }
   return {
@@ -484,6 +509,8 @@ try {
         const screenshot = path.join(directory, `${target.name}.png`);
         await page.screenshot({ path: screenshot, type: "png", fullPage: false });
         captures.push({
+          ...data,
+          viewportMetrics: data.viewport,
           state: state.name,
           stateKind: state.kind,
           slideIndex: state.slideIndex ?? null,
@@ -492,7 +519,6 @@ try {
           url: target.url,
           screenshot,
           requestFailures: failures.filter((failure) => !failure.url.startsWith("data:")),
-          ...data,
         });
         process.stdout.write(`captured ${state.name} ${viewport.name} ${target.name}\n`);
         await page.close();

@@ -48,7 +48,10 @@ test("two independently configured exact fragments render together", async (cont
     configFile: false,
     logLevel: "silent",
     root: projectRoot,
-    server: { middlewareMode: true },
+    server: {
+      middlewareMode: true,
+      watch: { ignored: ["**/visual-qa/artifacts/**"] },
+    },
   });
   context.after(() => vite.close());
   const kit = await vite.ssrLoadModule("/src/replica-kit/index.ts");

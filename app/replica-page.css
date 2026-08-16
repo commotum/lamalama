@@ -1,6 +1,6 @@
 @font-face {
   font-family: "SuisseBPIntl";
-  src: url("/fonts/suisse-light.otf") format("opentype");
+  src: url("/fonts/SuisseBPIntl-Light.woff2") format("woff2");
   font-style: normal;
   font-weight: 300;
   font-display: swap;
@@ -8,7 +8,7 @@
 
 @font-face {
   font-family: "SuisseBPIntl";
-  src: url("/fonts/suisse-regular.otf") format("opentype");
+  src: url("/fonts/SuisseBPIntl-Regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -16,7 +16,7 @@
 
 @font-face {
   font-family: "SuisseBPIntl";
-  src: url("/fonts/suisse-medium.otf") format("opentype");
+  src: url("/fonts/SuisseBPIntl-Medium.woff2") format("woff2");
   font-style: normal;
   font-weight: 500;
   font-display: swap;
@@ -24,7 +24,7 @@
 
 @font-face {
   font-family: "SuisseBPIntl";
-  src: url("/fonts/suisse-bold.otf") format("opentype");
+  src: url("/fonts/SuisseBPIntl-Bold.woff2") format("woff2");
   font-style: normal;
   font-weight: 700;
   font-display: swap;
@@ -32,25 +32,9 @@
 
 @font-face {
   font-family: "Sometype";
-  src: url("/fonts/sometype-regular.woff2") format("woff2");
+  src: url("/fonts/Sometype-Mono.woff2") format("woff2");
   font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Sometype";
-  src: url("/fonts/sometype-medium.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Sometype";
-  src: url("/fonts/sometype-bold.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 700;
+  font-weight: 400 700;
   font-display: swap;
 }
 
@@ -183,7 +167,36 @@
   height: auto !important;
   object-fit: cover;
   opacity: 1 !important;
-  width: 100% !important;
+}
+
+.source-page .replica-flow-video.replica-video-ratio--bottleup-primary {
+  aspect-ratio: 530 / 640;
+}
+
+.source-page .replica-flow-video.replica-video-ratio--mixr-primary {
+  aspect-ratio: 455 / 240;
+}
+
+@media (min-width: 1000px) {
+  .source-page .replica-flow-video.replica-video-ratio--bottleup-primary {
+    aspect-ratio: 706 / 854;
+  }
+}
+
+@media (min-width: 1000px) and (max-width: 1384px) {
+  .source-page .replica-flow-video.replica-video-ratio--mixr-primary {
+    aspect-ratio: 683 / 360;
+  }
+}
+
+@media (min-width: 1000px) and (max-width: 1399px) {
+  .source-page .replica-flow-video.replica-video-ratio--youngcapital-primary {
+    aspect-ratio: 578 / 360;
+  }
+
+  .source-page .replica-flow-video.replica-video-ratio--youngcapital-secondary {
+    aspect-ratio: 638 / 854;
+  }
 }
 
 /* Source-like, non-WebGL entrance motion. These states only touch compositor

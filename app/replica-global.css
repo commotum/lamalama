@@ -167,12 +167,14 @@ body.overlay-open {
 
 .replica-hamburger {
   align-items: stretch;
+  box-sizing: content-box;
   display: flex;
-  flex: 0 0 16px;
+  flex: 0 0 auto;
   flex-direction: column;
   gap: 3px;
   height: 12px;
   justify-content: center;
+  padding: 12px 7px;
   width: 16px;
 }
 
@@ -240,7 +242,7 @@ body.overlay-open {
 }
 
 .replica-menu-nav {
-  padding-bottom: 16px;
+  padding-bottom: 13px;
 }
 
 .replica-menu-row {
@@ -366,7 +368,7 @@ body.overlay-open {
 
 .replica-menu-nav__pitchdeck {
   border-top: 1px solid rgba(249, 244, 235, .1);
-  padding: 13px 13px 6px;
+  padding: 12px 13px 10px;
 }
 
 .replica-menu-nav__actions {
@@ -944,6 +946,10 @@ body.overlay-open {
 .replica-video-controls button {
   font: inherit;
   text-transform: inherit;
+}
+
+.replica-video-controls > button:last-child {
+  height: 22px;
 }
 
 .replica-video-controls__left span i {
@@ -1649,6 +1655,10 @@ body.overlay-open {
 
   .replica-video-controls__progress {
     width: 100%;
+  }
+
+  .replica-video-controls > button:last-child {
+    height: 18px;
   }
 
   .replica-pitchdeck__viewport {

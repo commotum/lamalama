@@ -43,7 +43,26 @@ const manifestPath = path.resolve(
 const concurrency = Math.max(1, Number(args.concurrency || 8));
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 
-const results = await mapConcurrent(manifest.routes, concurrency, async (entry) => {
+let routes = manifest.routes || [];
+if (routes.some((entry) => !entry.route || !entry.file)) {
+  const sourceManifestPath = path.resolve(
+    String(args["source-manifest"] || "public/source-pages/manifest.json"),
+  );
+  const sourceManifest = JSON.parse(await readFile(sourceManifestPath, "utf8"));
+  const sourceByRoute = new Map(
+    sourceManifest.routes.map((entry) => [entry.route, entry]),
+  );
+  routes = routes.map((entry) => {
+    const route = entry.local || entry.route;
+    const source = sourceByRoute.get(route);
+    if (!route || !source?.file) {
+      throw new Error(`No source fragment mapping found for ${route || entry.name || "route"}`);
+    }
+    return { ...entry, route, file: source.file };
+  });
+}
+
+const results = await mapConcurrent(routes, concurrency, async (entry) => {
   const pageUrl = absoluteUrl(base, entry.route);
   const fragmentUrl = absoluteUrl(base, entry.file);
   try {
