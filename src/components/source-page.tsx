@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { applyResponsiveMediaAspectMetadata } from "@/src/lib/responsive-media";
 
 function sourceKey(route: string) {
   const normalized = route.replace(/^\/+|\/+$/g, "");
@@ -52,10 +53,21 @@ export function SourcePage({ route }: { route: string }) {
     if (!markup) return;
     const root = sourceRootRef.current;
     if (!root) return;
+    return applyResponsiveMediaAspectMetadata(root);
+  }, [markup, route]);
+
+  useLayoutEffect(() => {
+    if (!markup) return;
+    const root = sourceRootRef.current;
+    if (!root) return;
 
     type RevealKind = "text" | "mono" | "media";
     type RevealTarget = { element: HTMLElement; kind: RevealKind; top: number };
-    type PlainTextRevealSource = { html: string; text: string };
+    type PlainTextRevealSource = {
+      html: string;
+      text: string;
+      hardBreakSegments?: string[];
+    };
 
     const scroller = root.querySelector<HTMLElement>("#page .ll-scroller") ?? root;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -63,12 +75,36 @@ export function SourcePage({ route }: { route: string }) {
     for (const element of root.querySelectorAll<HTMLElement>(
       '#page .js-text-reveal[data-component="parts/text_reveal"]',
     )) {
-      const isPlainText = [...element.childNodes].every(
+      const childNodes = [...element.childNodes];
+      const isPlainText = childNodes.every(
         (child) => child.nodeType === Node.TEXT_NODE,
       );
-      const text = element.textContent ?? "";
-      if (!isPlainText || !text.trim()) continue;
-      plainTextRevealSources.set(element, { html: element.innerHTML, text });
+      const isServiceHeroTitle = element.matches(
+        ".ll-section--hero_service > .ll-container > .ll-display-rg.js-text-reveal",
+      );
+      const isTextAndBreaks = childNodes.every(
+        (child) => child.nodeType === Node.TEXT_NODE || child instanceof HTMLBRElement,
+      );
+      const hasHardBreak = childNodes.some((child) => child instanceof HTMLBRElement);
+      if (!isPlainText && !(isServiceHeroTitle && isTextAndBreaks && hasHardBreak)) continue;
+
+      const hardBreakSegments = !isPlainText
+        ? childNodes.reduce<string[]>((segments, child) => {
+            if (child instanceof HTMLBRElement) {
+              segments.push("");
+            } else {
+              segments[segments.length - 1] += child.textContent ?? "";
+            }
+            return segments;
+          }, [""])
+        : undefined;
+      const text = hardBreakSegments?.join("\n") ?? element.textContent ?? "";
+      if (!text.trim()) continue;
+      plainTextRevealSources.set(element, {
+        html: element.innerHTML,
+        text,
+        hardBreakSegments,
+      });
     }
 
     const splitPlainTextReveal = (
@@ -77,7 +113,8 @@ export function SourcePage({ route }: { route: string }) {
     ) => {
       element.dataset.replicaTextSplit = "measuring";
       element.innerHTML = source.html;
-      const words = source.text.match(/\S+/gu) ?? [];
+      const measurementSegments = source.hardBreakSegments ?? [source.text];
+      const words = measurementSegments.flatMap((segment) => segment.match(/\S+/gu) ?? []);
       if (words.length === 0) {
         delete element.dataset.replicaTextSplit;
         return;
@@ -86,15 +123,19 @@ export function SourcePage({ route }: { route: string }) {
       const textAlign = getComputedStyle(element).textAlign;
       const measurementFragment = document.createDocumentFragment();
       const measurementWords: HTMLElement[] = [];
-      if (/^\s/u.test(source.text)) measurementFragment.append(" ");
-      for (const [index, word] of words.entries()) {
-        const measurementWord = document.createElement("span");
-        measurementWord.className = "replica-text-reveal-measure-word";
-        measurementWord.textContent = word;
-        measurementWords.push(measurementWord);
-        measurementFragment.append(measurementWord);
-        if (index < words.length - 1 || /\s$/u.test(source.text)) {
-          measurementFragment.append(" ");
+      for (const [segmentIndex, segment] of measurementSegments.entries()) {
+        if (segmentIndex > 0) measurementFragment.append(document.createElement("br"));
+        const segmentWords = segment.match(/\S+/gu) ?? [];
+        if (/^\s/u.test(segment)) measurementFragment.append(" ");
+        for (const [wordIndex, word] of segmentWords.entries()) {
+          const measurementWord = document.createElement("span");
+          measurementWord.className = "replica-text-reveal-measure-word";
+          measurementWord.textContent = word;
+          measurementWords.push(measurementWord);
+          measurementFragment.append(measurementWord);
+          if (wordIndex < segmentWords.length - 1 || /\s$/u.test(segment)) {
+            measurementFragment.append(" ");
+          }
         }
       }
       element.replaceChildren(measurementFragment);

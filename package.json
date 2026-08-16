@@ -18,6 +18,7 @@
     "qa:visual:aggregate": "node scripts/aggregate-visual-matrix.mjs",
     "qa:interactions": "node scripts/interaction-qa.mjs",
     "qa:routes": "node scripts/route-audit.mjs",
+    "sync:responsive-media": "node scripts/generate-responsive-media-metadata.mjs",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
