@@ -223,7 +223,11 @@ export function SourcePage({ route }: { route: string }) {
       !element.classList.contains("js-text-hover") &&
       !element.closest('.js-hover-inner, [aria-hidden="true"]'),
     );
-    addTargets('#page img[data-component="parts/img"], #page video[data-fade-in]', "media");
+    addTargets(
+      '#page img[data-component="parts/img"], #page video[data-fade-in]',
+      "media",
+      (element) => !element.closest(".js-sticky-item"),
+    );
 
     const lastByKind = new Map<RevealKind, { top: number; index: number }>();
     for (const target of targets) {
@@ -449,6 +453,9 @@ export function SourcePage({ route }: { route: string }) {
     }
 
     const videos = [...document.querySelectorAll<HTMLVideoElement>("#page video")];
+    const stickyPreviewVideos = videos.filter((video) =>
+      Boolean(video.closest(".js-sticky-item-showreel")),
+    );
     let flowVideoIndex = 0;
     for (const video of videos) {
       const declaredWidth = Number(video.dataset.width || video.getAttribute("width"));
@@ -493,7 +500,7 @@ export function SourcePage({ route }: { route: string }) {
       video.muted = true;
       video.loop = true;
       video.playsInline = true;
-      videoObserver.observe(video);
+      if (!stickyPreviewVideos.includes(video)) videoObserver.observe(video);
     }
 
     for (const settings of document.querySelectorAll<HTMLElement>(
@@ -640,12 +647,25 @@ export function SourcePage({ route }: { route: string }) {
       if (children) children.hidden = true;
       item.querySelector<HTMLElement>(".js-plus")?.classList.remove("hidden");
       item.querySelector<HTMLElement>(".js-minus")?.classList.add("hidden");
+      item.querySelector<HTMLVideoElement>(".js-showreel-preview video")?.pause();
     };
     const appendStickyItem = (container: HTMLElement) => {
       const item = container.querySelector<HTMLElement>(":scope > .js-sticky-item");
       if (!item) return;
       item.classList.remove("sticky");
       stickyStack.append(item);
+      const previewVideo = item.querySelector<HTMLVideoElement>(
+        ".js-showreel-preview video",
+      );
+      if (previewVideo) {
+        previewVideo.autoplay = true;
+        previewVideo.controls = false;
+        previewVideo.defaultMuted = true;
+        previewVideo.muted = true;
+        previewVideo.loop = true;
+        previewVideo.playsInline = true;
+        void previewVideo.play().catch(() => undefined);
+      }
       stickyAddedAt.set(item, scrollTop());
       container.remove();
     };
@@ -879,6 +899,13 @@ export function SourcePage({ route }: { route: string }) {
             const state = titleToggle.lastElementChild;
             if (state) state.textContent = willOpen ? "( - )" : "( + )";
           }
+          const previewVideo = item.querySelector<HTMLVideoElement>(
+            ".js-showreel-preview video",
+          );
+          if (previewVideo) {
+            if (willOpen) void previewVideo.play().catch(() => undefined);
+            else previewVideo.pause();
+          }
         }
       }
 
@@ -917,6 +944,7 @@ export function SourcePage({ route }: { route: string }) {
         container.removeEventListener("mouseleave", handler);
       }
       delete document.documentElement.dataset.bottomRail;
+      for (const video of stickyPreviewVideos) video.pause();
       stickyStack.remove();
       document.removeEventListener("click", clickHandler);
     };

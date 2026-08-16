@@ -762,15 +762,25 @@ body.overlay-open {
 }
 
 .replica-bottom-rail__clock {
-  white-space: nowrap;
+  font-family: "Sometype", Helvetica, Arial, sans-serif;
+  white-space: normal;
 }
 
-.replica-bottom-rail__clock i {
-  background: var(--replica-red);
-  border-radius: 50%;
+.replica-bottom-rail__clock-part {
   display: inline-block;
+}
+
+.replica-bottom-rail__clock-dot {
+  align-items: center;
+  display: inline-flex;
+  height: 100%;
+}
+
+.replica-bottom-rail__clock-dot i {
+  background: red;
+  border-radius: 9999px;
+  display: block;
   height: .25rem;
-  margin: 0 .25rem .125rem;
   width: .25rem;
 }
 

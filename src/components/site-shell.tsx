@@ -480,7 +480,7 @@ function DesktopContactCard({ dutch }: { dutch: boolean }) {
 }
 
 function BottomRail({ dutch, pathname, visible }: { dutch: boolean; pathname: string; visible: boolean }) {
-  const [time, setTime] = useState("--:--:--");
+  const [time, setTime] = useState(["--", "--", "--"]);
   useEffect(() => {
     const update = () => setTime(
       new Intl.DateTimeFormat("en-GB", {
@@ -489,7 +489,7 @@ function BottomRail({ dutch, pathname, visible }: { dutch: boolean; pathname: st
         second: "2-digit",
         hour12: false,
         timeZone: "Europe/Amsterdam",
-      }).format(new Date()).replaceAll(":", " : "),
+      }).format(new Date()).split(":"),
     );
     update();
     const timer = window.setInterval(update, 1000);
@@ -500,7 +500,16 @@ function BottomRail({ dutch, pathname, visible }: { dutch: boolean; pathname: st
       <div className="replica-bottom-rail__inner">
         <span>20+ digital freaks</span>
         <span>Amsterdam based</span>
-        <span className="replica-bottom-rail__clock">[ <i /> <span suppressHydrationWarning>{time}</span> ]</span>
+        <span className="replica-bottom-rail__clock">
+          <span className="replica-bottom-rail__clock-part">[</span>{" "}
+          <span className="replica-bottom-rail__clock-dot" aria-hidden="true"><i /></span>{" "}
+          <span className="replica-bottom-rail__clock-part" suppressHydrationWarning>{time[0]}</span>{" "}
+          <span className="replica-bottom-rail__clock-part">:</span>{" "}
+          <span className="replica-bottom-rail__clock-part" suppressHydrationWarning>{time[1]}</span>{" "}
+          <span className="replica-bottom-rail__clock-part">:</span>{" "}
+          <span className="replica-bottom-rail__clock-part" suppressHydrationWarning>{time[2]}</span>{" "}
+          <span className="replica-bottom-rail__clock-part">]</span>
+        </span>
         <span className="replica-bottom-rail__follow">Follow us</span>
         <a href="https://instagram.com/lamalamaNL" target="_blank" rel="noreferrer">instagram <SocialPlus /></a>
         <a href="https://www.linkedin.com/company/lama-lama/" target="_blank" rel="noreferrer">linkedin <SocialPlus /></a>
