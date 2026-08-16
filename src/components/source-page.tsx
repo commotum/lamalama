@@ -261,13 +261,30 @@ export function SourcePage({ route }: { route: string }) {
     root.dataset.replicaRevealReady = "true";
 
     const originalMonoText = new Map<HTMLElement, string>();
+    const randomizedTagMonoText = new Map<HTMLElement, string>();
     const scrambleFrames = new Map<HTMLElement, number>();
     const scrambleTimers = new Map<HTMLElement, number>();
-    const scrambleCharacters = "#####$*@(%1>";
+    const scrambleCharacters = "#####$*@(0%1>";
     for (const { element, kind } of targets) {
       if (kind !== "mono") continue;
       for (const text of element.querySelectorAll<HTMLElement>(":scope > .js-animation-target")) {
-        originalMonoText.set(text, text.textContent ?? "");
+        const original = text.textContent ?? "";
+        originalMonoText.set(text, original);
+        if (tagMonoElements.has(element)) {
+          randomizedTagMonoText.set(
+            text,
+            [...original]
+              .map((character) => {
+                if (character === " ") return "_";
+                if (character === "[" || character === "]") return character;
+                return scrambleCharacters[Math.floor(Math.random() * scrambleCharacters.length)];
+              })
+              .join(""),
+          );
+          // The source keeps the invisible duplicate for width, but starts the
+          // animated label empty so characters appear progressively on trigger.
+          text.textContent = "";
+        }
       }
     }
 
@@ -285,8 +302,67 @@ export function SourcePage({ route }: { route: string }) {
       element.dataset.replicaScramble = "complete";
     };
 
+    const scrambleTagMonoText = (element: HTMLElement) => {
+      const delayMs = Math.max(
+        0,
+        (Number.parseFloat(element.style.getPropertyValue("--replica-reveal-delay")) || 0) * 1_000,
+      );
+      for (const text of element.querySelectorAll<HTMLElement>(":scope > .js-animation-target")) {
+        const original = originalMonoText.get(text) ?? "";
+        const randomized = randomizedTagMonoText.get(text) ?? original;
+        const duration = 250 + original.length * 5;
+        const startedAt = performance.now();
+        let shownCharacters = 0;
+        let replacedCharacters = 0;
+        const easePower2Out = (progress: number) => 1 - (1 - progress) ** 3;
+        const tweenValue = (elapsed: number, offset: number) => {
+          const progress = Math.max(0, Math.min(1, (elapsed - offset) / duration));
+          return original.length * easePower2Out(progress);
+        };
+        const advanceCharacterCount = (current: number, value: number) => {
+          if (value - 1 < current || current >= original.length) return current;
+          const previous = current;
+          for (let cursor = previous; cursor < value; cursor += 1) current += 1;
+          return Math.min(original.length, current);
+        };
+        const renderFrame = (now: number) => {
+          const elapsed = now - startedAt;
+          shownCharacters = advanceCharacterCount(
+            shownCharacters,
+            tweenValue(elapsed, delayMs),
+          );
+          replacedCharacters = advanceCharacterCount(
+            replacedCharacters,
+            tweenValue(elapsed, delayMs + 200),
+          );
+          const rendered = randomized.slice(0, shownCharacters).split("");
+          for (let index = 0; index < replacedCharacters; index += 1) {
+            rendered[index] = original[index];
+          }
+          text.textContent = rendered.join("");
+
+          if (elapsed < delayMs + 200 + duration) {
+            scrambleFrames.set(text, requestAnimationFrame(renderFrame));
+            return;
+          }
+
+          text.textContent = original;
+          scrambleFrames.delete(text);
+          const allComplete = [
+            ...element.querySelectorAll<HTMLElement>(":scope > .js-animation-target"),
+          ].every((target) => !scrambleFrames.has(target));
+          if (allComplete) element.dataset.replicaScramble = "complete";
+        };
+        scrambleFrames.set(text, requestAnimationFrame(renderFrame));
+      }
+    };
+
     const scrambleMonoText = (element: HTMLElement) => {
       if (element.dataset.replicaScramble === "complete") return;
+      if (tagMonoElements.has(element)) {
+        scrambleTagMonoText(element);
+        return;
+      }
       const delayMs = Math.max(
         0,
         (Number.parseFloat(element.style.getPropertyValue("--replica-reveal-delay")) || 0) * 1_000,
@@ -486,6 +562,7 @@ export function SourcePage({ route }: { route: string }) {
   useEffect(() => {
     if (!markup) return;
 
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.documentElement.dataset.sourceReady = "true";
     if (route === "/" || route === "/nl/") {
       const heroVideo = document.querySelector<HTMLVideoElement>(
@@ -610,6 +687,14 @@ export function SourcePage({ route }: { route: string }) {
     ];
     const stickyAddedAt = new WeakMap<HTMLElement, number>();
     const scrollTop = () => scroller?.scrollTop ?? window.scrollY;
+    type StickyItemMotion = {
+      desiredOpen: boolean;
+      frame: number;
+      token: number;
+    };
+    const stickyItemMotions = new Map<HTMLElement, StickyItemMotion>();
+    let scheduleScrollFurniture = () => undefined;
+    let effectActive = true;
     type StackingCardsState = {
       count: number;
       start: number;
@@ -713,20 +798,146 @@ export function SourcePage({ route }: { route: string }) {
         }
       }
     };
-    const collapseStickyItem = (item: HTMLElement) => {
-      if (item.dataset.replicaCollapsed === "true") return;
-      item.dataset.replicaCollapsed = "true";
+    const setStickyItemOpen = (item: HTMLElement, open: boolean, animate = true) => {
+      const topPadding = item.querySelector<HTMLElement>(".js-top-padding");
+      const titleToggle = item.querySelector<HTMLElement>(".js-title-toggle");
       const children = item.querySelector<HTMLElement>(".js-children-container");
-      if (children) children.hidden = true;
-      item.querySelector<HTMLElement>(".js-plus")?.classList.remove("hidden");
-      item.querySelector<HTMLElement>(".js-minus")?.classList.add("hidden");
-      item.querySelector<HTMLVideoElement>(".js-showreel-preview video")?.pause();
+      if (!topPadding || !titleToggle || !children) return;
+
+      const previousMotion = stickyItemMotions.get(item);
+      const currentlyDesiredOpen =
+        previousMotion?.desiredOpen ?? item.dataset.replicaCollapsed !== "true";
+      if (currentlyDesiredOpen === open) return;
+      if (previousMotion?.frame) cancelAnimationFrame(previousMotion.frame);
+
+      const token = (previousMotion?.token ?? 0) + 1;
+      const motion: StickyItemMotion = { desiredOpen: open, frame: 0, token };
+      stickyItemMotions.set(item, motion);
+
+      const start = {
+        topPadding: topPadding.getBoundingClientRect().height,
+        title: titleToggle.getBoundingClientRect().height,
+        children: children.hidden ? 0 : children.getBoundingClientRect().height,
+        opacity: children.hidden
+          ? 0
+          : Number.parseFloat(getComputedStyle(children).opacity) || 0,
+      };
+
+      const previousInline = {
+        topPadding: topPadding.style.height,
+        title: titleToggle.style.height,
+        children: children.style.height,
+        opacity: children.style.opacity,
+        hidden: children.hidden,
+      };
+      children.hidden = false;
+      topPadding.style.removeProperty("height");
+      titleToggle.style.removeProperty("height");
+      children.style.removeProperty("height");
+      children.style.removeProperty("opacity");
+      const openTarget = {
+        topPadding: topPadding.getBoundingClientRect().height,
+        title: titleToggle.getBoundingClientRect().height,
+        children: children.getBoundingClientRect().height,
+      };
+      titleToggle.style.height = "3.125rem";
+      const closedTitleHeight = titleToggle.getBoundingClientRect().height;
+
+      topPadding.style.height = previousInline.topPadding;
+      titleToggle.style.height = previousInline.title;
+      children.style.height = previousInline.children;
+      children.style.opacity = previousInline.opacity;
+      children.hidden = previousInline.hidden;
+
+      children.hidden = false;
+      topPadding.style.height = `${start.topPadding}px`;
+      titleToggle.style.height = `${start.title}px`;
+      children.style.height = `${start.children}px`;
+      children.style.opacity = String(start.opacity);
+
+      item.dataset.replicaCollapsed = open ? "false" : "true";
+      titleToggle.setAttribute("aria-expanded", String(open));
+      item.querySelector<HTMLElement>(".js-plus")?.classList.toggle("hidden", open);
+      item.querySelector<HTMLElement>(".js-minus")?.classList.toggle("hidden", !open);
+      if (open) stickyAddedAt.set(item, scrollTop());
+
+      const previewVideo = item.querySelector<HTMLVideoElement>(
+        ".js-showreel-preview video",
+      );
+      if (previewVideo) {
+        if (open) void previewVideo.play().catch(() => undefined);
+        else previewVideo.pause();
+      }
+
+      const target = open
+        ? { ...openTarget, opacity: 1 }
+        : { topPadding: 0, title: closedTitleHeight, children: 0, opacity: 0 };
+      const applyProgress = (progress: number) => {
+        const interpolate = (from: number, to: number) => from + (to - from) * progress;
+        topPadding.style.height = `${interpolate(start.topPadding, target.topPadding)}px`;
+        titleToggle.style.height = `${interpolate(start.title, target.title)}px`;
+        children.style.height = `${interpolate(start.children, target.children)}px`;
+        children.style.opacity = String(interpolate(start.opacity, target.opacity));
+      };
+      const finalize = () => {
+        const currentMotion = stickyItemMotions.get(item);
+        if (!currentMotion || currentMotion.token !== token) return;
+        currentMotion.frame = 0;
+        if (open) {
+          topPadding.style.removeProperty("height");
+          titleToggle.style.removeProperty("height");
+          children.style.removeProperty("height");
+          children.style.removeProperty("opacity");
+          children.hidden = false;
+        } else {
+          topPadding.style.height = "0px";
+          titleToggle.style.height = "3.125rem";
+          children.style.height = "0px";
+          children.style.opacity = "0";
+          children.hidden = false;
+        }
+        scheduleScrollFurniture();
+      };
+
+      if (!animate || reducedMotion) {
+        applyProgress(1);
+        finalize();
+        return;
+      }
+
+      const startedAt = performance.now();
+      const renderFrame = (now: number) => {
+        const currentMotion = stickyItemMotions.get(item);
+        if (!effectActive || !currentMotion || currentMotion.token !== token) return;
+        const linearProgress = Math.max(0, Math.min(1, (now - startedAt) / 350));
+        const easedProgress = linearProgress === 1
+          ? 1
+          : 1 - 2 ** (-10 * linearProgress);
+        applyProgress(easedProgress);
+        scheduleScrollFurniture();
+        if (linearProgress < 1) {
+          currentMotion.frame = requestAnimationFrame(renderFrame);
+        } else {
+          finalize();
+        }
+      };
+      motion.frame = requestAnimationFrame(renderFrame);
+    };
+    const collapseStickyItem = (item: HTMLElement) => {
+      setStickyItemOpen(item, false);
     };
     const appendStickyItem = (container: HTMLElement) => {
       const item = container.querySelector<HTMLElement>(":scope > .js-sticky-item");
       if (!item) return;
       item.classList.remove("sticky");
       stickyStack.append(item);
+      item.dataset.replicaCollapsed = "false";
+      item.querySelector<HTMLElement>(".js-title-toggle")?.setAttribute(
+        "aria-expanded",
+        "true",
+      );
+      const children = item.querySelector<HTMLElement>(".js-children-container");
+      if (children) children.hidden = false;
       const previewVideo = item.querySelector<HTMLVideoElement>(
         ".js-showreel-preview video",
       );
@@ -888,7 +1099,6 @@ export function SourcePage({ route }: { route: string }) {
       );
     };
     let stickyFrame = 0;
-    let effectActive = true;
     const updateScrollFurniture = () => {
       stickyFrame = 0;
       if (stackingCardsNeedMeasure) {
@@ -938,7 +1148,7 @@ export function SourcePage({ route }: { route: string }) {
       }
       updateHeaderChrome();
     };
-    const scheduleScrollFurniture = () => {
+    scheduleScrollFurniture = () => {
       if (!stickyFrame) stickyFrame = requestAnimationFrame(updateScrollFurniture);
     };
     const scheduleScrollFurnitureResize = () => {
@@ -963,21 +1173,14 @@ export function SourcePage({ route }: { route: string }) {
         );
         const children = item?.querySelector<HTMLElement>(".js-children-container");
         if (item && children) {
-          const willOpen = children.hidden;
-          children.hidden = !willOpen;
-          item.dataset.replicaCollapsed = willOpen ? "false" : "true";
-          item.querySelector<HTMLElement>(".js-plus")?.classList.toggle("hidden", willOpen);
-          item.querySelector<HTMLElement>(".js-minus")?.classList.toggle("hidden", !willOpen);
           if (item.classList.contains("js-settings-container")) {
+            const willOpen = children.hidden;
+            children.hidden = !willOpen;
+            item.dataset.replicaCollapsed = willOpen ? "false" : "true";
             const state = titleToggle.lastElementChild;
             if (state) state.textContent = willOpen ? "( - )" : "( + )";
-          }
-          const previewVideo = item.querySelector<HTMLVideoElement>(
-            ".js-showreel-preview video",
-          );
-          if (previewVideo) {
-            if (willOpen) void previewVideo.play().catch(() => undefined);
-            else previewVideo.pause();
+          } else {
+            setStickyItemOpen(item, item.dataset.replicaCollapsed === "true");
           }
         }
       }
@@ -1007,6 +1210,11 @@ export function SourcePage({ route }: { route: string }) {
       delete document.documentElement.dataset.sourceReady;
       videoObserver.disconnect();
       if (stickyFrame) cancelAnimationFrame(stickyFrame);
+      for (const motion of stickyItemMotions.values()) {
+        if (motion.frame) cancelAnimationFrame(motion.frame);
+        motion.token += 1;
+      }
+      stickyItemMotions.clear();
       scroller?.removeEventListener("scroll", scheduleScrollFurniture);
       window.removeEventListener("resize", scheduleScrollFurnitureResize);
       clearStackingCardStyles();

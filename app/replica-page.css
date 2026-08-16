@@ -98,11 +98,6 @@
   pointer-events: auto !important;
 }
 
-.replica-source-sticky-stack > .js-sticky-item[data-replica-collapsed="true"] {
-  height: 3.125rem !important;
-  max-height: 3.125rem !important;
-}
-
 .replica-source-sticky-stack
   > .js-sticky-item[data-replica-collapsed="true"]
   .js-title-toggle::before {
@@ -287,6 +282,19 @@
 .source-page [data-replica-reveal="mono"].is-replica-revealed {
   clip-path: inset(0);
   opacity: 1 !important;
+}
+
+/* Tag labels in production are revealed by progressively populating their
+   characters. They do not add a second clip/fade entrance on the text node. */
+.source-page
+  .ll-part--tag-item
+  [data-replica-reveal="mono"].is-replica-reveal-pending,
+.source-page
+  .ll-part--tag-item
+  [data-replica-reveal="mono"].is-replica-revealed {
+  clip-path: none;
+  opacity: 1 !important;
+  transition: none;
 }
 
 .source-page [data-replica-reveal="media"].is-replica-reveal-pending {
