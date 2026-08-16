@@ -229,6 +229,15 @@ export function SourcePage({ route }: { route: string }) {
       (element) => !element.closest(".js-sticky-item"),
     );
 
+    const tagMonoElements = new Set(
+      targets
+        .filter(
+          ({ element, kind }) =>
+            kind === "mono" && Boolean(element.closest(".ll-part--tag-item")),
+        )
+        .map(({ element }) => element),
+    );
+
     const lastByKind = new Map<RevealKind, { top: number; index: number }>();
     for (const target of targets) {
       const previous = lastByKind.get(target.kind);
@@ -239,7 +248,11 @@ export function SourcePage({ route }: { route: string }) {
       const sourceDelay = Number.parseFloat(target.element.dataset.delay ?? "0") || 0;
       const baseDelay = target.kind === "text" ? 0.15 : 0;
       const stagger = target.kind === "text" ? 0.045 : target.kind === "mono" ? 0.03 : 0.04;
-      const delaySeconds = baseDelay + sourceDelay + staggerIndex * stagger;
+      // Production tag labels already carry their intended stagger in data-delay.
+      // Adding a second, layout-derived delay leaves their black pills empty for
+      // longer than the source site does.
+      const delaySeconds =
+        baseDelay + sourceDelay + (tagMonoElements.has(target.element) ? 0 : staggerIndex * stagger);
       target.element.dataset.replicaReveal = target.kind;
       target.element.dataset.replicaRevealState = "pending";
       target.element.style.setProperty("--replica-reveal-delay", `${delaySeconds}s`);
@@ -310,6 +323,7 @@ export function SourcePage({ route }: { route: string }) {
     };
 
     let revealObserver: IntersectionObserver | null = null;
+    let tagRevealObserver: IntersectionObserver | null = null;
     const remaining = new Set(targets.map(({ element }) => element));
     const reveal = (element: HTMLElement, immediate = false) => {
       if (!remaining.has(element)) {
@@ -317,6 +331,7 @@ export function SourcePage({ route }: { route: string }) {
         return;
       }
       remaining.delete(element);
+      if (tagMonoElements.has(element)) tagRevealObserver?.unobserve(element);
       if (immediate) element.classList.add("is-replica-reveal-immediate");
       element.classList.add("is-replica-revealed");
       element.dataset.replicaRevealState = "revealed";
@@ -337,7 +352,39 @@ export function SourcePage({ route }: { route: string }) {
     };
 
     let startFrame = 0;
+    let tagCatchUpFrame = 0;
     let observerStarted = false;
+
+    const catchUpTagReveals = () => {
+      tagCatchUpFrame = 0;
+      if (!observerStarted || reducedMotion) return;
+
+      const rootRect = scroller === root
+        ? { top: 0, bottom: window.innerHeight }
+        : scroller.getBoundingClientRect();
+
+      for (const element of tagMonoElements) {
+        if (!remaining.has(element)) continue;
+        if (element.getClientRects().length === 0) {
+          reveal(element, true);
+          continue;
+        }
+
+        const rect = element.getBoundingClientRect();
+        if (rect.top > rootRect.bottom + 0.5) continue;
+
+        // ScrollTrigger on the source uses `start: "top bottom"`. If loading or
+        // a scrollbar jump has already carried a tag above the viewport, finish
+        // it immediately; a currently visible tag keeps its source delay/scramble.
+        reveal(element, rect.bottom <= rootRect.top + 0.5);
+      }
+    };
+
+    const scheduleTagRevealCatchUp = () => {
+      if (tagCatchUpFrame) return;
+      tagCatchUpFrame = requestAnimationFrame(catchUpTagReveals);
+    };
+
     const startObserver = () => {
       if (observerStarted) return;
       observerStarted = true;
@@ -358,6 +405,7 @@ export function SourcePage({ route }: { route: string }) {
       );
       const revealAnchors = new Map<Element, HTMLElement[]>();
       for (const { element } of targets) {
+        if (tagMonoElements.has(element)) continue;
         const anchor = element.parentElement && root.contains(element.parentElement)
           ? element.parentElement
           : element;
@@ -372,6 +420,23 @@ export function SourcePage({ route }: { route: string }) {
           revealObserver.observe(anchor);
         }
       }
+
+      // Source tag labels are triggered on the label itself at the viewport's
+      // bottom edge, rather than on the pill parent 15% into the viewport.
+      tagRevealObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            reveal(entry.target as HTMLElement);
+          }
+        },
+        { root: scroller === root ? null : scroller, rootMargin: "0px", threshold: 0 },
+      );
+      for (const element of tagMonoElements) {
+        if (element.getClientRects().length === 0) reveal(element, true);
+        else tagRevealObserver.observe(element);
+      }
+      catchUpTagReveals();
     };
 
     const waitForLoader = () => {
@@ -390,12 +455,20 @@ export function SourcePage({ route }: { route: string }) {
       if (maxScroll > 0 && scroller.scrollTop >= maxScroll - 2) traversedToBottom = true;
       if (traversedToBottom && scroller.scrollTop <= 1) revealEverything();
     };
-    scroller.addEventListener("scroll", finalizeAfterTraversal, { passive: true });
+    const handleRevealScroll = () => {
+      finalizeAfterTraversal();
+      scheduleTagRevealCatchUp();
+    };
+    scroller.addEventListener("scroll", handleRevealScroll, { passive: true });
+    window.addEventListener("resize", scheduleTagRevealCatchUp);
 
     return () => {
       if (startFrame) cancelAnimationFrame(startFrame);
+      if (tagCatchUpFrame) cancelAnimationFrame(tagCatchUpFrame);
       revealObserver?.disconnect();
-      scroller.removeEventListener("scroll", finalizeAfterTraversal);
+      tagRevealObserver?.disconnect();
+      scroller.removeEventListener("scroll", handleRevealScroll);
+      window.removeEventListener("resize", scheduleTagRevealCatchUp);
       window.removeEventListener("resize", scheduleTextRevealResplit);
       if (splitResizeTimer) window.clearTimeout(splitResizeTimer);
       if (splitResizeFrame) cancelAnimationFrame(splitResizeFrame);
