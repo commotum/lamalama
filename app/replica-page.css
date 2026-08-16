@@ -79,14 +79,14 @@
 
 .replica-source-sticky-stack {
   position: fixed;
-  top: 70px;
-  right: 16px;
-  z-index: 21;
+  top: 4.375rem;
+  right: 1rem;
+  z-index: 20;
   display: flex;
-  width: 160px;
+  width: 10rem;
   flex-direction: column;
-  gap: 4px;
-  padding-bottom: 4px;
+  gap: .25rem;
+  padding-bottom: .25rem;
   pointer-events: none;
   color: rgb(var(--textPrimary));
 }
@@ -99,15 +99,15 @@
 }
 
 .replica-source-sticky-stack > .js-sticky-item[data-replica-collapsed="true"] {
-  height: 50px !important;
-  max-height: 50px !important;
+  height: 3.125rem !important;
+  max-height: 3.125rem !important;
 }
 
 .replica-source-sticky-stack
   > .js-sticky-item[data-replica-collapsed="true"]
   .js-title-toggle::before {
   position: absolute;
-  inset: -8px 0 -6px;
+  inset: -.5rem 0 -.375rem;
   content: "";
 }
 
