@@ -219,7 +219,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 function IntroLoader({ progress }: { progress: number }) {
   return (
     <div className={`replica-loader ${progress === 100 ? "is-complete" : ""}`} aria-live="polite" aria-label="Loading page">
-      <span>{progress}</span>%
+      <div className="replica-loader__counter"><span>{progress}</span>%</div>
     </div>
   );
 }

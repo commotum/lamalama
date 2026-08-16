@@ -52,10 +52,11 @@ body.overlay-open {
 .replica-loader {
   align-items: center;
   background: var(--replica-black);
-  color: var(--replica-off-white);
+  color: #fff;
   display: flex;
-  font-family: "Sometype", monospace;
-  font-size: 10px;
+  font-family: "Sometype", Helvetica, Arial, sans-serif;
+  font-size: .625rem;
+  font-weight: 500;
   inset: 0;
   justify-content: center;
   letter-spacing: -.02em;
@@ -67,11 +68,6 @@ body.overlay-open {
 
 .replica-loader.is-complete {
   animation: replica-loader-out .36s var(--replica-ease-in-out) forwards;
-}
-
-.replica-loader span {
-  min-width: 25px;
-  text-align: right;
 }
 
 @keyframes replica-loader-out {
@@ -89,19 +85,21 @@ body.overlay-open {
 
 .replica-menu {
   color: var(--replica-off-white);
+  display: flex;
+  flex-direction: column;
   left: 50%;
-  max-width: 438px;
+  max-width: 27.375rem;
   position: fixed;
-  top: 16px;
+  top: 1rem;
   transform: translateX(-50%);
-  width: calc(100vw - 32px);
+  width: calc(100vw - 2rem);
   z-index: 22;
 }
 
 .replica-menu__glass {
   backdrop-filter: blur(4px);
   background: rgba(1, 1, 1, .8);
-  border-radius: 4px;
+  border-radius: .25rem;
   inset: 0;
   pointer-events: none;
   position: absolute;
@@ -110,9 +108,9 @@ body.overlay-open {
 .replica-menu__topline {
   align-items: center;
   display: flex;
-  height: 50px;
+  height: 3.125rem;
   justify-content: space-between;
-  padding: 0 13px 0 9px;
+  padding: 0 .8125rem 0 .5625rem;
   position: relative;
   z-index: 2;
 }
@@ -133,17 +131,17 @@ body.overlay-open {
 
 .replica-pixel-logo {
   display: grid;
-  flex: 0 0 36px;
-  grid-template-columns: repeat(12, 3px);
-  grid-template-rows: repeat(12, 3px);
-  height: 36px;
-  width: 36px;
+  flex: 0 0 2.25rem;
+  grid-template-columns: repeat(12, .1875rem);
+  grid-template-rows: repeat(12, .1875rem);
+  height: 2.25rem;
+  width: 2.25rem;
 }
 
 .replica-pixel-logo i {
   display: block;
-  height: 3px;
-  width: 3px;
+  height: .1875rem;
+  width: .1875rem;
 }
 
 .replica-pixel-logo i.is-on {
@@ -152,16 +150,16 @@ body.overlay-open {
 
 .replica-menu__message {
   font-family: "Sometype", monospace;
-  font-size: 10px;
+  font-size: .625rem;
   font-weight: 500;
   left: 50%;
   letter-spacing: -.02em;
-  line-height: 1.8;
+  line-height: 1.5;
   pointer-events: none;
   position: absolute;
   text-transform: uppercase;
-  top: 16px;
-  transform: translateX(-50%);
+  top: 50%;
+  transform: translate(-50%, -50%);
   white-space: nowrap;
 }
 
@@ -171,28 +169,28 @@ body.overlay-open {
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
-  gap: 3px;
-  height: 12px;
+  gap: .1875rem;
+  height: .75rem;
   justify-content: center;
-  padding: 12px 7px;
-  width: 16px;
+  padding: .75rem .4375rem;
+  width: 1rem;
 }
 
 .replica-hamburger i {
   background: currentColor;
   display: block;
-  height: 2px;
+  height: .125rem;
   transform-origin: center;
   transition: transform .45s var(--replica-ease-out);
-  width: 16px;
+  width: 1rem;
 }
 
 .replica-menu.is-open .replica-hamburger i:first-child {
-  transform: translateY(5px);
+  transform: translateY(.3125rem);
 }
 
 .replica-menu.is-open .replica-hamburger i:last-child {
-  transform: translateY(-5px);
+  transform: translateY(-.3125rem);
 }
 
 .replica-menu__expand {
@@ -213,7 +211,7 @@ body.overlay-open {
 }
 
 .replica-menu__scroll {
-  max-height: calc(100dvh - 82px);
+  max-height: calc(100dvh - 5.125rem);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -242,18 +240,20 @@ body.overlay-open {
 }
 
 .replica-menu-nav {
-  padding-bottom: 13px;
+  padding-bottom: .8125rem;
 }
 
 .replica-menu-row {
   align-items: center;
-  border-top: 1px solid rgba(249, 244, 235, .1) !important;
+  border-top: 0 !important;
+  box-shadow: inset 0 .0625rem 0 rgba(249, 244, 235, .1);
   display: flex;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 400;
-  height: 50px;
+  height: 3.125rem;
+  letter-spacing: -.02em;
   line-height: 1.4;
-  padding: 0 16px 0 32px !important;
+  padding: .125rem 1rem 0 2rem !important;
   position: relative;
   text-align: left;
   transition: background-color .2s;
@@ -266,19 +266,19 @@ body.overlay-open {
 }
 
 .replica-menu-row.is-child {
-  font-size: 14px;
-  height: 40px;
-  padding-left: 43px !important;
+  font-size: .875rem;
+  height: 2.5rem;
+  padding: .09375rem 1rem 0 2.6875rem !important;
 }
 
 .replica-pixel-glyph {
-  height: 10px;
-  left: 12px;
+  height: .625rem;
+  left: .75rem;
   opacity: 0;
   position: absolute;
-  top: 20px;
+  top: 1.25rem;
   transition: opacity .25s;
-  width: 10px;
+  width: .625rem;
 }
 
 .replica-pixel-glyph svg,
@@ -296,35 +296,35 @@ body.overlay-open {
 
 .replica-menu-child-dot {
   background: currentColor;
-  height: 2px;
-  left: 12px;
+  height: .125rem;
+  left: 1rem;
   position: absolute;
-  top: 19px;
-  width: 2px;
+  top: 1.1875rem;
+  width: .125rem;
 }
 
 .replica-external-glyph {
-  height: 10px;
+  height: .625rem;
   margin-left: auto;
-  width: 10px;
+  width: .625rem;
 }
 
 .replica-service-toggle {
   display: grid;
-  gap: 1px;
-  grid-template-columns: repeat(3, 2px);
-  grid-template-rows: repeat(3, 2px);
-  height: 8px;
+  gap: .125rem;
+  grid-template-columns: repeat(3, .125rem);
+  grid-template-rows: repeat(3, .125rem);
+  height: .625rem;
   margin-left: auto;
   transition: transform .45s var(--replica-ease-out);
-  width: 8px;
+  width: .625rem;
 }
 
 .replica-service-toggle i {
   background: currentColor;
   display: block;
-  height: 2px;
-  width: 2px;
+  height: .125rem;
+  width: .125rem;
 }
 
 .replica-service-toggle i:nth-child(1) { grid-column: 1; grid-row: 2; }
@@ -367,30 +367,30 @@ body.overlay-open {
 }
 
 .replica-menu-nav__pitchdeck {
-  border-top: 1px solid rgba(249, 244, 235, .1);
-  padding: 12px 13px 10px;
+  border-top: .0625rem solid rgba(249, 244, 235, .1);
+  padding: .75rem .8125rem .625rem;
 }
 
 .replica-menu-nav__actions {
   display: grid;
-  gap: 4px;
+  gap: .25rem;
   grid-template-columns: 1fr 1fr;
-  padding: 0 13px;
+  padding: 0 .8125rem;
 }
 
 .replica-outline-button,
 .replica-solid-button {
   align-items: center;
-  border-radius: 4px;
+  border-radius: .25rem;
   display: inline-flex;
   font-family: "Sometype", monospace !important;
-  font-size: 10px !important;
+  font-size: .625rem !important;
   font-weight: 500 !important;
-  height: 50px;
+  height: 3.125rem;
   justify-content: center;
   letter-spacing: -.02em;
   line-height: 1.8 !important;
-  padding: 0 14px !important;
+  padding: 0 1rem !important;
   text-transform: uppercase;
   transition: background-color .2s, color .2s;
   width: 100%;
@@ -416,25 +416,25 @@ body.overlay-open {
 }
 
 .replica-brief {
-  height: 608px;
-  min-height: 608px;
-  padding: 0 13px 13px;
+  height: 38rem;
+  min-height: 38rem;
+  padding: 0 .8125rem .8125rem;
   position: relative;
 }
 
 .replica-brief__progress {
   background: rgba(249, 244, 235, .2);
-  height: 1px;
-  left: 13px;
+  height: .0625rem;
+  left: .8125rem;
   position: absolute;
-  right: 13px;
+  right: .8125rem;
   top: 0;
 }
 
 .replica-brief__progress i {
   background: currentColor;
   display: block;
-  height: 1px;
+  height: .0625rem;
   transform-origin: left;
   transition: transform .45s var(--replica-ease-out);
 }
@@ -442,10 +442,10 @@ body.overlay-open {
 .replica-brief__fields {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  height: 545px;
+  gap: 2rem;
+  height: 34.0625rem;
   overflow-y: auto;
-  padding: 16px 3px;
+  padding: 1rem .1875rem;
   scrollbar-width: none;
 }
 
@@ -469,7 +469,7 @@ body.overlay-open {
 .replica-brief__label {
   display: block;
   font-family: "SuisseBPIntl", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 400;
   letter-spacing: -.02em;
   line-height: 1.4;
@@ -480,10 +480,10 @@ body.overlay-open {
   background: transparent;
   border: 0;
   border-radius: 0;
-  font-size: 16px;
+  font-size: 1rem;
   letter-spacing: -.02em;
   line-height: 1.4;
-  margin-top: 6px;
+  margin-top: .375rem;
   outline: none;
   padding: 0;
   text-align: left;
@@ -491,7 +491,7 @@ body.overlay-open {
 }
 
 .replica-brief__field textarea {
-  height: 140px;
+  height: 8.75rem;
   resize: none;
 }
 
@@ -503,17 +503,17 @@ body.overlay-open {
 .replica-brief__field small {
   color: var(--replica-red);
   font-family: "Sometype", monospace;
-  font-size: 9px;
-  margin-top: 5px;
+  font-size: .5625rem;
+  margin-top: .3125rem;
   text-transform: uppercase;
 }
 
 .replica-brief__choices {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: .25rem;
   justify-content: flex-start;
-  margin-top: 8px;
+  margin-top: .5rem;
 }
 
 .replica-brief__choices label {
@@ -530,15 +530,15 @@ body.overlay-open {
 .replica-brief__choices span {
   align-items: center;
   background: var(--replica-off-black);
-  border-radius: 2px;
+  border-radius: .125rem;
   display: inline-flex;
   font-family: "SuisseBPIntl", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 14px;
-  height: 30px;
+  font-size: .875rem;
+  height: 1.875rem;
   justify-content: center;
   letter-spacing: -.02em;
   line-height: 1.4;
-  padding: 1px 8px 0;
+  padding: .125rem .5rem 0;
 }
 
 .replica-brief__choices input:checked + span {
@@ -548,7 +548,7 @@ body.overlay-open {
 
 .replica-brief__buttons {
   display: grid;
-  gap: 4px;
+  gap: .25rem;
   grid-template-columns: 1fr 1fr;
 }
 
@@ -557,31 +557,31 @@ body.overlay-open {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 460px;
+  min-height: 28.75rem;
   text-align: center;
 }
 
 .replica-brief--message p:first-child {
-  font-size: clamp(32px, 8vw, 48px);
+  font-size: clamp(2rem, 8vw, 3rem);
   letter-spacing: -.04em;
   line-height: .9;
-  margin-bottom: 16px;
+  margin-bottom: 1rem;
   text-transform: uppercase;
 }
 
 .replica-brief--message .replica-brief__buttons {
-  bottom: 13px;
-  left: 13px;
+  bottom: .8125rem;
+  left: .8125rem;
   position: absolute;
-  right: 13px;
+  right: .8125rem;
 }
 
 .replica-brief__status {
   background: var(--replica-off-white);
   border-radius: 50%;
-  height: 8px;
-  margin-bottom: 22px;
-  width: 8px;
+  height: .5rem;
+  margin-bottom: 1.375rem;
+  width: .5rem;
 }
 
 .replica-contact-card {
@@ -708,11 +708,11 @@ body.overlay-open {
   color: var(--replica-off-white);
   left: 0;
   opacity: 0;
-  padding: 0 16px 16px;
+  padding: 0 1rem 1rem;
   pointer-events: none;
   position: fixed;
   right: 0;
-  transform: translateY(8px);
+  transform: translateY(.5rem);
   transition: opacity .35s, transform .45s var(--replica-ease-out), visibility .35s;
   visibility: hidden;
   z-index: 6;
@@ -726,17 +726,28 @@ body.overlay-open {
 
 .replica-bottom-rail__inner {
   align-items: flex-start;
-  border-top: 1px solid currentColor;
+  border-top: 0;
   display: flex;
   font-family: "Sometype", monospace;
-  font-size: 10px;
+  font-size: .625rem;
   font-weight: 500;
   justify-content: space-between;
   letter-spacing: -.02em;
   line-height: 1.8;
-  min-height: 34px;
-  padding-top: 12px;
+  min-height: 2.125rem;
+  padding-top: .75rem;
+  position: relative;
   text-transform: uppercase;
+}
+
+.replica-bottom-rail__inner::before {
+  background: currentColor;
+  content: "";
+  height: .0625rem;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
 }
 
 .replica-bottom-rail a {
@@ -758,9 +769,9 @@ body.overlay-open {
   background: var(--replica-red);
   border-radius: 50%;
   display: inline-block;
-  height: 4px;
-  margin: 0 4px 2px;
-  width: 4px;
+  height: .25rem;
+  margin: 0 .25rem .125rem;
+  width: .25rem;
 }
 
 .replica-bottom-rail b {
@@ -769,16 +780,18 @@ body.overlay-open {
 
 .replica-bottom-rail__inner > a {
   align-items: center;
-  gap: 4px;
+  gap: .25rem;
 }
 
 .replica-bottom-rail__inner > a svg {
-  flex: 0 0 7px;
+  flex: 0 0 .4375rem;
+  height: .4375rem;
+  width: .4375rem;
 }
 
 .replica-language-switch {
   align-items: center;
-  gap: 4px;
+  gap: .25rem;
 }
 
 .replica-language-switch a.is-muted {
@@ -788,23 +801,23 @@ body.overlay-open {
 .replica-language-switch__toggle {
   background: color-mix(in srgb, currentColor 20%, transparent);
   border: 0;
-  border-radius: 6px;
-  height: 8px;
-  padding: 2px;
-  width: 15px;
+  border-radius: .375rem;
+  height: .5rem;
+  padding: .125rem;
+  width: .9375rem;
 }
 
 .replica-language-switch__toggle i {
   background: currentColor;
   border-radius: 50%;
   display: block;
-  height: 4px;
+  height: .25rem;
   transition: transform .3s;
-  width: 4px;
+  width: .25rem;
 }
 
 .replica-language-switch__toggle i.is-right {
-  transform: translateX(7px);
+  transform: translateX(.4375rem);
 }
 
 .replica-overlay-close {
@@ -1622,16 +1635,16 @@ body.overlay-open {
   }
 
   .replica-bottom-rail {
-    padding: 0 40px 24px;
+    padding: 0 2.5rem 1.5rem;
   }
 
   .replica-bottom-rail__inner {
     display: grid;
-    gap: 24px;
+    gap: 1.5rem;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    height: 34px;
-    min-height: 34px;
-    padding-top: 15px;
+    height: 2.125rem;
+    min-height: 2.125rem;
+    padding-top: 1rem;
   }
 
   .replica-bottom-rail__inner > span:nth-child(1) { grid-column: 1 / 3; }
@@ -1928,7 +1941,7 @@ body.overlay-open {
 
 @media (min-width: 1440px) {
   .replica-menu {
-    top: 16px;
+    top: 1rem;
   }
 
   .replica-pitchdeck__thumbs,
