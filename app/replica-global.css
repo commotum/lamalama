@@ -724,14 +724,14 @@ body.overlay-open {
   display: flex;
   flex-direction: column;
   font-family: "Sometype", monospace !important;
-  font-size: 10px !important;
+  font-size: .625rem !important;
   font-weight: 500;
-  gap: 9px;
+  gap: .625rem;
   left: 50%;
   letter-spacing: -.02em;
   line-height: 1.8;
   opacity: 0;
-  padding: 0 24px 24px !important;
+  padding: 1.5rem !important;
   pointer-events: none;
   position: fixed;
   text-transform: uppercase;
@@ -749,9 +749,9 @@ body.overlay-open {
 .replica-mobile-reel__preview {
   border-radius: 50%;
   display: block;
-  height: 40px;
+  height: 2.5rem;
   overflow: hidden;
-  width: 40px;
+  width: 2.5rem;
 }
 
 .replica-mobile-reel__preview video {
