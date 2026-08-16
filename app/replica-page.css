@@ -419,39 +419,72 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.source-page .replica-case-slide-media {
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-content-slider {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-content-slider::-webkit-scrollbar {
   display: none;
 }
 
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-content-slider-inner {
+  width: max-content;
+  min-width: 100%;
+  column-gap: 8px;
+}
+
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-content-slider.is-replica-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-content-slider.is-replica-dragging * {
+  cursor: grabbing !important;
+}
+
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-content-image-container > .js-image-item,
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-highlighted-image-container > .js-image-item {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-image-item > .js-image-inner {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  opacity: 1 !important;
+}
+
 @media (min-width: 1000px) {
-  .source-page .js-case-item > .js-content {
+  :is(.source-page, .ll-replica-fragment) .replica-case-description-line {
+    display: block;
+    white-space: nowrap;
+  }
+
+  :is(.source-page, .ll-replica-fragment) .replica-case-description-line[data-br="true"] {
+    height: 1.1em;
+    line-height: 1.1;
     overflow: hidden;
   }
 
-  .source-page .js-case-item .js-description .ll-text-reveal {
-    opacity: 0 !important;
+  :is(.source-page, .ll-replica-fragment) .replica-case-description-line[data-br-zero="true"] {
+    height: 0;
   }
 
-  .source-page .js-case-item .js-view-hover {
-    width: 0;
+  :is(.source-page, .ll-replica-fragment) .js-case-item .js-view-hover {
     overflow: hidden;
     white-space: nowrap;
-    transition: width .45s cubic-bezier(.16, 1, .3, 1);
   }
 
-  .source-page .js-case-item .js-plus-gap {
+  :is(.source-page, .ll-replica-fragment) .js-case-item .js-plus-gap {
     width: 0;
-    transition: width .45s cubic-bezier(.16, 1, .3, 1);
-  }
-
-  .source-page .js-case-item:hover .js-view-hover,
-  .source-page .js-case-item:focus-within .js-view-hover {
-    width: max-content;
-  }
-
-  .source-page .js-case-item:hover .js-plus-gap,
-  .source-page .js-case-item:focus-within .js-plus-gap {
-    width: 6px;
   }
 
   html[data-bottom-rail="visible"] .source-page .js-work-categories {
@@ -491,47 +524,29 @@
     margin-right: 16px;
   }
 
-  .source-page .js-case-item > .js-content {
-    height: 160px;
-  }
-
-  .source-page .js-case-item .js-highlighted-images {
+  :is(.source-page, .ll-replica-fragment) .js-case-item .js-highlighted-images {
     visibility: hidden;
   }
 
-  .source-page .js-content-slider-inner {
-    gap: 8px;
-  }
-
-  .source-page .replica-case-slide-media {
-    position: absolute !important;
-    inset: 0 !important;
-    display: block;
-    width: 100% !important;
-    height: 100% !important;
-    max-width: none;
-    object-fit: cover !important;
-    opacity: 1 !important;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .source-page [data-replica-reveal] {
+  :is(.source-page, .ll-replica-fragment) [data-replica-reveal] {
     clip-path: none !important;
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
 
-  .source-page [data-replica-text-split] > .replica-text-reveal-line {
+  :is(.source-page, .ll-replica-fragment) [data-replica-text-split] > .replica-text-reveal-line {
     clip-path: none !important;
     transform: none !important;
     transition: none !important;
   }
 
-  .source-page *,
-  .source-page *::before,
-  .source-page *::after {
+  :is(.source-page, .ll-replica-fragment) *,
+  :is(.source-page, .ll-replica-fragment) *::before,
+  :is(.source-page, .ll-replica-fragment) *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

@@ -4,6 +4,7 @@ import type {
   ReplicaHeaderIcon,
   ReplicaKitConfig,
 } from "./types";
+import { enhanceCaseItems } from "./enhance-case-items";
 
 const headerIcons = new Set<ReplicaHeaderIcon>([
   "logo",
@@ -31,18 +32,11 @@ export function enhanceSourceFragment(
     settings.dataset.replicaCollapsed = "true";
   }
 
-  for (const caseItem of root.querySelectorAll<HTMLElement>(".js-case-item")) {
-    const sources = [...caseItem.querySelectorAll<HTMLElement>(".js-highlighted-images .js-image-inner")];
-    const slides = [...caseItem.querySelectorAll<HTMLElement>(".js-content-slider .js-content-image-container")];
-    for (const [index, source] of sources.entries()) {
-      const slide = slides[index];
-      if (!slide || slide.querySelector(":scope > .replica-case-slide-media")) continue;
-      const media = source.cloneNode(true) as HTMLElement;
-      media.classList.add("replica-case-slide-media");
-      media.removeAttribute("id");
-      slide.append(media);
-    }
-  }
+  cleanup.push(
+    enhanceCaseItems(root, {
+      onLayoutChange: () => scroller.dispatchEvent(new Event("scroll")),
+    }),
+  );
 
   const videos = [...root.querySelectorAll<HTMLVideoElement>("video")];
   let videoObserver: IntersectionObserver | null = null;

@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { applyResponsiveMediaAspectMetadata } from "@/src/lib/responsive-media";
+import { enhanceCaseItems } from "@/src/replica-kit/enhance-case-items";
 
 function sourceKey(route: string) {
   const normalized = route.replace(/^\/+|\/+$/g, "");
@@ -217,10 +218,11 @@ export function SourcePage({ route }: { route: string }) {
     };
 
     addTargets("#page .js-text-reveal", "text", (element) =>
-      !element.closest('[aria-hidden="true"]'),
+      !element.closest('[aria-hidden="true"], .js-case-item .js-description'),
     );
     addTargets("#page .js-mono-text-reveal", "mono", (element) =>
       !element.classList.contains("js-text-hover") &&
+      !element.classList.contains("js-view-hover") &&
       !element.closest('.js-hover-inner, [aria-hidden="true"]'),
     );
     addTargets(
@@ -625,36 +627,16 @@ export function SourcePage({ route }: { route: string }) {
       if (heroVideo) heroVideo.src = "/home-hero.mp4";
     }
 
-    for (const caseItem of document.querySelectorAll<HTMLElement>("#page .js-case-item")) {
-      const sources = [
-        ...caseItem.querySelectorAll<HTMLElement>(".js-highlighted-images .js-image-inner"),
-      ];
-      const slides = [
-        ...caseItem.querySelectorAll<HTMLElement>(".js-content-slider .js-content-image-container"),
-      ];
-      for (const [index, source] of sources.entries()) {
-        const slide = slides[index];
-        if (!slide) continue;
-        const media = source.cloneNode(true) as HTMLElement;
-        media.classList.add("replica-case-slide-media");
-        media.removeAttribute("id");
-        for (const revealNode of [
-          ...(media.matches("[data-replica-reveal]") ? [media] : []),
-          ...media.querySelectorAll<HTMLElement>("[data-replica-reveal]"),
-        ]) {
-          revealNode.removeAttribute("data-replica-reveal");
-          revealNode.removeAttribute("data-replica-reveal-state");
-          revealNode.removeAttribute("data-replica-scramble");
-          revealNode.classList.remove(
-            "is-replica-reveal-pending",
-            "is-replica-reveal-immediate",
-            "is-replica-revealed",
-          );
-          revealNode.style.removeProperty("--replica-reveal-delay");
-        }
-        slide.append(media);
-      }
-    }
+    const sourcePageRoot = document.querySelector<HTMLElement>(".source-page");
+    const cleanupCaseItems = sourcePageRoot
+      ? enhanceCaseItems(sourcePageRoot, {
+          onLayoutChange: () => {
+            document
+              .querySelector<HTMLElement>("#page .ll-scroller")
+              ?.dispatchEvent(new Event("scroll"));
+          },
+        })
+      : () => undefined;
 
     const videos = [...document.querySelectorAll<HTMLVideoElement>("#page video")];
     const stickyPreviewVideos = videos.filter((video) =>
@@ -1396,6 +1378,7 @@ export function SourcePage({ route }: { route: string }) {
       effectActive = false;
       delete document.documentElement.dataset.sourceReady;
       videoObserver.disconnect();
+      cleanupCaseItems();
       if (stickyFrame) cancelAnimationFrame(stickyFrame);
       if (workCategoriesStartFrame) cancelAnimationFrame(workCategoriesStartFrame);
       for (const [button, handler] of workCategoryHandlers) {

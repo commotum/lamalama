@@ -7,6 +7,7 @@ This directory is an additive portability boundary for the exact captured Lama L
 - `ReplicaKitProvider` supplies typed routes, navigation, social/contact values, asset locations, locale, timezone, and calendar configuration. `lamaReplicaConfig` preserves the clone's current values.
 - `resolveAssetUrl`, `createAssetResolver`, and `resolveSourcePageUrl` remove the assumption that media and page fragments live at the host root.
 - `SourceFragment` mounts trusted captured HTML and enhances only nodes below its own ref. It reports overlay, header, bottom-rail, calendar, and ready events through typed callbacks instead of global document events.
+- `CaseItemBlockFragment` includes the source desktop expand/collapse transition, media FLIP, independent multi-open state, hover/keyboard controls, free horizontal slider, and the permanently expanded mobile layout. No page-level controller is required.
 - `catalog.generated.tsx` exports one named wrapper for every distinct rendered `data-component` family. `sourceComponentWrappers` supports data-driven lookup.
 - `extractSourceComponentMarkup` can extract an exact family instance from a captured page without changing its DOM or class signature.
 
@@ -34,6 +35,8 @@ Use `mode="page"` only for a complete captured `<main>`; it intentionally enable
 ## CSS and isolation requirement
 
 Import `src/replica-kit/styles.css` to get the exact stylesheet order. This is deliberately opt-in: `app/source.css` is the original, unscoped Tailwind output and includes global preflight/reset selectors. Until that stylesheet has been mechanically scoped and re-verified at every reference viewport, use the kit in an isolated route, iframe, or host application that intentionally adopts those global styles. Importing it into an unrelated design system may alter host elements. Font and media files under `public/` must travel with the kit or be served from the configured `assets.baseUrl`.
+
+The captured English work/case fragments keep their exact Lama Lama video masters and browser-native 720p MP4 URLs. `public/source-media/video-manifest.json` is the portable source map for all 80 unique videos; regenerate it with `npm run sync:video-manifest` after refreshing page fragments.
 
 ## Inventory crosswalk
 

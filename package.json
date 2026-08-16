@@ -19,6 +19,7 @@
     "qa:interactions": "node scripts/interaction-qa.mjs",
     "qa:routes": "node scripts/route-audit.mjs",
     "sync:responsive-media": "node scripts/generate-responsive-media-metadata.mjs",
+    "sync:video-manifest": "node scripts/generate-source-video-manifest.mjs",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {

@@ -7,7 +7,7 @@
     "https://lamalama.com/case-sitemap.xml",
     "https://lamalama.com/service-sitemap.xml"
   ],
-  "generatedAt": "2026-08-15T20:37:58.747Z",
+  "generatedAt": "2026-08-16T18:33:06.072Z",
   "routeCount": 91,
   "failureCount": 0,
   "byRoute": {
@@ -128,7 +128,7 @@
       "kind": "case",
       "key": "cases--10-10",
       "file": "/source-pages/cases--10-10.html",
-      "bytes": 104875,
+      "bytes": 86930,
       "finalUrl": "https://lamalama.com/cases/10-out-of-10/"
     },
     {
@@ -137,7 +137,7 @@
       "kind": "case",
       "key": "cases--10-out-of-10",
       "file": "/source-pages/cases--10-out-of-10.html",
-      "bytes": 104875,
+      "bytes": 86930,
       "finalUrl": "https://lamalama.com/cases/10-out-of-10/"
     },
     {
@@ -146,7 +146,7 @@
       "kind": "case",
       "key": "cases--achmea-impact-ventures",
       "file": "/source-pages/cases--achmea-impact-ventures.html",
-      "bytes": 103674,
+      "bytes": 83850,
       "finalUrl": "https://lamalama.com/cases/achmea-impact-ventures/"
     },
     {
@@ -155,7 +155,7 @@
       "kind": "case",
       "key": "cases--ajax",
       "file": "/source-pages/cases--ajax.html",
-      "bytes": 106586,
+      "bytes": 87529,
       "finalUrl": "https://lamalama.com/cases/ajax/"
     },
     {
@@ -164,7 +164,7 @@
       "kind": "case",
       "key": "cases--behind-the-pines",
       "file": "/source-pages/cases--behind-the-pines.html",
-      "bytes": 108427,
+      "bytes": 86895,
       "finalUrl": "https://lamalama.com/cases/behind-the-pines/"
     },
     {
@@ -173,7 +173,7 @@
       "kind": "case",
       "key": "cases--bisque-golf",
       "file": "/source-pages/cases--bisque-golf.html",
-      "bytes": 108938,
+      "bytes": 88941,
       "finalUrl": "https://lamalama.com/cases/bisque-golf/"
     },
     {
@@ -182,7 +182,7 @@
       "kind": "case",
       "key": "cases--bmim-mima",
       "file": "/source-pages/cases--bmim-mima.html",
-      "bytes": 103038,
+      "bytes": 83059,
       "finalUrl": "https://lamalama.com/cases/bmim-mima/"
     },
     {
@@ -191,7 +191,7 @@
       "kind": "case",
       "key": "cases--bottleup",
       "file": "/source-pages/cases--bottleup.html",
-      "bytes": 105669,
+      "bytes": 86393,
       "finalUrl": "https://lamalama.com/cases/bottleup/"
     },
     {
@@ -200,7 +200,7 @@
       "kind": "case",
       "key": "cases--bruut",
       "file": "/source-pages/cases--bruut.html",
-      "bytes": 107143,
+      "bytes": 88462,
       "finalUrl": "https://lamalama.com/cases/bruut/"
     },
     {
@@ -209,7 +209,7 @@
       "kind": "case",
       "key": "cases--bvp",
       "file": "/source-pages/cases--bvp.html",
-      "bytes": 104423,
+      "bytes": 85814,
       "finalUrl": "https://lamalama.com/cases/bvp/"
     },
     {
@@ -218,7 +218,7 @@
       "kind": "case",
       "key": "cases--canals-and-windmills",
       "file": "/source-pages/cases--canals-and-windmills.html",
-      "bytes": 105236,
+      "bytes": 86006,
       "finalUrl": "https://lamalama.com/cases/canals-and-windmills/"
     },
     {
@@ -227,7 +227,7 @@
       "kind": "case",
       "key": "cases--cinekidfestival",
       "file": "/source-pages/cases--cinekidfestival.html",
-      "bytes": 102185,
+      "bytes": 83245,
       "finalUrl": "https://lamalama.com/cases/cinekidfestival/"
     },
     {
@@ -236,7 +236,7 @@
       "kind": "case",
       "key": "cases--cubby",
       "file": "/source-pages/cases--cubby.html",
-      "bytes": 103115,
+      "bytes": 82238,
       "finalUrl": "https://lamalama.com/cases/cubby/"
     },
     {
@@ -245,7 +245,7 @@
       "kind": "case",
       "key": "cases--dorstenlesser",
       "file": "/source-pages/cases--dorstenlesser.html",
-      "bytes": 108219,
+      "bytes": 88989,
       "finalUrl": "https://lamalama.com/cases/dorstenlesser/"
     },
     {
@@ -254,7 +254,7 @@
       "kind": "case",
       "key": "cases--e-bike-store",
       "file": "/source-pages/cases--e-bike-store.html",
-      "bytes": 102909,
+      "bytes": 82106,
       "finalUrl": "https://lamalama.com/cases/e-bike-store/"
     },
     {
@@ -263,7 +263,7 @@
       "kind": "case",
       "key": "cases--fledge",
       "file": "/source-pages/cases--fledge.html",
-      "bytes": 102179,
+      "bytes": 85163,
       "finalUrl": "https://lamalama.com/cases/fledge/"
     },
     {
@@ -272,7 +272,7 @@
       "kind": "case",
       "key": "cases--gardeners",
       "file": "/source-pages/cases--gardeners.html",
-      "bytes": 103252,
+      "bytes": 86196,
       "finalUrl": "https://lamalama.com/cases/gardeners/"
     },
     {
@@ -281,7 +281,7 @@
       "kind": "case",
       "key": "cases--hear",
       "file": "/source-pages/cases--hear.html",
-      "bytes": 99173,
+      "bytes": 81840,
       "finalUrl": "https://lamalama.com/cases/hear/"
     },
     {
@@ -290,7 +290,7 @@
       "kind": "case",
       "key": "cases--home-agency",
       "file": "/source-pages/cases--home-agency.html",
-      "bytes": 109189,
+      "bytes": 87745,
       "finalUrl": "https://lamalama.com/cases/home-agency/"
     },
     {
@@ -299,7 +299,7 @@
       "kind": "case",
       "key": "cases--jack-and-ai",
       "file": "/source-pages/cases--jack-and-ai.html",
-      "bytes": 99131,
+      "bytes": 81798,
       "finalUrl": "https://lamalama.com/cases/jack-and-ai/"
     },
     {
@@ -308,7 +308,7 @@
       "kind": "case",
       "key": "cases--jimmy-nelson",
       "file": "/source-pages/cases--jimmy-nelson.html",
-      "bytes": 111374,
+      "bytes": 91827,
       "finalUrl": "https://lamalama.com/cases/jimmy-nelson/"
     },
     {
@@ -317,7 +317,7 @@
       "kind": "case",
       "key": "cases--justdiggit-our-world",
       "file": "/source-pages/cases--justdiggit-our-world.html",
-      "bytes": 112044,
+      "bytes": 92452,
       "finalUrl": "https://lamalama.com/cases/justdiggit-our-world/"
     },
     {
@@ -326,7 +326,7 @@
       "kind": "case",
       "key": "cases--knvb-commissie-mijnals",
       "file": "/source-pages/cases--knvb-commissie-mijnals.html",
-      "bytes": 104375,
+      "bytes": 85660,
       "finalUrl": "https://lamalama.com/cases/knvb-commissie-mijnals/"
     },
     {
@@ -335,7 +335,7 @@
       "kind": "case",
       "key": "cases--meadow",
       "file": "/source-pages/cases--meadow.html",
-      "bytes": 106265,
+      "bytes": 84031,
       "finalUrl": "https://lamalama.com/cases/meadow/"
     },
     {
@@ -344,7 +344,7 @@
       "kind": "case",
       "key": "cases--mixr",
       "file": "/source-pages/cases--mixr.html",
-      "bytes": 101660,
+      "bytes": 81433,
       "finalUrl": "https://lamalama.com/cases/mixr/"
     },
     {
@@ -353,7 +353,7 @@
       "kind": "case",
       "key": "cases--monfri",
       "file": "/source-pages/cases--monfri.html",
-      "bytes": 109769,
+      "bytes": 87868,
       "finalUrl": "https://lamalama.com/cases/monfri/"
     },
     {
@@ -362,7 +362,7 @@
       "kind": "case",
       "key": "cases--moov",
       "file": "/source-pages/cases--moov.html",
-      "bytes": 97664,
+      "bytes": 80331,
       "finalUrl": "https://lamalama.com/cases/moov/"
     },
     {
@@ -371,7 +371,7 @@
       "kind": "case",
       "key": "cases--neurons-lab",
       "file": "/source-pages/cases--neurons-lab.html",
-      "bytes": 100581,
+      "bytes": 83248,
       "finalUrl": "https://lamalama.com/cases/neurons-lab/"
     },
     {
@@ -380,7 +380,7 @@
       "kind": "case",
       "key": "cases--noodfonds",
       "file": "/source-pages/cases--noodfonds.html",
-      "bytes": 107081,
+      "bytes": 86660,
       "finalUrl": "https://lamalama.com/cases/noodfonds/"
     },
     {
@@ -389,7 +389,7 @@
       "kind": "case",
       "key": "cases--one-studios",
       "file": "/source-pages/cases--one-studios.html",
-      "bytes": 105566,
+      "bytes": 86705,
       "finalUrl": "https://lamalama.com/cases/one-studios/"
     },
     {
@@ -398,7 +398,7 @@
       "kind": "case",
       "key": "cases--prazeres-united",
       "file": "/source-pages/cases--prazeres-united.html",
-      "bytes": 108058,
+      "bytes": 88497,
       "finalUrl": "https://lamalama.com/cases/prazeres-united/"
     },
     {
@@ -407,7 +407,7 @@
       "kind": "case",
       "key": "cases--seawater",
       "file": "/source-pages/cases--seawater.html",
-      "bytes": 106148,
+      "bytes": 86763,
       "finalUrl": "https://lamalama.com/cases/seawater/"
     },
     {
@@ -416,7 +416,7 @@
       "kind": "case",
       "key": "cases--soilmates",
       "file": "/source-pages/cases--soilmates.html",
-      "bytes": 105408,
+      "bytes": 86716,
       "finalUrl": "https://lamalama.com/cases/soilmates/"
     },
     {
@@ -425,7 +425,7 @@
       "kind": "case",
       "key": "cases--sony-music",
       "file": "/source-pages/cases--sony-music.html",
-      "bytes": 107662,
+      "bytes": 87453,
       "finalUrl": "https://lamalama.com/cases/sony-music/"
     },
     {
@@ -434,7 +434,7 @@
       "kind": "case",
       "key": "cases--steven-taylor",
       "file": "/source-pages/cases--steven-taylor.html",
-      "bytes": 104888,
+      "bytes": 86619,
       "finalUrl": "https://lamalama.com/cases/steven-taylor/"
     },
     {
@@ -443,7 +443,7 @@
       "kind": "case",
       "key": "cases--storyboard",
       "file": "/source-pages/cases--storyboard.html",
-      "bytes": 103693,
+      "bytes": 86637,
       "finalUrl": "https://lamalama.com/cases/storyboard/"
     },
     {
@@ -452,7 +452,7 @@
       "kind": "case",
       "key": "cases--van-doorne",
       "file": "/source-pages/cases--van-doorne.html",
-      "bytes": 113928,
+      "bytes": 89723,
       "finalUrl": "https://lamalama.com/cases/van-doorne/"
     },
     {
@@ -461,7 +461,7 @@
       "kind": "case",
       "key": "cases--youngcapital-next",
       "file": "/source-pages/cases--youngcapital-next.html",
-      "bytes": 108176,
+      "bytes": 89097,
       "finalUrl": "https://lamalama.com/cases/youngcapital-next/"
     },
     {
@@ -920,7 +920,7 @@
       "kind": "page",
       "key": "work",
       "file": "/source-pages/work.html",
-      "bytes": 906128,
+      "bytes": 751657,
       "finalUrl": "https://lamalama.com/work/"
     }
   ],

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useId, useLayoutEffect, useMemo, useRef } from "react";
 import { createAssetResolver, mergeReplicaKitConfig } from "./config";
 import { enhanceSourceFragment } from "./enhance-source-fragment";
 import { rewriteFragmentAssetUrls } from "./fragment-markup";
@@ -10,6 +10,8 @@ import type {
   ReplicaKitConfigInput,
   ReplicaTheme,
 } from "./types";
+
+const EMPTY_REPLICA_CONFIG = Object.freeze({}) as ReplicaKitConfigInput;
 
 export type SourceFragmentProps = ReplicaFragmentCallbacks & {
   html: string;
@@ -25,7 +27,7 @@ export function SourceFragment({
   html,
   component,
   className = "",
-  config: configInput = {},
+  config: configInput = EMPTY_REPLICA_CONFIG,
   mode = "block",
   rewriteAssets = true,
   theme = "dark",
@@ -48,7 +50,7 @@ export function SourceFragment({
   const rootRef = useRef<HTMLDivElement>(null);
   const instanceId = useId().replaceAll(":", "");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     return enhanceSourceFragment(root, {

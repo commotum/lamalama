@@ -126,6 +126,26 @@ function normalizeVideoAttributes(attributes) {
     .trimEnd();
 }
 
+function videoAttribute(attributes, name) {
+  const match = attributes.match(
+    new RegExp(`\\s${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"),
+  );
+  return match?.[1] ?? match?.[2] ?? match?.[3] ?? "";
+}
+
+function browserVideoSource(value) {
+  if (!value) return "";
+  try {
+    const url = new URL(value, `${SITE_ORIGIN}/`);
+    if (/\/playlist\.m3u8$/i.test(url.pathname)) {
+      url.pathname = url.pathname.replace(/\/playlist\.m3u8$/i, "/play_720p.mp4");
+    }
+    return url.toString();
+  } catch {
+    return value;
+  }
+}
+
 export function normalizeMain(html) {
   const startMatch = /<main\b[^>]*>/i.exec(html);
   if (!startMatch) throw new Error("Could not locate the source <main> element");
@@ -154,7 +174,17 @@ export function normalizeMain(html) {
 
   main = main.replace(/<video\b([^>]*)>/gi, (_match, attributes) => {
     const normalized = normalizeVideoAttributes(attributes);
-    return `<video${normalized} src="/Showreel.mp4" preload="none" loop muted playsinline>`;
+    const source =
+      videoAttribute(attributes, "src") ||
+      videoAttribute(attributes, "data-src") ||
+      videoAttribute(attributes, "data-mobile_src") ||
+      videoAttribute(attributes, "data-mobile-src") ||
+      videoAttribute(attributes, "data-src-mobile");
+    const browserSource = browserVideoSource(source);
+    const sourceAttributes = browserSource
+      ? ` data-source-hls="${source}" src="${browserSource}"`
+      : ` src="/Showreel.mp4"`;
+    return `<video${normalized}${sourceAttributes} preload="metadata" loop muted playsinline>`;
   });
 
   return main;
@@ -305,16 +335,18 @@ async function syncAll(indexUrl, concurrency) {
   if (failures.length > 0) process.exitCode = 1;
 }
 
-const args = parseArgs(process.argv.slice(2));
-const concurrencyValue = Number.parseInt(String(args.concurrency ?? DEFAULT_CONCURRENCY), 10);
-const concurrency = Number.isFinite(concurrencyValue)
-  ? Math.max(1, concurrencyValue)
-  : DEFAULT_CONCURRENCY;
+if (path.resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
+  const args = parseArgs(process.argv.slice(2));
+  const concurrencyValue = Number.parseInt(String(args.concurrency ?? DEFAULT_CONCURRENCY), 10);
+  const concurrency = Number.isFinite(concurrencyValue)
+    ? Math.max(1, concurrencyValue)
+    : DEFAULT_CONCURRENCY;
 
-await mkdir(OUTPUT_ROOT, { recursive: true });
+  await mkdir(OUTPUT_ROOT, { recursive: true });
 
-if (args.route) {
-  await syncOne(String(args.route));
-} else {
-  await syncAll(String(args["sitemap-index"] ?? SITEMAP_INDEX_URL), concurrency);
+  if (args.route) {
+    await syncOne(String(args.route));
+  } else {
+    await syncAll(String(args["sitemap-index"] ?? SITEMAP_INDEX_URL), concurrency);
+  }
 }
