@@ -6,6 +6,12 @@
   font-display: swap;
 }
 
+/* The captured theme restores Sometype on body after its global reset. Without
+   this rule isolated documents fall all the way back to the browser serif. */
+html body {
+  font-family: "Sometype", Helvetica, Arial, sans-serif;
+}
+
 @font-face {
   font-family: "SuisseBPIntl";
   src: url("/fonts/SuisseBPIntl-Regular.woff2") format("woff2");

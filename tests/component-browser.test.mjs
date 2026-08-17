@@ -352,6 +352,7 @@ test("every semantic inventory entry has one concrete, non-fallback render bindi
   const allowedKinds = new Set([
     "demo",
     "family",
+    "page",
     "shell-state",
     "source",
     "source-selector",
@@ -450,6 +451,15 @@ test("every semantic inventory entry has one concrete, non-fallback render bindi
       assert.equal(typeof binding.selector, "string", `${context} has no selector`);
       assert.ok(binding.selector.trim().length > 0, `${context} has an empty selector`);
     }
+    if (bindingKind === "page") {
+      assert.equal(typeof binding.sourceFile, "string", `${context} has no sourceFile`);
+      assert.equal(typeof binding.selector, "string", `${context} has no selector`);
+      assert.ok(binding.selector.trim().length > 0, `${context} has an empty selector`);
+      assert.ok(
+        Number.isInteger(binding.selectorOccurrence) && binding.selectorOccurrence >= 0,
+        `${context} selector requires an explicit non-negative selectorOccurrence`,
+      );
+    }
     if (bindingKind === "shell-state") {
       assert.equal(typeof binding.state, "string", `${context} has no state fixture`);
       assert.ok(binding.state.trim().length > 0, `${context} has an empty state fixture`);
@@ -478,6 +488,12 @@ test("critical semantic entries resolve to their correct English templates and s
     assert.equal(binding.type ?? binding.kind, "source", `${id} must use a captured source specimen`);
     return binding;
   };
+  const requirePage = (id) => {
+    const binding = bindingById.get(id);
+    assert.ok(binding, `${id} has no preview binding`);
+    assert.equal(binding.type ?? binding.kind, "page", `${id} must use a full source-page specimen`);
+    return binding;
+  };
   const assertFile = (binding, expected) => {
     assert.equal(
       typeof binding.sourceFile,
@@ -503,14 +519,13 @@ test("critical semantic entries resolve to their correct English templates and s
   assertFile(homeMedia, "home.html");
   assertSelector(homeMedia, /video|backdrop/i, "H05");
 
-  const serviceShell = requireSource("S01");
-  assert.equal(serviceShell.family, "blocks/backdrop_theme");
+  const serviceShell = requirePage("S01");
   assertFile(serviceShell, /^services--[^/]+\.html$/);
+  assertSelector(serviceShell, /#page/i, "S01");
 
-  const caseHero = requireSource("C03");
-  assert.equal(caseHero.family, "blocks/backdrop_theme");
+  const caseHero = requirePage("C03");
   assertFile(caseHero, /^cases--[^/]+\.html$/);
-  assertSelector(caseHero, /hero|heading|text-reveal/i, "C03");
+  assertSelector(caseHero, /hero_case/i, "C03");
 
   const contact = requireSource("T01");
   assert.equal(contact.family, "sections/contact");
@@ -518,7 +533,10 @@ test("critical semantic entries resolve to their correct English templates and s
   assert.equal(contact.occurrence, 0);
   for (let index = 1; index <= 10; index += 1) {
     const id = `T${String(index).padStart(2, "0")}`;
-    assertFile(requireSource(id), "contact.html");
+    const binding = bindingById.get(id);
+    assert.ok(binding, `${id} has no preview binding`);
+    assert.ok(["source", "page"].includes(binding.type ?? binding.kind), `${id} must use captured contact markup`);
+    assertFile(binding, "contact.html");
   }
 
   const talkVideo = requireSource("A04");
@@ -526,11 +544,7 @@ test("critical semantic entries resolve to their correct English templates and s
   assertFile(talkVideo, "about-us.html");
   assertSelector(talkVideo, /showreel|video/i, "A04");
 
-  const portrait = requireSource("A26");
-  assert.ok(
-    ["blocks/team_member_list", "sections/team"].includes(portrait.family),
-    `A26 must bind to the team portrait context, received ${portrait.family}`,
-  );
+  const portrait = requirePage("A26");
   assertFile(portrait, "about-us.html");
   assertSelector(portrait, /member|portrait|image|img|video/i, "A26");
 });

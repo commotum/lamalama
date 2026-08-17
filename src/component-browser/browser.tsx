@@ -82,6 +82,7 @@ type PreviewBinding = {
   occurrence: number;
   state: string;
   theme: PreviewTheme | "";
+  viewport: ViewportPreset | "";
   renderable: boolean;
   fallbackReason: string;
   raw: unknown;
@@ -217,6 +218,9 @@ function normalizeBinding(value: unknown, fallbackId: string): PreviewBinding {
         .filter(Boolean)
         .join(" · "),
     theme: theme === "light" || theme === "dark" ? theme : "",
+    viewport: ["wide", "desktop", "tablet", "mobile"].includes(textValue(record, "viewport"))
+      ? textValue(record, "viewport") as ViewportPreset
+      : "",
     renderable: typeof renderableValue === "boolean" ? renderableValue : true,
     fallbackReason: textValue(record, "fallbackReason", "reason"),
     raw: value,
@@ -355,7 +359,7 @@ export function ComponentBrowser() {
     const candidate = searchParams.get("viewport");
     return candidate === "wide" || candidate === "desktop" || candidate === "tablet" || candidate === "mobile"
       ? candidate
-      : "fit";
+      : "desktop";
   });
   const [theme, setTheme] = useState<PreviewTheme>(
     searchParams.get("theme") === "light" ? "light" : "dark",
@@ -365,12 +369,28 @@ export function ComponentBrowser() {
     status: "ready" | "error";
   } | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  const [fitScale, setFitScale] = useState(1);
   const browserReady = useSyncExternalStore(
     () => () => undefined,
     () => true,
     () => false,
   );
   const resultListRef = useRef<HTMLElement>(null);
+  const previewScrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (viewport !== "fit") return;
+    const scrollport = previewScrollRef.current;
+    if (!scrollport) return;
+    const update = () => {
+      const next = Math.min(1, scrollport.clientWidth / 1440, scrollport.clientHeight / 900);
+      setFitScale(Number.isFinite(next) && next > 0 ? next : 1);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(scrollport);
+    return () => observer.disconnect();
+  }, [viewport]);
 
   useEffect(() => {
     const syncFromHistory = () => {
@@ -387,7 +407,7 @@ export function ComponentBrowser() {
       setViewport(
         nextViewport === "wide" || nextViewport === "desktop" || nextViewport === "tablet" || nextViewport === "mobile"
           ? nextViewport
-          : "fit",
+          : "desktop",
       );
       setTheme(params.get("theme") === "light" ? "light" : "dark");
     };
@@ -427,6 +447,13 @@ export function ComponentBrowser() {
     null;
   const binding = useMemo(() => safePreviewBinding(selectedInventory), [selectedInventory]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("viewport")) return;
+    const frame = requestAnimationFrame(() => setViewport(binding.viewport || "desktop"));
+    return () => cancelAnimationFrame(frame);
+  }, [binding.id, binding.viewport]);
+
   const primaryBoundFamily = binding.families[0] || selectedInventory?.runtimeFamilies[0] || "";
   const previewFamily =
     view === "source"
@@ -462,6 +489,10 @@ export function ComponentBrowser() {
   const activeKey = selectionKey(view, selectedInventory, selectedFamily);
   const isCustomDemo = view === "inventory" && binding.kind === "demo";
   const viewportOption = VIEWPORTS.find((option) => option.value === viewport) ?? VIEWPORTS[0];
+  const renderedViewport = viewport === "fit"
+    ? VIEWPORTS.find((option) => option.value === "desktop")!
+    : viewportOption;
+  const renderedScale = viewport === "fit" ? fitScale : 1;
 
   const previewUrl = useMemo(() => {
     const params = new URLSearchParams();
@@ -577,7 +608,7 @@ export function ComponentBrowser() {
     // the control event so measurements, screenshots and keyboard comparisons
     // cannot observe the previous preset for one frame.
     flushSync(() => setViewport(nextViewport));
-    replaceQueryValue("viewport", nextViewport, "fit");
+    replaceQueryValue("viewport", nextViewport, "desktop");
   };
 
   const selectTheme = (nextTheme: PreviewTheme) => {
@@ -926,29 +957,37 @@ export function ComponentBrowser() {
             data-viewport={viewport}
           >
             <div className="component-browser__frame-ruler" aria-hidden="true">
-              <span>{viewportOption.size}</span>
+              <span>{viewport === "fit" ? `1440 × 900 · ${Math.round(renderedScale * 100)}%` : viewportOption.size}</span>
               <span>{theme} canvas</span>
             </div>
-            <div className="component-browser__preview-scroll">
+            <div className="component-browser__preview-scroll" ref={previewScrollRef}>
               <div
-                className="component-browser__preview-stage"
-                style={viewportOption.width && viewportOption.height
-                  ? {
-                      width: viewportOption.width,
-                      minWidth: viewportOption.width,
-                      height: viewportOption.height,
-                    }
-                  : undefined}
+                className="component-browser__preview-canvas"
+                style={{
+                  width: renderedViewport.width! * renderedScale,
+                  minWidth: renderedViewport.width! * renderedScale,
+                  height: renderedViewport.height! * renderedScale,
+                }}
               >
-                <iframe
-                  data-browser-preview
-                  key={previewKey}
-                  onError={() => setPreviewState({ key: previewKey, status: "error" })}
-                  onLoad={() => setPreviewState({ key: previewKey, status: "ready" })}
-                  ref={attachPreviewFrame}
-                  src={previewUrl}
-                  title={`Preview: ${selectedName}`}
-                />
+                <div
+                  className="component-browser__preview-stage"
+                  style={{
+                    width: renderedViewport.width,
+                    minWidth: renderedViewport.width,
+                    height: renderedViewport.height,
+                    transform: renderedScale === 1 ? undefined : `scale(${renderedScale})`,
+                  }}
+                >
+                  <iframe
+                    data-browser-preview
+                    key={previewKey}
+                    onError={() => setPreviewState({ key: previewKey, status: "error" })}
+                    onLoad={() => setPreviewState({ key: previewKey, status: "ready" })}
+                    ref={attachPreviewFrame}
+                    src={previewUrl}
+                    title={`Preview: ${selectedName}`}
+                  />
+                </div>
               </div>
             </div>
             <div

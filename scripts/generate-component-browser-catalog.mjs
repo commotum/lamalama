@@ -289,16 +289,19 @@ const familyCrosswalk = {
 const demoOverrides = {
   G01: ["loader", "progress"],
   G02: ["site-shell", "complete"],
-  G03: ["grid", "twelve-column"],
   G04: ["sticky-bar", "complete"],
   G05: ["sticky-bar", "wrapper"],
+  G06: ["language", "group"],
+  G07: ["language", "dutch"],
+  G08: ["language", "english"],
   G09: ["sticky-bar", "actions-label"],
-  G11: ["tag", "default"],
+  G10: ["sticky-bar", "action"],
   G12: ["menu", "open"],
   G13: ["menu-control", "trigger"],
   G14: ["menu-control", "close"],
   G15: ["menu", "navigation"],
   G16: ["menu", "social-links"],
+  G17: ["language", "responsive"],
   G18: ["pitchdeck-control", "trigger"],
   G19: ["pitchdeck", "overlay"],
   G20: ["pitchdeck-control", "close"],
@@ -324,61 +327,97 @@ const demoOverrides = {
   G40: ["brief-form", "submit-action"],
   G41: ["brief-form", "success"],
   G42: ["brief-form", "error"],
-  G48: ["responsive", "desktop-only"],
-  G50: ["disclosure", "plus-minus"],
-  H11: ["tag", "group"],
-  H12: ["tag", "default"],
-  H22: ["service-tabs", "strip"],
-  H23: ["service-tabs", "button"],
-  H32: ["culture-teaser", "complete"],
-  H34: ["action", "culture-link"],
-  H37: ["navigator", "rail"],
-  H38: ["navigator", "item"],
-  W01: ["work-hero", "complete"],
-  W02: ["work-hero", "eyebrow"],
-  W03: ["work-hero", "heading"],
-  C01: ["case-intro", "shell"],
-  C02: ["action", "back-to-work"],
-  C04: ["tag", "group"],
-  C05: ["case-intro", "description"],
-  C06: ["action", "external-site"],
-  C07: ["credits", "block"],
-  C08: ["credits", "row"],
-  S04: ["tag", "group"],
-  S05: ["tag", "default"],
-  S12: ["kpi", "grid"],
-  S13: ["kpi", "item"],
-  S16: ["process", "intro"],
-  S24: ["platform", "statement"],
-  S29: ["kpi", "branding"],
-  S30: ["kpi", "performance"],
-  S31: ["kpi", "growth"],
-  S32: ["feature-pair", "ecommerce"],
-  S33: ["process", "four-stage"],
-  S34: ["platform", "shopify"],
-  A01: ["about-hero", "complete"],
-  A02: ["about-hero", "headline"],
-  A03: ["pitchdeck", "preview"],
-  A05: ["culture-teaser", "attributes"],
-  A06: ["culture-teaser", "narrative"],
-  A08: ["action", "culture-link"],
-  A21: ["contact-cta", "section"],
-  A22: ["navigator", "rail"],
-  A23: ["navigator", "item"],
-  T11: ["dna-camera", "module"],
-  T12: ["dna-camera", "activate"],
-  T13: ["dna-camera", "preview"],
-  T14: ["dna-camera", "back"],
-  T15: ["dna-camera", "settings"],
-  T16: ["dna-camera", "control"],
-  T17: ["dna-camera", "appearance"],
+  H37: ["pitchdeck", "thumbnail-rail"],
+  H38: ["pitchdeck", "thumbnail-item"],
+  A14: ["pitchdeck", "belief"],
+  A15: ["pitchdeck", "work"],
+  A19: ["pitchdeck", "clients"],
+  A20: ["pitchdeck", "client-marquee"],
+  A22: ["pitchdeck", "thumbnail-rail"],
+  A23: ["pitchdeck", "thumbnail-item"],
   L01: ["language", "english"],
   L02: ["language", "dutch"],
   L03: ["language", "active"],
   L04: ["language", "translated"],
-  P05: ["multi-list", "columns"],
-  P12: ["tag", "default"],
-  P13: ["kpi", "item"],
+  P05: ["pitchdeck", "multi-list"],
+};
+
+// These specimens are intentionally rendered inside the complete cloned page.
+// The selector only positions the real page at the relevant source component;
+// it never replaces the source DOM with an approximation.
+const pageBindingOverrides = {
+  G03: { sourceFile: "home.html", selector: ".ll-section--hero_extended > .ll-container" },
+  G11: { sourceFile: "home.html", selector: ".ll-section--case_highlighted .ll-part--tag-item" },
+  G48: { sourceFile: "home.html", selector: ".ll-section--case_highlighted [class~='-lg:hidden']" },
+  G50: { sourceFile: "about-us.html", selector: ".ll-section--awards .js-mobile-toggle-button", viewport: "mobile" },
+  G45: { sourceFile: "contact.html", selector: ".ll-section--contact .js-buttons-container a[href='#form']" },
+  G47: { sourceFile: "work.html", selector: "footer.ll-block--footer a[href='#form']" },
+  G49: { sourceFile: "contact.html", selector: ".ll-section--contact .js-buttons-container a[href='#form']" },
+
+  H11: { sourceFile: "home.html", selector: ".ll-section--case_highlighted .ll-block--case-item-title .flex.flex-wrap" },
+  H12: { sourceFile: "home.html", selector: ".ll-section--case_highlighted .ll-part--tag-item" },
+  H22: { sourceFile: "home.html", selector: ".ll-section--services .w-full.flex.flex-wrap" },
+  H23: { sourceFile: "home.html", selector: ".ll-section--services [data-component='parts/buttons/button']" },
+  H32: { sourceFile: "home.html", selector: ".ll-section--culture" },
+  H34: { sourceFile: "home.html", selector: ".ll-section--culture [data-component='parts/buttons/button']" },
+
+  W01: { sourceFile: "work.html", selector: ".ll-section--hero_basic" },
+  W02: { sourceFile: "work.html", selector: ".ll-section--hero_basic .ll-part--label" },
+  W03: { sourceFile: "work.html", selector: ".ll-section--hero_basic h1" },
+
+  C01: { sourceFile: "cases--jack-and-ai.html", selector: ".ll-section--hero_case" },
+  C02: { sourceFile: "cases--jack-and-ai.html", selector: ".ll-section--hero_case a[href='/work/']" },
+  C04: { sourceFile: "cases--jack-and-ai.html", selector: ".ll-section--hero_case [class~='gap-x-0.5']" },
+  C05: { sourceFile: "cases--jack-and-ai.html", selector: ".ll-section--case_detail p.ll-body-rg" },
+  C06: { sourceFile: "cases--jack-and-ai.html", selector: ".ll-section--hero_case a[target='_blank']" },
+  C07: { sourceFile: "cases--moov.html", selector: ".ll-section--case_detail .flex.flex-col.gap-y-6" },
+  C08: { sourceFile: "cases--moov.html", selector: ".ll-section--case_detail .js-award-list-item" },
+  C03: { sourceFile: "cases--moov.html", selector: ".ll-section--hero_case" },
+  C09: { sourceFile: "cases--moov.html", selector: ".ll-section--case_detail", state: "media-visible" },
+  C13: { sourceFile: "cases--moov.html", selector: "footer.ll-block--footer a[href='#form']" },
+
+  S01: { sourceFile: "services--branding.html", selector: "#page" },
+  S04: { sourceFile: "services--branding.html", selector: ".ll-section--hero_service [class~='gap-x-0.5']" },
+  S05: { sourceFile: "services--branding.html", selector: ".ll-section--hero_service .ll-part--tag-item" },
+  S12: { sourceFile: "services--branding.html", selector: ".ll-section--usps div:has(> .min-h-10)" },
+  S13: { sourceFile: "services--branding.html", selector: ".ll-section--usps .min-h-10" },
+  S09: { sourceFile: "services--branding.html", selector: ".ll-section--usps > .ll-container > .ll-body-rg" },
+  S15: { sourceFile: "services--branding.html", selector: ".ll-section--dual_content .grid.grid-cols-2 > div" },
+  S16: { sourceFile: "services--branding.html", selector: ".ll-section--process > .ll-container > .ll-body-lg" },
+  S24: { sourceFile: "services--branding.html", selector: ".ll-section--split_content .ll-heading-2" },
+  S29: { sourceFile: "services--branding.html", selector: ".ll-section--usps div:has(> .min-h-10)" },
+  S30: { sourceFile: "services--websites.html", selector: ".ll-section--usps div:has(> .min-h-10)" },
+  S31: { sourceFile: "services--marketing.html", selector: ".ll-section--usps div:has(> .min-h-10)" },
+  S32: { sourceFile: "services--ecommerce.html", selector: ".ll-section--dual_content [class~='grid-cols-2']" },
+  S33: { sourceFile: "services--ecommerce.html", selector: ".ll-section--process" },
+  S34: { sourceFile: "services--ecommerce.html", selector: ".ll-section--split_content .ll-heading-2" },
+  S28: { sourceFile: "services--branding.html", selector: "footer.ll-block--footer a[href='#form']" },
+
+  A01: { sourceFile: "about-us.html", selector: ".ll-section--hero_extended" },
+  A02: { sourceFile: "about-us.html", selector: ".ll-section--hero_extended h1" },
+  A03: { sourceFile: "about-us.html", selector: ".replica-source-sticky-stack .js-sticky-item-pitchdeck", state: "expanded" },
+  A05: { sourceFile: "about-us.html", selector: ".ll-section--introduction_about [class~='gap-x-0.5']" },
+  A06: { sourceFile: "about-us.html", selector: ".ll-section--introduction_about .ll-heading-2" },
+  A08: { sourceFile: "about-us.html", selector: ".ll-section--introduction_about div:has(> .ll-part--label):has(.ll-part--webgl-image)" },
+  A07: { sourceFile: "about-us.html", selector: ".ll-section--gallery" },
+  A10: { sourceFile: "about-us.html", selector: ".ll-section--values .js-stacking-card" },
+  A26: { sourceFile: "about-us.html", selector: ".ll-section--team .js-member-item", state: "hover" },
+  A21: { sourceFile: "about-us.html", selector: "footer.ll-block--footer" },
+
+  T11: { sourceFile: "contact.html", selector: ".ll-section--contact .js-sticky-video-room" },
+  T12: { sourceFile: "contact.html", selector: ".ll-section--contact .js-video-room-toggle-button" },
+  T13: { sourceFile: "contact.html", selector: ".ll-section--contact .js-sticky-video-room [data-component='blocks/video/autoplay']" },
+  T14: { sourceFile: "contact.html", selector: ".ll-section--contact .js-contact-revert-container", state: "visible" },
+  T15: { sourceFile: "contact.html", selector: ".ll-section--contact .js-settings-container", state: "expanded" },
+  T16: { sourceFile: "contact.html", selector: ".ll-section--contact .js-settings-container .mt-5.relative", state: "expanded" },
+  T17: { sourceFile: "contact.html", selector: ".ll-section--contact .js-settings-container [class~='grid-cols-2']", state: "expanded" },
+  T06: { sourceFile: "contact.html", selector: ".ll-section--contact div:has(> .ll-part--label .js-follow-us-label):has(.js-socials-link)", viewport: "mobile" },
+  T10: { sourceFile: "contact.html", selector: ".ll-section--contact div:has(> .js-get-in-touch-label):has(.js-buttons-container)" },
+
+  P07: { sourceFile: "work.html", selector: ".ll-section--case_overview .js-cases-list" },
+  P01: { sourceFile: "about-us.html", selector: ".ll-section--introduction_about img.ll-part--webgl-image" },
+  P12: { sourceFile: "home.html", selector: ".ll-section--case_highlighted .ll-part--tag-item" },
+  P13: { sourceFile: "services--branding.html", selector: ".ll-section--usps .min-h-10 .ll-add-tag" },
 };
 
 const preferredSourceFilesByGroup = {
@@ -693,18 +732,36 @@ function resolveSourceBinding(entry, mappedFamilies) {
   return binding;
 }
 
+function resolvePageBinding(entry, mappedFamilies, override) {
+  if (!sourceHtmlByFile.has(override.sourceFile)) {
+    throw new Error(`Inventory entry ${entry.id} selects unavailable source page ${override.sourceFile}`);
+  }
+  return {
+    id: entry.id,
+    type: "page",
+    families: mappedFamilies,
+    sourceFile: override.sourceFile,
+    selector: override.selector,
+    selectorOccurrence: override.selectorOccurrence ?? 0,
+    ...(override.state ? { state: override.state } : {}),
+    ...(override.viewport ? { viewport: override.viewport } : {}),
+  };
+}
+
 const bindings = inventory.map((entry) => {
-  const override = demoOverrides[entry.id];
+  const demoOverride = demoOverrides[entry.id];
+  const pageOverride = pageBindingOverrides[entry.id];
   const mappedFamilies = preferredFamilies(entry, inventoryFamilies.get(entry.id) ?? []);
-  if (override) {
+  if (demoOverride) {
     return {
       id: entry.id,
       type: "demo",
-      demo: override[0],
-      preset: override[1],
+      demo: demoOverride[0],
+      preset: demoOverride[1],
       families: mappedFamilies,
     };
   }
+  if (pageOverride) return resolvePageBinding(entry, mappedFamilies, pageOverride);
   if (!mappedFamilies.length) throw new Error(`Inventory entry ${entry.id} has no preview binding`);
   return resolveSourceBinding(entry, mappedFamilies);
 });

@@ -63,7 +63,18 @@ export type DemoPreviewBinding = {
   families: string[];
 };
 
-export type PreviewBinding = SourcePreviewBinding | DemoPreviewBinding;
+export type PagePreviewBinding = {
+  id: string;
+  type: "page";
+  families: string[];
+  sourceFile: string;
+  selector?: string;
+  selectorOccurrence?: number;
+  state?: "visible" | "hover" | "media-visible" | "expanded";
+  viewport?: "desktop" | "tablet" | "mobile";
+};
+
+export type PreviewBinding = SourcePreviewBinding | DemoPreviewBinding | PagePreviewBinding;
 
 export const inventoryEntries = catalogData.inventory as InventoryEntry[];
 export const sourceFamilies = catalogData.families as SourceFamily[];

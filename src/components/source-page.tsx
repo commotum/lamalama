@@ -11,7 +11,23 @@ function sourceKey(route: string) {
   return normalized ? normalized.replaceAll("/", "--") : "home";
 }
 
-export function SourcePage({ route }: { route: string }) {
+export type SourcePagePreviewTarget = {
+  family?: string;
+  occurrence?: number;
+  selector?: string;
+  selectorOccurrence?: number;
+  state?: "visible" | "hover" | "media-visible" | "expanded";
+};
+
+export function SourcePage({
+  onPreviewReady,
+  previewTarget,
+  route,
+}: {
+  onPreviewReady?: (target: HTMLElement) => void;
+  previewTarget?: SourcePagePreviewTarget;
+  route: string;
+}) {
   const [content, setContent] = useState({ route: "", markup: "" });
   const markup = content.route === route ? content.markup : "";
   const sourceRootRef = useRef<HTMLDivElement>(null);
@@ -1552,8 +1568,93 @@ export function SourcePage({ route }: { route: string }) {
       workCategoriesStartFrame = requestAnimationFrame(waitForWorkCategoriesLoader);
     }
 
+    const setContactCameraActive = (active: boolean) => {
+      const section = document.querySelector<HTMLElement>("#page .ll-section--contact");
+      if (!section) return;
+      const content = section.querySelector<HTMLElement>(":scope > .ll-container[data-component='blocks/backdrop_theme']");
+      const cameraVideo = content?.querySelector<HTMLVideoElement>(".js-video-room-backdrop-video-item");
+      const revert = section.querySelector<HTMLElement>(".js-contact-revert-container");
+      section.dataset.replicaCameraActive = active ? "true" : "false";
+      for (const child of content?.children ?? []) {
+        if (child === cameraVideo) continue;
+        (child as HTMLElement).style.transition = "opacity 450ms cubic-bezier(.16, 1, .3, 1)";
+        (child as HTMLElement).style.opacity = active ? "0" : "";
+        (child as HTMLElement).style.pointerEvents = active ? "none" : "";
+      }
+      if (cameraVideo) {
+        Object.assign(cameraVideo.style, active
+          ? { height: "100%", inset: "0", opacity: "1", position: "absolute", width: "100%" }
+          : { height: "", inset: "", opacity: "", position: "", width: "" });
+        cameraVideo.muted = true;
+        if (active) void cameraVideo.play().catch(() => undefined);
+        else cameraVideo.pause();
+      }
+      if (revert) {
+        revert.style.transition = "opacity 450ms cubic-bezier(.16, 1, .3, 1)";
+        if (active) {
+          revert.style.setProperty("opacity", "1", "important");
+          revert.style.setProperty("pointer-events", "auto", "important");
+        } else {
+          revert.style.removeProperty("opacity");
+          revert.style.removeProperty("pointer-events");
+        }
+      }
+    };
+
+    const sliderInputHandler = (event: Event) => {
+      const slider = event.target instanceof HTMLInputElement
+        ? event.target.closest<HTMLInputElement>(".js-grid-size-slider")
+        : null;
+      if (!slider) return;
+      const minimum = Number(slider.min || 0);
+      const maximum = Number(slider.max || 100);
+      const value = Number(slider.value);
+      const progress = maximum === minimum ? 0 : (value - minimum) / (maximum - minimum);
+      const thumb = slider.parentElement?.querySelector<HTMLElement>(".js-slider-thumb > div");
+      if (thumb) thumb.style.left = `calc(${progress * 100}% - ${progress * 8}px)`;
+    };
+    document.addEventListener("input", sliderInputHandler);
+
     const clickHandler = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
+      const awardsToggle = target?.closest<HTMLButtonElement>(".js-mobile-toggle-button");
+      if (awardsToggle) {
+        event.preventDefault();
+        const section = awardsToggle.closest<HTMLElement>(".ll-section--awards");
+        const content = section?.querySelector<HTMLElement>(".js-mobile-awards-content");
+        if (content) {
+          const opening = content.dataset.replicaExpanded !== "true";
+          content.dataset.replicaExpanded = opening ? "true" : "false";
+          content.style.transition = "height 500ms cubic-bezier(.16, 1, .3, 1)";
+          content.style.height = opening ? `${content.scrollHeight}px` : "0px";
+          awardsToggle.setAttribute("aria-expanded", String(opening));
+          awardsToggle.querySelector(".js-plus")?.classList.toggle("hidden", opening);
+          awardsToggle.querySelector(".js-minus")?.classList.toggle("hidden", !opening);
+        }
+      }
+
+      const cameraActivate = target?.closest(".js-video-room-toggle-button, .js-mobile-video-room-button");
+      if (cameraActivate) {
+        event.preventDefault();
+        setContactCameraActive(true);
+      }
+      if (target?.closest(".js-revert-to-contact-button")) {
+        event.preventDefault();
+        setContactCameraActive(false);
+      }
+
+      const appearance = target?.closest<HTMLButtonElement>(".js-dark, .js-light");
+      if (appearance) {
+        const light = appearance.classList.contains("js-light");
+        const settings = appearance.closest<HTMLElement>(".js-settings-container");
+        const indicator = settings?.querySelector<HTMLElement>(".js-active-theme");
+        const section = appearance.closest<HTMLElement>(".ll-section--contact");
+        if (indicator) indicator.style.left = light ? "calc(50% + 2px)" : "2px";
+        if (section) section.dataset.replicaAppearance = light ? "light" : "dark";
+        appearance.parentElement?.querySelectorAll<HTMLButtonElement>(".js-dark, .js-light")
+          .forEach((button) => button.setAttribute("aria-pressed", String(button === appearance)));
+      }
+
       const titleToggle = target?.closest<HTMLElement>(".js-title-toggle");
       if (titleToggle) {
         const item = titleToggle.closest<HTMLElement>(
@@ -1632,9 +1733,91 @@ export function SourcePage({ route }: { route: string }) {
       delete document.documentElement.dataset.bottomRail;
       for (const video of stickyPreviewVideos) video.pause();
       stickyStack.remove();
+      document.removeEventListener("input", sliderInputHandler);
       document.removeEventListener("click", clickHandler);
     };
   }, [markup, route]);
+
+  useLayoutEffect(() => {
+    if (!markup || !previewTarget) return;
+    const root = sourceRootRef.current;
+    if (!root) return;
+
+    let cancelled = false;
+    let frame = 0;
+    let settleTimer = 0;
+
+    const resolveTarget = () => {
+      const familyRoots = previewTarget.family
+        ? [...root.querySelectorAll<HTMLElement>(`[data-component="${CSS.escape(previewTarget.family)}"]`)]
+        : [];
+      const familyRoot = previewTarget.family ? familyRoots[previewTarget.occurrence ?? 0] : root;
+      if (!familyRoot) return null;
+      if (!previewTarget.selector) return familyRoot;
+      const matches: HTMLElement[] = [];
+      if (familyRoot.matches(previewTarget.selector)) matches.push(familyRoot);
+      for (const candidate of familyRoot.querySelectorAll<HTMLElement>(previewTarget.selector)) {
+        if (candidate !== familyRoot) matches.push(candidate);
+      }
+      return matches[previewTarget.selectorOccurrence ?? 0] ?? null;
+    };
+
+    const positionTarget = async () => {
+      if (document.fonts?.ready) await document.fonts.ready;
+      if (cancelled) return;
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          const target = resolveTarget();
+          if (!target || cancelled) return;
+          target.dataset.componentPreviewTarget = "true";
+          if (previewTarget.state === "visible") {
+            target.style.setProperty("opacity", "1", "important");
+            target.style.setProperty("pointer-events", "auto", "important");
+            target.style.setProperty("visibility", "visible", "important");
+          }
+          if (previewTarget.state === "media-visible") {
+            for (const media of target.querySelectorAll<HTMLElement>("img, video")) {
+              media.style.setProperty("opacity", "1", "important");
+              media.style.setProperty("visibility", "visible", "important");
+            }
+          }
+          if (previewTarget.state === "expanded") {
+            const disclosure = target.closest<HTMLElement>(".js-settings-container, .js-sticky-item") ?? target;
+            const children = disclosure.querySelector<HTMLElement>(".js-children-container");
+            if (children) children.hidden = false;
+            disclosure.dataset.replicaCollapsed = "false";
+          }
+          const scroller = root.querySelector<HTMLElement>("#page .ll-scroller") ?? root;
+          const viewport = scroller.getBoundingClientRect();
+          const bounds = target.getBoundingClientRect();
+          const inset = bounds.height < viewport.height * .72
+            ? Math.max(16, (viewport.height - bounds.height) / 2)
+            : 0;
+          const nextTop = Math.max(0, scroller.scrollTop + bounds.top - viewport.top - inset);
+          scroller.scrollTo({ top: nextTop, behavior: "auto" });
+          scroller.dispatchEvent(new Event("scroll"));
+          if (previewTarget.state === "hover") {
+            target.dispatchEvent(new MouseEvent("mouseenter", { bubbles: false }));
+          }
+          settleTimer = window.setTimeout(() => {
+            if (!cancelled) onPreviewReady?.(target);
+          }, 120);
+        });
+      });
+    };
+
+    void positionTarget();
+    return () => {
+      cancelled = true;
+      if (frame) cancelAnimationFrame(frame);
+      if (settleTimer) window.clearTimeout(settleTimer);
+    };
+  }, [
+    markup,
+    onPreviewReady,
+    previewTarget,
+    route,
+  ]);
 
   if (!markup) {
     return (

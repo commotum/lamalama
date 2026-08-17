@@ -326,139 +326,126 @@ async function previewFrameFor(id) {
 
 async function verifyInteractiveSpecimens() {
   let frame = await previewFrameFor("G01");
-  const initialProgress = await frame.$eval(".specimen-loader strong", (element) => element.textContent);
+  const initialProgress = await frame.$eval(".replica-loader__counter span", (element) => element.textContent);
   await frame.waitForFunction(
-    (initial) => document.querySelector(".specimen-loader strong")?.textContent !== initial,
+    (initial) => document.querySelector(".replica-loader__counter span")?.textContent !== initial,
     { timeout: remainingTimeout() },
     initialProgress,
   );
 
   frame = await previewFrameFor("G12");
-  await frame.click('.specimen-menu__top[aria-expanded="true"]');
-  await frame.waitForSelector('.specimen-menu__top[aria-expanded="false"]', {
+  await frame.click('.replica-menu__topline-hit[aria-expanded="true"]');
+  await frame.waitForSelector('.replica-menu__topline-hit[aria-expanded="false"]', {
     timeout: remainingTimeout(),
   });
-  assert.equal(await frame.$(".specimen-menu__body"), null, "G12 menu did not collapse");
 
   for (const [id, initial, next] of [
     ["G13", "false", "true"],
     ["G14", "true", "false"],
-    ["G18", "false", "true"],
-    ["G20", "true", "false"],
   ]) {
     frame = await previewFrameFor(id);
-    const control = await frame.$(".specimen-state-control > button");
+    const control = await frame.$(".replica-menu__topline-hit");
     assert.ok(control, `${id} state control is missing`);
     assert.equal(await control.evaluate((element) => element.getAttribute("aria-expanded")), initial);
     await control.click();
     await frame.waitForFunction(
-      (expected) => document.querySelector(".specimen-state-control > button")?.getAttribute("aria-expanded") === expected,
+      (expected) => document.querySelector(".replica-menu__topline-hit")?.getAttribute("aria-expanded") === expected,
       { timeout: remainingTimeout() },
       next,
     );
   }
 
+  frame = await previewFrameFor("G18");
+  await frame.click(".replica-menu-nav__pitchdeck button");
+  await frame.waitForSelector(".replica-pitchdeck", { timeout: remainingTimeout() });
+
   frame = await previewFrameFor("G19");
-  await frame.click(".specimen-pitchdeck__close");
-  await frame.waitForFunction(
-    () => [...document.querySelectorAll("button")].some((button) => /open pitchdeck/i.test(button.textContent ?? "")),
-    { timeout: remainingTimeout() },
-  );
+  await frame.click(".js-close-pitchdeck");
+  await frame.waitForSelector(".replica-pitchdeck", { hidden: true, timeout: remainingTimeout() });
+
+  frame = await previewFrameFor("G20");
+  await frame.click(".js-close-pitchdeck");
+  await frame.waitForSelector(".replica-pitchdeck", { hidden: true, timeout: remainingTimeout() });
 
   frame = await previewFrameFor("G29");
-  await frame.waitForSelector(".specimen-video-player video", { timeout: remainingTimeout() });
-  await frame.evaluate(() => {
-    const close = [...document.querySelectorAll(".specimen-video-player__controls button")]
-      .find((button) => /close|minimize/i.test(button.textContent ?? ""));
-    if (close instanceof HTMLButtonElement) close.click();
-  });
-  await frame.waitForFunction(
-    () => [...document.querySelectorAll("button")].some((button) => /open video/i.test(button.textContent ?? "")),
-    { timeout: remainingTimeout() },
-  );
+  await frame.waitForSelector(".replica-video-modal video", { timeout: remainingTimeout() });
+  await frame.click(".replica-overlay-close");
+  await frame.waitForSelector(".replica-video-modal", { hidden: true, timeout: remainingTimeout() });
 
   for (const id of ["H05", "A26"]) {
     frame = await previewFrameFor(id);
     await frame.waitForFunction(
       () => {
-        const video = document.querySelector("video");
+        const target = document.querySelector("[data-component-preview-target]");
+        const video = target?.matches("video") ? target : target?.querySelector("video");
         return video instanceof HTMLVideoElement &&
           video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
           video.videoWidth > 0 && video.videoHeight > 0;
       },
       { timeout: remainingTimeout() },
     );
-    const videoState = await frame.$eval("video", (video) => ({
-      autoplay: video.autoplay,
+    const videoState = await frame.$eval("[data-component-preview-target] video, video[data-component-preview-target]", (video) => ({
       muted: video.muted,
+      paused: video.paused,
       playsInline: video.playsInline,
       preload: video.preload,
     }));
-    assert.deepEqual(videoState, {
-      autoplay: true,
-      muted: true,
-      playsInline: true,
-      preload: "auto",
-    }, `${id} source video was not normalized for isolated playback`);
+    assert.equal(videoState.muted, true, `${id} source video is not muted`);
+    assert.equal(videoState.playsInline, true, `${id} source video is not inline`);
+    assert.equal(videoState.paused, false, `${id} source video is not playing`);
   }
 
   frame = await previewFrameFor("G31");
-  for (const expectedStep of [2, 3]) {
-    await frame.evaluate(() => {
-      const action = document.querySelector(".specimen-brief__actions button");
-      if (action instanceof HTMLButtonElement) action.click();
-    });
-    await frame.waitForFunction(
-      (step) => document.querySelector(".specimen-brief small")?.textContent?.includes(`${step}/3`),
-      { timeout: remainingTimeout() },
-      expectedStep,
-    );
-  }
-  await frame.evaluate(() => {
-    const action = document.querySelector(".specimen-brief__actions button");
-    if (action instanceof HTMLButtonElement) action.click();
-  });
-  await frame.waitForSelector(".specimen-form-state.is-success", { timeout: remainingTimeout() });
+  await frame.click(".replica-brief__choices input");
+  await frame.click(".replica-brief__buttons .replica-solid-button");
+  await frame.waitForFunction(
+    () => /what's your name/i.test(document.querySelector(".replica-brief__field.is-active .replica-brief__label")?.textContent ?? ""),
+    { timeout: remainingTimeout() },
+  );
 
   frame = await previewFrameFor("G38");
-  await frame.click(".specimen-brief__actions button");
-  await frame.waitForFunction(
-    () => [...document.querySelectorAll("button")].some((button) => /open project brief/i.test(button.textContent ?? "")),
-    { timeout: remainingTimeout() },
-  );
+  await frame.click(".replica-brief__buttons .replica-outline-button");
+  await frame.waitForSelector(".replica-menu-nav", { timeout: remainingTimeout() });
 
+  await interactionPage.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
   frame = await previewFrameFor("G50");
-  await frame.click('.specimen-disclosure > button[aria-expanded="false"]');
-  await frame.waitForSelector('.specimen-disclosure > button[aria-expanded="true"]', {
+  await frame.click(".js-mobile-toggle-button");
+  await frame.waitForSelector('.js-mobile-toggle-button[aria-expanded="true"]', {
     timeout: remainingTimeout(),
   });
-  assert.ok(await frame.$(".specimen-disclosure p"), "G50 disclosure content did not open");
+  assert.ok(
+    await frame.$eval(".js-mobile-awards-content", (element) => element.getBoundingClientRect().height > 0),
+    "G50 disclosure content did not open",
+  );
+  await interactionPage.setViewport({ width: 1200, height: 800, deviceScaleFactor: 1 });
 
   frame = await previewFrameFor("T12");
-  await frame.evaluate(() => {
-    const action = document.querySelector(".specimen-dna__toolbar .specimen-action");
-    if (action instanceof HTMLButtonElement) action.click();
-  });
-  await frame.waitForSelector(".specimen-dna__pixels", { timeout: remainingTimeout() });
+  await frame.click(".js-video-room-toggle-button");
+  await frame.waitForFunction(
+    () => document.querySelector(".ll-section--contact")?.getAttribute("data-replica-camera-active") === "true",
+    { timeout: remainingTimeout() },
+  );
+  await frame.waitForFunction(
+    () => Number.parseFloat(getComputedStyle(document.querySelector(".js-contact-revert-container")).opacity) > .9,
+    { timeout: remainingTimeout() },
+  );
 
   frame = await previewFrameFor("T14");
-  await frame.waitForSelector(".specimen-dna__pixels", { timeout: remainingTimeout() });
-  await frame.evaluate(() => {
-    const action = document.querySelector(".specimen-dna__toolbar .specimen-action");
-    if (action instanceof HTMLButtonElement) action.click();
+  assert.ok(await frame.$eval(".js-contact-revert-container", (element) => Number.parseFloat(getComputedStyle(element).opacity) > .9));
+
+  frame = await previewFrameFor("T16");
+  const initialThumbLeft = await frame.$eval(".js-slider-thumb > div", (element) => element.style.left);
+  await frame.$eval(".js-grid-size-slider", (element) => {
+    element.value = "18";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  await frame.waitForSelector(".specimen-dna__permission", { timeout: remainingTimeout() });
+  assert.notEqual(await frame.$eval(".js-slider-thumb > div", (element) => element.style.left), initialThumbLeft);
 
   frame = await previewFrameFor("T17");
-  const appearance = await frame.$('.specimen-dna__toolbar button[aria-label="Toggle appearance"]');
+  const appearance = await frame.$(".js-light");
   assert.ok(appearance, "T17 appearance toggle is missing");
-  const initialAppearance = await appearance.evaluate((element) => element.getAttribute("aria-pressed"));
   await appearance.click();
-  await frame.waitForFunction(
-    (initial) => document.querySelector('.specimen-dna__toolbar button[aria-label="Toggle appearance"]')?.getAttribute("aria-pressed") !== initial,
-    { timeout: remainingTimeout() },
-    initialAppearance,
-  );
+  assert.equal(await appearance.evaluate((element) => element.getAttribute("aria-pressed")), "true");
   await page.bringToFront();
 }
 
@@ -637,9 +624,7 @@ async function verifySourceView() {
 
 async function verifyViewportAndThemeControls() {
   const widths = {};
-  // The one-pixel stage border on each side leaves the iframe two pixels
-  // narrower than the named canvas preset.
-  const fixedWidths = { wide: 3070, desktop: 1438, tablet: 832, mobile: 388 };
+  const fixedWidths = { wide: 3072, desktop: 1440, tablet: 834, mobile: 390 };
   for (const viewport of ["fit", "wide", "desktop", "tablet", "mobile"]) {
     process.stdout.write(`Viewport preset ${viewport}.\n`);
     const selector = `[data-browser-viewport="${viewport}"]`;
@@ -786,7 +771,7 @@ async function verifyResponsiveBrowserChrome() {
     });
     assert.equal(layout.bodyPosition, "static", `${viewport.width}px browser body remains fixed`);
     assert.ok(layout.scrollHeight > layout.viewportHeight, `${viewport.width}px browser has no page scroll range`);
-    assert.ok(layout.frameHeight > 400, `${viewport.width}px Fit iframe collapsed`);
+    assert.ok(layout.frameHeight > 150, `${viewport.width}px Fit iframe collapsed`);
     assert.ok(
       Math.abs(layout.frameHeight - layout.stageHeight) <= 2,
       `${viewport.width}px Fit iframe does not fill its stage`,

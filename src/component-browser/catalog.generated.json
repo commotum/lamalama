@@ -1035,7 +1035,6 @@
       "representativeUrl": "https://lamalama.com/",
       "notes": "Do not invent a source-code class name; run the included Playwright crawler for the authoritative DOM token.",
       "runtimeFamilies": [
-        "sections/contact",
         "parts/buttons/button",
         "blocks/contact_card"
       ]
@@ -1081,8 +1080,8 @@
       "representativeUrl": "https://lamalama.com/",
       "notes": "Do not invent a source-code class name; run the included Playwright crawler for the authoritative DOM token.",
       "runtimeFamilies": [
-        "blocks/footer",
-        "blocks/contact_card"
+        "blocks/contact_card",
+        "blocks/footer"
       ]
     },
     {
@@ -2443,8 +2442,8 @@
       "representativeUrl": "https://lamalama.com/services/branding/",
       "notes": "Do not invent a source-code class name; run the included Playwright crawler for the authoritative DOM token.",
       "runtimeFamilies": [
-        "blocks/backdrop_theme",
-        "sections/services"
+        "sections/services",
+        "blocks/backdrop_theme"
       ]
     },
     {
@@ -3363,7 +3362,6 @@
       "representativeUrl": "https://lamalama.com/about-us/",
       "notes": "Do not invent a source-code class name; run the included Playwright crawler for the authoritative DOM token.",
       "runtimeFamilies": [
-        "blocks/backdrop_theme",
         "parts/webgl_image",
         "sections/gallery"
       ]
@@ -3777,10 +3775,10 @@
       "representativeUrl": "https://lamalama.com/about-us/",
       "notes": "The rendered page exposes repeated video fallbacks next to team profiles.",
       "runtimeFamilies": [
-        "blocks/team_member_list",
         "parts/img",
         "parts/webgl_image",
         "parts/webgl_video",
+        "blocks/team_member_list",
         "sections/team"
       ]
     },
@@ -4055,9 +4053,9 @@
       "representativeUrl": "https://lamalama.com/contact/",
       "notes": "Do not invent a source-code class name; run the included Playwright crawler for the authoritative DOM token.",
       "runtimeFamilies": [
-        "sections/contact",
         "blocks/contact_card",
-        "blocks/footer"
+        "blocks/footer",
+        "sections/contact"
       ]
     },
     {

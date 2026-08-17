@@ -8,7 +8,8 @@ import {
   type InventoryEntry,
   type PreviewTheme,
 } from "./catalog";
-import { extractSourceComponentMarkup, SourceFragment } from "@/src/replica-kit";
+import { SourcePage } from "@/src/components/source-page";
+import { ReplicaGlobalSpecimen } from "@/src/components/site-shell";
 
 export type ComponentPreviewProps = {
   view: "inventory" | "source";
@@ -20,13 +21,27 @@ export type ComponentPreviewProps = {
 };
 
 type SourceSelection = {
-  family: string;
+  family?: string;
   pageUrl: string;
   pageFile: string;
   index: number;
   selector?: string;
   selectorOccurrence?: number;
+  state?: "visible" | "hover" | "media-visible" | "expanded";
 };
+
+const exactGlobalDemos = new Set([
+  "brief-form",
+  "language",
+  "loader",
+  "menu",
+  "menu-control",
+  "pitchdeck",
+  "pitchdeck-control",
+  "site-shell",
+  "sticky-bar",
+  "video-player",
+]);
 
 const subscribeToHydration = () => () => undefined;
 const getHydratedSnapshot = () => true;
@@ -39,6 +54,17 @@ function normalizePageFile(value: string | undefined) {
 function resolveSourceSelection({ view, id, family, page, index }: ComponentPreviewProps): SourceSelection | null {
   const binding = view === "inventory" && id ? getPreviewBinding(id) : undefined;
   if (binding?.type === "demo") return null;
+  if (binding?.type === "page") {
+    const pageFile = normalizePageFile(page) ?? binding.sourceFile;
+    return {
+      pageUrl: `/source-pages/${pageFile}`,
+      pageFile,
+      index: 0,
+      selector: binding.selector,
+      selectorOccurrence: binding.selectorOccurrence,
+      state: binding.state,
+    };
+  }
   const familyName = view === "source" ? family : binding?.type === "source" ? binding.family : family;
   const familyEntry = getSourceFamily(familyName);
   if (!familyEntry) return null;
@@ -65,7 +91,9 @@ export function ComponentPreview(props: ComponentPreviewProps) {
   if (props.view === "inventory" && entry && binding?.type === "demo") {
     return (
       <PreviewBoundary entry={entry} family={binding.families[0]} id={entry.id} theme={theme}>
-        <SemanticDemo demo={binding.demo} entry={entry} preset={binding.preset} />
+        {exactGlobalDemos.has(binding.demo)
+          ? <ReplicaGlobalSpecimen demo={binding.demo} preset={binding.preset} />
+          : <SemanticDemo demo={binding.demo} entry={entry} preset={binding.preset} />}
       </PreviewBoundary>
     );
   }
@@ -89,7 +117,7 @@ export function ComponentPreview(props: ComponentPreviewProps) {
     <SourceSpecimen
       entry={entry}
       id={props.id}
-      key={`${sourceSelection.family}:${sourceSelection.pageFile}:${sourceSelection.index}:${sourceSelection.selector ?? ""}:${sourceSelection.selectorOccurrence ?? 0}`}
+      key={`${sourceSelection.family ?? "page"}:${sourceSelection.pageFile}:${sourceSelection.index}:${sourceSelection.selector ?? ""}:${sourceSelection.selectorOccurrence ?? 0}:${sourceSelection.state ?? ""}`}
       selection={sourceSelection}
       theme={theme}
     />
@@ -114,13 +142,21 @@ function PreviewBoundary({
     getHydratedSnapshot,
     getServerHydratedSnapshot,
   );
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    void (document.fonts?.ready ?? Promise.resolve()).then(() => {
+      if (!cancelled) setFontsReady(true);
+    });
+    return () => { cancelled = true; };
+  }, []);
   return (
     <main
       aria-label={entry ? `${entry.id} ${entry.name} specimen` : `${family ?? "Component"} specimen`}
       className="component-preview"
       data-component-preview
       data-inventory-id={id}
-      data-preview-ready={hydrated ? "true" : "false"}
+      data-preview-ready={hydrated && fontsReady ? "true" : "false"}
       data-source-family={family}
       data-theme={theme}
       onClickCapture={(event) => {
@@ -134,26 +170,12 @@ function PreviewBoundary({
   );
 }
 
-function cropSourceMarkup(markup: string, selector: string | undefined, occurrence = 0) {
-  const template = document.createElement("template");
-  template.innerHTML = markup.trim();
-  for (const video of template.content.querySelectorAll("video")) {
-    video.setAttribute("autoplay", "");
-    video.setAttribute("loop", "");
-    video.setAttribute("muted", "");
-    video.setAttribute("playsinline", "");
-    video.setAttribute("preload", "auto");
-  }
-  if (!selector) return template.innerHTML;
-  const root = template.content.firstElementChild;
-  const candidates: Element[] = [];
-  if (root?.matches(selector)) candidates.push(root);
-  for (const candidate of template.content.querySelectorAll(selector)) {
-    if (candidate !== root) candidates.push(candidate);
-  }
-  const selected = candidates[occurrence];
-  if (!selected) throw new Error(`Selector “${selector}” occurrence ${occurrence + 1} was not found`);
-  return selected.outerHTML;
+function sourceFileRoute(file: string) {
+  const key = file.replace(/\.html$/i, "");
+  if (key === "home") return "/";
+  if (key === "work" || key === "about-us" || key === "contact") return `/${key}/`;
+  const [group, ...segments] = key.split("--");
+  return `/${[group, ...segments].join("/")}/`;
 }
 
 function SourceSpecimen({
@@ -167,74 +189,42 @@ function SourceSpecimen({
   selection: SourceSelection;
   theme: PreviewTheme;
 }) {
-  const [markup, setMarkup] = useState("");
-  const [error, setError] = useState("");
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void fetch(selection.pageUrl, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`Source fixture returned ${response.status}`);
-        return response.text();
-      })
-      .then((html) => {
-        const fragments = extractSourceComponentMarkup(html, selection.family);
-        const fragment = fragments[selection.index];
-        if (!fragment) throw new Error(`Occurrence ${selection.index + 1} was not found in ${selection.pageFile}`);
-        setMarkup(cropSourceMarkup(fragment, selection.selector, selection.selectorOccurrence));
-      })
-      .catch((reason: unknown) => {
-        if (controller.signal.aborted) return;
-        setError(reason instanceof Error ? reason.message : "Unable to load this specimen.");
-      });
-    return () => controller.abort();
-  }, [selection.family, selection.index, selection.pageFile, selection.pageUrl, selection.selector, selection.selectorOccurrence]);
-
-  const handleReady = useCallback((root: HTMLElement) => {
-    for (const text of root.querySelectorAll<HTMLElement>(".js-text-reveal, .ll-text-reveal")) {
-      text.classList.remove("opacity-0");
-      text.style.opacity = "1";
-      text.style.transform = "none";
-    }
-    for (const media of root.querySelectorAll<HTMLElement>(".js-webgl-image, .js-webgl-video, picture, img, video")) {
-      media.style.opacity = "1";
-      media.style.visibility = "visible";
-    }
-    setReady(true);
+  const boundaryRef = useRef<HTMLElement>(null);
+  const handleReady = useCallback(() => {
+    if (boundaryRef.current) boundaryRef.current.dataset.previewReady = "true";
   }, []);
 
   return (
     <main
-      aria-label={entry ? `${entry.id} ${entry.name} specimen` : `${selection.family} specimen`}
-      className={`component-preview component-preview--source component-preview--${selection.family.split("/")[0]}`}
+      aria-label={entry ? `${entry.id} ${entry.name} specimen` : `${selection.family ?? selection.pageFile} specimen`}
+      className={`component-preview component-preview--source component-preview--${selection.family?.split("/")[0] ?? "page"}`}
       data-component-preview
       data-inventory-id={id}
-      data-preview-ready={ready ? "true" : "false"}
+      data-preview-ready="false"
       data-source-family={selection.family}
       data-source-file={selection.pageFile}
       data-source-index={selection.index}
       data-source-selector={selection.selector}
       data-source-selector-index={selection.selectorOccurrence}
       data-theme={theme}
+      ref={boundaryRef}
       onClickCapture={(event) => {
         const target = event.target instanceof Element ? event.target : null;
         if (target?.closest("a")) event.preventDefault();
       }}
       onSubmitCapture={(event) => event.preventDefault()}
     >
-      <div className="component-preview__stage">
-        {!markup && !error ? <div className="component-preview__loading">Loading specimen…</div> : null}
-        {error ? <div className="component-preview__error" data-preview-error>{error}</div> : null}
-        {markup ? (
-          <SourceFragment
-            component={selection.family}
-            html={markup}
-            onReady={handleReady}
-            theme={theme}
-          />
-        ) : null}
-      </div>
+      <SourcePage
+        onPreviewReady={handleReady}
+        previewTarget={{
+          family: selection.family,
+          occurrence: selection.index,
+          selector: selection.selector,
+          selectorOccurrence: selection.selectorOccurrence,
+          state: selection.state,
+        }}
+        route={sourceFileRoute(selection.pageFile)}
+      />
     </main>
   );
 }

@@ -24,6 +24,12 @@ type FullscreenOverlay = "pitchdeck" | "reel" | null;
 type MenuMode = "navigation" | "brief";
 type HeaderIcon = "logo" | "stars" | "star" | "smile" | "checker" | "heart";
 type HeaderChrome = { label: string; icon: HeaderIcon; theme: "dark" | "light" };
+type BriefPreviewState = {
+  data?: Partial<BriefData>;
+  error?: string;
+  step?: number;
+  submitted?: boolean;
+};
 
 type SiteActions = {
   open: (name: ShellAction) => void;
@@ -304,6 +310,124 @@ function CoreSiteShell({ children, pathname }: { children: ReactNode; pathname: 
   );
 }
 
+export function ReplicaGlobalSpecimen({ demo, preset }: { demo: string; preset: string }) {
+  const [menuOpen, setMenuOpen] = useState(
+    demo === "menu" ||
+      demo === "brief-form" ||
+      (demo === "pitchdeck-control" && preset !== "close") ||
+      (demo === "menu-control" && preset === "close"),
+  );
+  const [menuMode, setMenuMode] = useState<MenuMode>(demo === "brief-form" ? "brief" : "navigation");
+  const [activeOverlay, setActiveOverlay] = useState<"pitchdeck" | "reel" | null>(() => {
+    if (demo === "pitchdeck" || (demo === "pitchdeck-control" && preset === "close")) return "pitchdeck";
+    if (demo === "video-player") return "reel";
+    return null;
+  });
+  const [loaderProgress, setLoaderProgress] = useState(5);
+
+  useEffect(() => {
+    if (demo !== "loader") return;
+    let frame = 0;
+    let resetTimer = 0;
+    const started = performance.now();
+    const tick = (now: number) => {
+      const next = Math.min(100, 5 + Math.round(((now - started) / 1500) * 95));
+      setLoaderProgress(next);
+      if (next < 100) frame = requestAnimationFrame(tick);
+      else resetTimer = window.setTimeout(() => setLoaderProgress(5), 650);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(resetTimer);
+    };
+  }, [demo]);
+
+  const actions = useMemo<SiteActions>(() => ({
+    close: () => setActiveOverlay(null),
+    open: (name) => {
+      if (name === "menu" || name === "brief") {
+        setMenuMode(name === "brief" ? "brief" : "navigation");
+        setMenuOpen(true);
+      }
+      if (name === "pitchdeck" || name === "reel") setActiveOverlay(name);
+    },
+  }), []);
+
+  const briefPreview = useMemo<BriefPreviewState>(() => {
+    const filled: BriefData = {
+      projectTypes: ["Branding"],
+      name: "Jane Doe",
+      email: "jane@studio.com",
+      company: "Studio",
+      message: "A new identity and digital platform.",
+    };
+    const step = preset === "name-input"
+      ? 1
+      : preset === "email-input"
+        ? 2
+        : preset === "company-input"
+          ? 3
+          : preset === "details-textarea" || preset === "submit-action"
+            ? 4
+            : 0;
+    return {
+      data: step > 0 || preset === "success" ? filled : undefined,
+      error: preset === "error" ? "Select at least one option" : undefined,
+      step,
+      submitted: preset === "success",
+    };
+  }, [preset]);
+
+  const pitchdeckIndex = preset === "split-media"
+    ? 3
+    : preset === "multi-list"
+      ? 2
+      : preset === "image-grid"
+        ? 1
+        : preset === "belief"
+          ? 5
+          : preset === "work"
+            ? 6
+            : preset === "clients" || preset === "client-marquee"
+              ? 8
+        : 0;
+
+  let specimen: ReactNode;
+  if (demo === "loader") {
+    specimen = <IntroLoader progress={loaderProgress} />;
+  } else if (demo === "sticky-bar" || demo === "language") {
+    specimen = <BottomRail dutch={preset === "dutch" || preset === "translated"} pathname="/" visible />;
+  } else if (activeOverlay === "pitchdeck") {
+    specimen = <PitchdeckOverlay closing={false} hashOpening={false} initialIndex={pitchdeckIndex} onIndexChange={() => undefined} />;
+  } else if (activeOverlay === "reel") {
+    specimen = <ShowreelOverlay />;
+  } else {
+    specimen = (
+      <GlobalHeader
+        briefPreview={briefPreview}
+        dutch={false}
+        headerChrome={{ label: "YOU MADE IT", icon: "logo", theme: "dark" }}
+        menuMode={menuMode}
+        menuOpen={menuOpen}
+        showContactCard={false}
+        setMenuMode={setMenuMode}
+        setMenuOpen={setMenuOpen}
+      />
+    );
+  }
+
+  return (
+    <SiteActionsContext.Provider value={actions}>
+      <div className="replica-shell replica-global-specimen is-dark">
+        <div className="replica-global-specimen__backdrop" aria-hidden="true" />
+        {specimen}
+        {demo === "site-shell" ? <BottomRail dutch={false} pathname="/" visible /> : null}
+      </div>
+    </SiteActionsContext.Provider>
+  );
+}
+
 function IntroLoader({ progress }: { progress: number }) {
   return (
     <div className={`replica-loader ${progress === 100 ? "is-complete" : ""}`} aria-live="polite" aria-label="Loading page">
@@ -313,6 +437,7 @@ function IntroLoader({ progress }: { progress: number }) {
 }
 
 type GlobalHeaderProps = {
+  briefPreview?: BriefPreviewState;
   dutch: boolean;
   headerChrome: HeaderChrome;
   menuMode: MenuMode;
@@ -323,6 +448,7 @@ type GlobalHeaderProps = {
 };
 
 function GlobalHeader({
+  briefPreview,
   dutch,
   headerChrome,
   menuMode,
@@ -416,7 +542,7 @@ function GlobalHeader({
           <div className="replica-menu__clip">
             <div className="replica-menu__scroll">
               {menuMode === "brief" ? (
-                <ProjectBrief onCancel={() => setMenuMode("navigation")} dutch={dutch} />
+                <ProjectBrief onCancel={() => setMenuMode("navigation")} dutch={dutch} preview={briefPreview} />
               ) : (
                 <MenuNavigation
                   dutch={dutch}
@@ -659,11 +785,11 @@ type BriefData = {
 
 const emptyBrief: BriefData = { projectTypes: [], name: "", email: "", company: "", message: "" };
 
-function ProjectBrief({ dutch, onCancel }: { dutch: boolean; onCancel: () => void }) {
-  const [step, setStep] = useState(0);
-  const [data, setData] = useState<BriefData>(emptyBrief);
-  const [error, setError] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+function ProjectBrief({ dutch, onCancel, preview }: { dutch: boolean; onCancel: () => void; preview?: BriefPreviewState }) {
+  const [step, setStep] = useState(() => Math.min(4, Math.max(0, preview?.step ?? 0)));
+  const [data, setData] = useState<BriefData>(() => ({ ...emptyBrief, ...preview?.data }));
+  const [error, setError] = useState(preview?.error ?? "");
+  const [submitted, setSubmitted] = useState(preview?.submitted ?? false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement | HTMLFormElement>(null);
   const fieldRefs = useRef<Array<HTMLDivElement | null>>([]);

@@ -57,6 +57,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en-US">
+      <head>
+        <link rel="preload" href="/fonts/SuisseBPIntl-Light.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/SuisseBPIntl-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/SuisseBPIntl-Medium.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/SuisseBPIntl-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/Sometype-Mono.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body><SiteShell>{children}</SiteShell></body>
     </html>
   );
