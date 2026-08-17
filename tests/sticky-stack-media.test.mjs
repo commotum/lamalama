@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -52,6 +52,8 @@ test("sticky previews activate before stack transfer and retain explicit playbac
   const styles = await readFile(path.join(projectRoot, "app", "replica-page.css"), "utf8");
 
   assert.match(source, /const stickyPreviewVideoObserver = new IntersectionObserver/);
+  assert.match(source, /video\.poster = "\/Showreel-poster\.jpg"/);
+  assert.match(source, /video\.src = "\/Showreel-preview\.mp4"/);
   assert.match(source, /rootMargin: "300px", threshold: 0/);
   assert.match(source, /stickyPreviewVideoObserver\.observe\(video\)/);
   assert.match(source, /stickyPreviewVideoObserver\.unobserve\(previewVideo\)/);
@@ -59,4 +61,9 @@ test("sticky previews activate before stack transfer and retain explicit playbac
   assert.match(source, /else previewVideo\.pause\(\)/);
   assert.match(source, /stickyPreviewVideoObserver\.disconnect\(\)/);
   assert.match(styles, /@media \(max-width: 999px\)[\s\S]*?\.replica-source-sticky-stack\s*{\s*display: none;/);
+
+  const preview = await stat(path.join(projectRoot, "public", "Showreel-preview.mp4"));
+  const poster = await stat(path.join(projectRoot, "public", "Showreel-poster.jpg"));
+  assert.ok(preview.size > 0 && preview.size < 3_000_000, "optimized sticky preview size");
+  assert.ok(poster.size > 0 && poster.size < 100_000, "sticky preview poster size");
 });

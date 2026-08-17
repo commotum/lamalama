@@ -645,6 +645,16 @@ export function SourcePage({ route }: { route: string }) {
     const stickyPreviewVideos = videos.filter((video) =>
       Boolean(video.closest(".js-sticky-item-showreel")),
     );
+    for (const video of stickyPreviewVideos) {
+      // The full-size placeholder remains available for reels and page media.
+      // Sticky cards use a small, fast-start derivative plus a poster so their
+      // expanded content is visible immediately on production delivery.
+      if (video.getAttribute("src") === "/Showreel.mp4") {
+        video.preload = "metadata";
+        video.poster = "/Showreel-poster.jpg";
+        video.src = "/Showreel-preview.mp4";
+      }
+    }
     let flowVideoIndex = 0;
     for (const video of videos) {
       const declaredWidth = Number(video.dataset.width || video.getAttribute("width"));
