@@ -1,0 +1,2129 @@
+{
+  "version": 1,
+  "bindings": [
+    {
+      "id": "G01",
+      "type": "demo",
+      "demo": "loader",
+      "preset": "progress",
+      "families": []
+    },
+    {
+      "id": "G02",
+      "type": "demo",
+      "demo": "site-shell",
+      "preset": "complete",
+      "families": [
+        "blocks/backdrop_theme"
+      ]
+    },
+    {
+      "id": "G03",
+      "type": "demo",
+      "demo": "grid",
+      "preset": "twelve-column",
+      "families": []
+    },
+    {
+      "id": "G04",
+      "type": "demo",
+      "demo": "sticky-bar",
+      "preset": "complete",
+      "families": []
+    },
+    {
+      "id": "G05",
+      "type": "demo",
+      "demo": "sticky-bar",
+      "preset": "wrapper",
+      "families": []
+    },
+    {
+      "id": "G06",
+      "type": "source",
+      "family": "parts/lang_switch",
+      "families": [
+        "parts/lang_switch"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0
+    },
+    {
+      "id": "G07",
+      "type": "source",
+      "family": "parts/lang_switch",
+      "families": [
+        "parts/lang_switch"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": "[data-swup-morph=\"lang-switch-item-nl\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "G08",
+      "type": "source",
+      "family": "parts/lang_switch",
+      "families": [
+        "parts/lang_switch"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": "[data-swup-morph=\"lang-switch-item-en\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "G09",
+      "type": "demo",
+      "demo": "sticky-bar",
+      "preset": "actions-label",
+      "families": []
+    },
+    {
+      "id": "G10",
+      "type": "source",
+      "family": "parts/buttons/button",
+      "families": [
+        "parts/buttons/button"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0
+    },
+    {
+      "id": "G11",
+      "type": "demo",
+      "demo": "tag",
+      "preset": "default",
+      "families": []
+    },
+    {
+      "id": "G12",
+      "type": "demo",
+      "demo": "menu",
+      "preset": "open",
+      "families": []
+    },
+    {
+      "id": "G13",
+      "type": "demo",
+      "demo": "menu-control",
+      "preset": "trigger",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G14",
+      "type": "demo",
+      "demo": "menu-control",
+      "preset": "close",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G15",
+      "type": "demo",
+      "demo": "menu",
+      "preset": "navigation",
+      "families": []
+    },
+    {
+      "id": "G16",
+      "type": "demo",
+      "demo": "menu",
+      "preset": "social-links",
+      "families": []
+    },
+    {
+      "id": "G17",
+      "type": "source",
+      "family": "parts/lang_switch",
+      "families": [
+        "parts/lang_switch"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-lang-switch-toggle",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "G18",
+      "type": "demo",
+      "demo": "pitchdeck-control",
+      "preset": "trigger",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G19",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "overlay",
+      "families": []
+    },
+    {
+      "id": "G20",
+      "type": "demo",
+      "demo": "pitchdeck-control",
+      "preset": "close",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G21",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "split-media",
+      "families": []
+    },
+    {
+      "id": "G22",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "multi-list",
+      "families": []
+    },
+    {
+      "id": "G23",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "image-grid",
+      "families": []
+    },
+    {
+      "id": "G24",
+      "type": "demo",
+      "demo": "video-player",
+      "preset": "overlay",
+      "families": [
+        "blocks/video/autoplay"
+      ]
+    },
+    {
+      "id": "G25",
+      "type": "demo",
+      "demo": "video-player",
+      "preset": "play-pause",
+      "families": [
+        "parts/buttons/button",
+        "blocks/video/autoplay"
+      ]
+    },
+    {
+      "id": "G26",
+      "type": "demo",
+      "demo": "video-player",
+      "preset": "elapsed",
+      "families": [
+        "blocks/video/autoplay"
+      ]
+    },
+    {
+      "id": "G27",
+      "type": "demo",
+      "demo": "video-player",
+      "preset": "duration",
+      "families": [
+        "blocks/video/autoplay"
+      ]
+    },
+    {
+      "id": "G28",
+      "type": "demo",
+      "demo": "video-player",
+      "preset": "mute",
+      "families": [
+        "parts/buttons/button",
+        "blocks/video/autoplay"
+      ]
+    },
+    {
+      "id": "G29",
+      "type": "demo",
+      "demo": "video-player",
+      "preset": "close",
+      "families": [
+        "parts/buttons/button",
+        "blocks/video/autoplay"
+      ]
+    },
+    {
+      "id": "G30",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "modal",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G31",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "step-one",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G32",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "project-types",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G33",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "project-type-option",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G34",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "name-input",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G35",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "email-input",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G36",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "company-input",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G37",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "details-textarea",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G38",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "cancel-action",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G39",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "next-action",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G40",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "submit-action",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G41",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "success",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G42",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "error",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "G43",
+      "type": "source",
+      "family": "parts/buttons/button",
+      "families": [
+        "parts/buttons/button",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0
+    },
+    {
+      "id": "G44",
+      "type": "source",
+      "family": "parts/buttons/button",
+      "families": [
+        "parts/buttons/button",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 1
+    },
+    {
+      "id": "G45",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "parts/buttons/button",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-get-in-touch-label",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "G46",
+      "type": "source",
+      "family": "blocks/contact_card",
+      "families": [
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0
+    },
+    {
+      "id": "G47",
+      "type": "source",
+      "family": "blocks/footer",
+      "families": [
+        "blocks/footer",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "work.html",
+      "occurrence": 0
+    },
+    {
+      "id": "G48",
+      "type": "demo",
+      "demo": "responsive",
+      "preset": "desktop-only",
+      "families": []
+    },
+    {
+      "id": "G49",
+      "type": "source",
+      "family": "parts/buttons/button",
+      "families": [
+        "parts/buttons/button",
+        "parts/mono_text_reveal"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-text",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "G50",
+      "type": "demo",
+      "demo": "disclosure",
+      "preset": "plus-minus",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "H01",
+      "type": "source",
+      "family": "sections/hero_extended",
+      "families": [
+        "sections/hero_extended",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "H02",
+      "type": "source",
+      "family": "parts/mono_text_reveal",
+      "families": [
+        "parts/mono_text_reveal",
+        "sections/hero_extended",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "H03",
+      "type": "source",
+      "family": "parts/text_reveal",
+      "families": [
+        "parts/text_reveal",
+        "sections/hero_extended",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "H04",
+      "type": "source",
+      "family": "parts/text_reveal",
+      "families": [
+        "parts/text_reveal",
+        "sections/hero_extended",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 1
+    },
+    {
+      "id": "H05",
+      "type": "source",
+      "family": "sections/hero_extended",
+      "families": [
+        "sections/hero_extended",
+        "blocks/video/autoplay",
+        "parts/webgl_video",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": "video",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H06",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "H07",
+      "type": "source",
+      "family": "parts/mono_text_reveal",
+      "families": [
+        "parts/mono_text_reveal",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 1
+    },
+    {
+      "id": "H08",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".js-cases-list",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H09",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "H10",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "parts/text_reveal",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".ll-block--case-item-title .ll-heading-6",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H11",
+      "type": "demo",
+      "demo": "tag",
+      "preset": "group",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ]
+    },
+    {
+      "id": "H12",
+      "type": "demo",
+      "demo": "tag",
+      "preset": "default",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ]
+    },
+    {
+      "id": "H13",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".js-view-hover",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H14",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": "a.js-zoom-button[href^=\"/cases/\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H15",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": "a.js-zoom-button[target=\"_blank\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H16",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "parts/text_reveal",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".js-description",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H17",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted",
+        "blocks/mobile_gallery_images",
+        "sections/gallery"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".js-content-slider",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H18",
+      "type": "source",
+      "family": "parts/img",
+      "families": [
+        "parts/img",
+        "parts/webgl_image",
+        "blocks/case_highlighted",
+        "blocks/case_item",
+        "blocks/mobile_gallery_images",
+        "sections/gallery"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "H19",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/video/autoplay",
+        "parts/webgl_video",
+        "blocks/case_highlighted",
+        "blocks/mobile_gallery_images",
+        "sections/gallery"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": "video",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H20",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": "a[href=\"/work/\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H21",
+      "type": "source",
+      "family": "sections/services",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "H22",
+      "type": "demo",
+      "demo": "service-tabs",
+      "preset": "strip",
+      "families": [
+        "sections/services"
+      ]
+    },
+    {
+      "id": "H23",
+      "type": "demo",
+      "demo": "service-tabs",
+      "preset": "button",
+      "families": [
+        "sections/services"
+      ]
+    },
+    {
+      "id": "H24",
+      "type": "source",
+      "family": "sections/services",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".ll-block--service-card",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H25",
+      "type": "source",
+      "family": "sections/services",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".ll-block--service-column",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H26",
+      "type": "source",
+      "family": "sections/services",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".ll-block--service-column .mt-8 > div",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H27",
+      "type": "source",
+      "family": "blocks/contact_card",
+      "families": [
+        "blocks/contact_card"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "H28",
+      "type": "source",
+      "family": "sections/logos",
+      "families": [
+        "sections/logos"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "H29",
+      "type": "source",
+      "family": "sections/logos",
+      "families": [
+        "sections/logos"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".js-marquee-container",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H30",
+      "type": "source",
+      "family": "sections/logos",
+      "families": [
+        "sections/logos"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".ll-logo-item",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H31",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "parts/webgl_video",
+        "blocks/video/autoplay"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 4,
+      "selector": ".js-sticky-item-showreel",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H32",
+      "type": "demo",
+      "demo": "culture-teaser",
+      "preset": "complete",
+      "families": []
+    },
+    {
+      "id": "H33",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "parts/webgl_image"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 4,
+      "selector": "img.ll-part--webgl-image",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H34",
+      "type": "demo",
+      "demo": "action",
+      "preset": "culture-link",
+      "families": []
+    },
+    {
+      "id": "H35",
+      "type": "source",
+      "family": "blocks/footer",
+      "families": [
+        "blocks/footer",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": "a[href=\"#form\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "H36",
+      "type": "source",
+      "family": "blocks/footer",
+      "families": [
+        "blocks/footer",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "H37",
+      "type": "demo",
+      "demo": "navigator",
+      "preset": "rail",
+      "families": []
+    },
+    {
+      "id": "H38",
+      "type": "demo",
+      "demo": "navigator",
+      "preset": "item",
+      "families": []
+    },
+    {
+      "id": "W01",
+      "type": "demo",
+      "demo": "work-hero",
+      "preset": "complete",
+      "families": []
+    },
+    {
+      "id": "W02",
+      "type": "demo",
+      "demo": "work-hero",
+      "preset": "eyebrow",
+      "families": []
+    },
+    {
+      "id": "W03",
+      "type": "demo",
+      "demo": "work-hero",
+      "preset": "heading",
+      "families": []
+    },
+    {
+      "id": "W04",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "blocks/case_item"
+      ],
+      "sourceFile": "work.html",
+      "occurrence": 1,
+      "selector": ".js-cases-list",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "W05",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item"
+      ],
+      "sourceFile": "work.html",
+      "occurrence": 0
+    },
+    {
+      "id": "W06",
+      "type": "source",
+      "family": "blocks/footer",
+      "families": [
+        "blocks/footer"
+      ],
+      "sourceFile": "work.html",
+      "occurrence": 0
+    },
+    {
+      "id": "C01",
+      "type": "demo",
+      "demo": "case-intro",
+      "preset": "shell",
+      "families": []
+    },
+    {
+      "id": "C02",
+      "type": "demo",
+      "demo": "action",
+      "preset": "back-to-work",
+      "families": []
+    },
+    {
+      "id": "C03",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "cases--moov.html",
+      "occurrence": 0,
+      "selector": ".ll-heading-1, .ll-heading-2, .ll-text-reveal",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "C04",
+      "type": "demo",
+      "demo": "tag",
+      "preset": "group",
+      "families": []
+    },
+    {
+      "id": "C05",
+      "type": "demo",
+      "demo": "case-intro",
+      "preset": "description",
+      "families": []
+    },
+    {
+      "id": "C06",
+      "type": "demo",
+      "demo": "action",
+      "preset": "external-site",
+      "families": []
+    },
+    {
+      "id": "C07",
+      "type": "demo",
+      "demo": "credits",
+      "preset": "block",
+      "families": []
+    },
+    {
+      "id": "C08",
+      "type": "demo",
+      "demo": "credits",
+      "preset": "row",
+      "families": []
+    },
+    {
+      "id": "C09",
+      "type": "source",
+      "family": "parts/webgl_video",
+      "families": [
+        "parts/webgl_video",
+        "blocks/mobile_gallery_images",
+        "parts/img",
+        "parts/webgl_image",
+        "sections/gallery"
+      ],
+      "sourceFile": "cases--moov.html",
+      "occurrence": 0
+    },
+    {
+      "id": "C10",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "cases--moov.html",
+      "occurrence": 0
+    },
+    {
+      "id": "C11",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "cases--moov.html",
+      "occurrence": 0
+    },
+    {
+      "id": "C12",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "cases--moov.html",
+      "occurrence": 0,
+      "selector": "a[href=\"/work/\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "C13",
+      "type": "source",
+      "family": "blocks/contact_card",
+      "families": [
+        "blocks/contact_card",
+        "blocks/footer"
+      ],
+      "sourceFile": "cases--moov.html",
+      "occurrence": 0
+    },
+    {
+      "id": "S01",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "S02",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "sections/hero_extended",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0,
+      "selector": ".ll-part--label",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "S03",
+      "type": "source",
+      "family": "parts/text_reveal",
+      "families": [
+        "parts/text_reveal",
+        "sections/hero_extended",
+        "sections/services",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "S04",
+      "type": "demo",
+      "demo": "tag",
+      "preset": "group",
+      "families": [
+        "blocks/backdrop_theme",
+        "sections/hero_extended",
+        "sections/services"
+      ]
+    },
+    {
+      "id": "S05",
+      "type": "demo",
+      "demo": "tag",
+      "preset": "default",
+      "families": [
+        "blocks/backdrop_theme",
+        "sections/hero_extended",
+        "sections/services"
+      ]
+    },
+    {
+      "id": "S06",
+      "type": "source",
+      "family": "parts/text_reveal",
+      "families": [
+        "parts/text_reveal",
+        "blocks/backdrop_theme",
+        "sections/hero_extended",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 1
+    },
+    {
+      "id": "S07",
+      "type": "source",
+      "family": "parts/webgl_video",
+      "families": [
+        "parts/webgl_video",
+        "sections/hero_extended",
+        "sections/services",
+        "blocks/backdrop_theme",
+        "parts/webgl_image"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "S08",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "sections/hero_extended",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 1
+    },
+    {
+      "id": "S09",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "blocks/testimonial_card",
+        "parts/text_reveal",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 2
+    },
+    {
+      "id": "S10",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "parts/text_reveal",
+        "blocks/testimonial_card",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 2,
+      "selector": ".ll-part--label",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "S11",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "parts/text_reveal",
+        "blocks/testimonial_card",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 2,
+      "selector": ".ll-body-md",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "S12",
+      "type": "demo",
+      "demo": "kpi",
+      "preset": "grid",
+      "families": [
+        "sections/services"
+      ]
+    },
+    {
+      "id": "S13",
+      "type": "demo",
+      "demo": "kpi",
+      "preset": "item",
+      "families": [
+        "sections/services"
+      ]
+    },
+    {
+      "id": "S14",
+      "type": "source",
+      "family": "sections/logos",
+      "families": [
+        "sections/logos",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0,
+      "selector": ".js-marquee-container",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "S15",
+      "type": "source",
+      "family": "parts/webgl_image",
+      "families": [
+        "parts/webgl_image",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "S16",
+      "type": "demo",
+      "demo": "process",
+      "preset": "intro",
+      "families": [
+        "sections/services"
+      ]
+    },
+    {
+      "id": "S17",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 5,
+      "selector": ".ll-block--stacking-cards",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "S18",
+      "type": "source",
+      "family": "blocks/process_item",
+      "families": [
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "S19",
+      "type": "source",
+      "family": "blocks/process_item",
+      "families": [
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0,
+      "selector": ".ll-add-number",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "S20",
+      "type": "source",
+      "family": "blocks/process_item",
+      "families": [
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0,
+      "selector": ".ll-part--label",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "S21",
+      "type": "source",
+      "family": "parts/text_reveal",
+      "families": [
+        "parts/text_reveal",
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 12
+    },
+    {
+      "id": "S22",
+      "type": "source",
+      "family": "blocks/process_item",
+      "families": [
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0,
+      "selector": ".ll-add-stackingCard",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "S23",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "parts/text_reveal",
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 5,
+      "selector": "p.ll-body-rg",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "S24",
+      "type": "demo",
+      "demo": "platform",
+      "preset": "statement",
+      "families": [
+        "sections/services"
+      ]
+    },
+    {
+      "id": "S25",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "S26",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted",
+        "parts/webgl_image",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "S27",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0,
+      "selector": "a[href=\"/work/\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "S28",
+      "type": "source",
+      "family": "blocks/contact_card",
+      "families": [
+        "blocks/contact_card",
+        "blocks/footer",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "S29",
+      "type": "demo",
+      "demo": "kpi",
+      "preset": "branding",
+      "families": [
+        "sections/services"
+      ]
+    },
+    {
+      "id": "S30",
+      "type": "demo",
+      "demo": "kpi",
+      "preset": "performance",
+      "families": [
+        "sections/services"
+      ]
+    },
+    {
+      "id": "S31",
+      "type": "demo",
+      "demo": "kpi",
+      "preset": "growth",
+      "families": [
+        "sections/services"
+      ]
+    },
+    {
+      "id": "S32",
+      "type": "demo",
+      "demo": "feature-pair",
+      "preset": "ecommerce",
+      "families": [
+        "sections/services"
+      ]
+    },
+    {
+      "id": "S33",
+      "type": "demo",
+      "demo": "process",
+      "preset": "four-stage",
+      "families": [
+        "sections/services"
+      ]
+    },
+    {
+      "id": "S34",
+      "type": "demo",
+      "demo": "platform",
+      "preset": "shopify",
+      "families": [
+        "sections/services"
+      ]
+    },
+    {
+      "id": "A01",
+      "type": "demo",
+      "demo": "about-hero",
+      "preset": "complete",
+      "families": []
+    },
+    {
+      "id": "A02",
+      "type": "demo",
+      "demo": "about-hero",
+      "preset": "headline",
+      "families": []
+    },
+    {
+      "id": "A03",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "preview",
+      "families": []
+    },
+    {
+      "id": "A04",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "parts/webgl_video",
+        "blocks/video/autoplay"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 1,
+      "selector": ".js-sticky-item-showreel",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "A05",
+      "type": "demo",
+      "demo": "culture-teaser",
+      "preset": "attributes",
+      "families": []
+    },
+    {
+      "id": "A06",
+      "type": "demo",
+      "demo": "culture-teaser",
+      "preset": "narrative",
+      "families": []
+    },
+    {
+      "id": "A07",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "parts/webgl_image",
+        "sections/gallery"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 1,
+      "selector": "img.ll-part--webgl-image",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "A08",
+      "type": "demo",
+      "demo": "action",
+      "preset": "culture-link",
+      "families": []
+    },
+    {
+      "id": "A09",
+      "type": "source",
+      "family": "blocks/stacking_cards",
+      "families": [
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "A10",
+      "type": "source",
+      "family": "blocks/stacking_cards",
+      "families": [
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "A11",
+      "type": "source",
+      "family": "blocks/stacking_cards",
+      "families": [
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".ll-part--label",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "A12",
+      "type": "source",
+      "family": "blocks/stacking_cards",
+      "families": [
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".ll-heading-1",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "A13",
+      "type": "source",
+      "family": "blocks/stacking_cards",
+      "families": [
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".ll-add-stackingCardDescription",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "A14",
+      "type": "source",
+      "family": "blocks/stacking_cards",
+      "families": [
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "A15",
+      "type": "source",
+      "family": "blocks/stacking_cards",
+      "families": [
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".ll-heading-1",
+      "selectorOccurrence": 3
+    },
+    {
+      "id": "A16",
+      "type": "source",
+      "family": "sections/awards",
+      "families": [
+        "sections/awards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "A17",
+      "type": "source",
+      "family": "sections/awards",
+      "families": [
+        "sections/awards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".js-content",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "A18",
+      "type": "source",
+      "family": "sections/awards",
+      "families": [
+        "sections/awards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".js-award-list-item",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "A19",
+      "type": "source",
+      "family": "sections/logos",
+      "families": [
+        "sections/logos"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "A20",
+      "type": "source",
+      "family": "sections/logos",
+      "families": [
+        "sections/logos"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".js-marquee-container",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "A21",
+      "type": "demo",
+      "demo": "contact-cta",
+      "preset": "section",
+      "families": []
+    },
+    {
+      "id": "A22",
+      "type": "demo",
+      "demo": "navigator",
+      "preset": "rail",
+      "families": []
+    },
+    {
+      "id": "A23",
+      "type": "demo",
+      "demo": "navigator",
+      "preset": "item",
+      "families": []
+    },
+    {
+      "id": "A24",
+      "type": "source",
+      "family": "sections/team",
+      "families": [
+        "sections/team",
+        "blocks/team_member_list"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "A25",
+      "type": "source",
+      "family": "blocks/team_member_list",
+      "families": [
+        "blocks/team_member_list",
+        "sections/team"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".js-member-item",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "A26",
+      "type": "source",
+      "family": "blocks/team_member_list",
+      "families": [
+        "blocks/team_member_list",
+        "parts/img",
+        "parts/webgl_image",
+        "parts/webgl_video",
+        "sections/team"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".js-member-item video",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "A27",
+      "type": "source",
+      "family": "blocks/team_member_list",
+      "families": [
+        "blocks/team_member_list",
+        "sections/team"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".js-member-item .js-text-reveal",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "A28",
+      "type": "source",
+      "family": "blocks/team_member_list",
+      "families": [
+        "blocks/team_member_list",
+        "sections/team"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".js-member-item .js-role",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "T01",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0
+    },
+    {
+      "id": "T02",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-contact-description",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "T03",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-phone",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "T04",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-email",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "T05",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-buttons-container",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "T06",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-follow-us-label",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "T07",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": "a.js-socials-link[href*=\"instagram\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "T08",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": "a.js-socials-link[href*=\"linkedin\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "T09",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-buttons-container a[href=\"#form\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "T10",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card",
+        "blocks/footer"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-get-in-touch-label",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "T11",
+      "type": "demo",
+      "demo": "dna-camera",
+      "preset": "module",
+      "families": [
+        "sections/contact"
+      ]
+    },
+    {
+      "id": "T12",
+      "type": "demo",
+      "demo": "dna-camera",
+      "preset": "activate",
+      "families": [
+        "sections/contact"
+      ]
+    },
+    {
+      "id": "T13",
+      "type": "demo",
+      "demo": "dna-camera",
+      "preset": "preview",
+      "families": [
+        "sections/contact"
+      ]
+    },
+    {
+      "id": "T14",
+      "type": "demo",
+      "demo": "dna-camera",
+      "preset": "back",
+      "families": [
+        "sections/contact"
+      ]
+    },
+    {
+      "id": "T15",
+      "type": "demo",
+      "demo": "dna-camera",
+      "preset": "settings",
+      "families": [
+        "sections/contact"
+      ]
+    },
+    {
+      "id": "T16",
+      "type": "demo",
+      "demo": "dna-camera",
+      "preset": "control",
+      "families": [
+        "sections/contact"
+      ]
+    },
+    {
+      "id": "T17",
+      "type": "demo",
+      "demo": "dna-camera",
+      "preset": "appearance",
+      "families": [
+        "sections/contact"
+      ]
+    },
+    {
+      "id": "L01",
+      "type": "demo",
+      "demo": "language",
+      "preset": "english",
+      "families": [
+        "parts/lang_switch"
+      ]
+    },
+    {
+      "id": "L02",
+      "type": "demo",
+      "demo": "language",
+      "preset": "dutch",
+      "families": [
+        "parts/lang_switch"
+      ]
+    },
+    {
+      "id": "L03",
+      "type": "demo",
+      "demo": "language",
+      "preset": "active",
+      "families": [
+        "parts/lang_switch"
+      ]
+    },
+    {
+      "id": "L04",
+      "type": "demo",
+      "demo": "language",
+      "preset": "translated",
+      "families": [
+        "parts/lang_switch"
+      ]
+    },
+    {
+      "id": "P01",
+      "type": "source",
+      "family": "parts/img",
+      "families": [
+        "parts/img",
+        "parts/webgl_image",
+        "blocks/mobile_gallery_images"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 3
+    },
+    {
+      "id": "P02",
+      "type": "source",
+      "family": "parts/webgl_video",
+      "families": [
+        "parts/webgl_video",
+        "blocks/video/autoplay",
+        "blocks/mobile_gallery_images"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "P03",
+      "type": "source",
+      "family": "blocks/mobile_gallery_images",
+      "families": [
+        "blocks/mobile_gallery_images",
+        "sections/gallery"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "P04",
+      "type": "source",
+      "family": "sections/gallery",
+      "families": [
+        "sections/gallery"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "P05",
+      "type": "demo",
+      "demo": "multi-list",
+      "preset": "columns",
+      "families": []
+    },
+    {
+      "id": "P06",
+      "type": "source",
+      "family": "sections/logos",
+      "families": [
+        "sections/logos"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".js-marquee-container",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "P07",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/stacking_cards",
+        "blocks/testimonial_card"
+      ],
+      "sourceFile": "work.html",
+      "occurrence": 0
+    },
+    {
+      "id": "P08",
+      "type": "source",
+      "family": "parts/mono_text_reveal",
+      "families": [
+        "parts/mono_text_reveal"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "P09",
+      "type": "source",
+      "family": "parts/buttons/button",
+      "families": [
+        "parts/buttons/button",
+        "parts/text_reveal"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0
+    },
+    {
+      "id": "P10",
+      "type": "source",
+      "family": "parts/buttons/button",
+      "families": [
+        "parts/buttons/button",
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "P11",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "parts/buttons/button"
+      ],
+      "sourceFile": "work.html",
+      "occurrence": 0,
+      "selector": ".js-view-hover",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "P12",
+      "type": "demo",
+      "demo": "tag",
+      "preset": "default",
+      "families": []
+    },
+    {
+      "id": "P13",
+      "type": "demo",
+      "demo": "kpi",
+      "preset": "item",
+      "families": []
+    },
+    {
+      "id": "P14",
+      "type": "source",
+      "family": "parts/mono_text_reveal",
+      "families": [
+        "parts/mono_text_reveal",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 1
+    }
+  ]
+}

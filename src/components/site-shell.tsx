@@ -96,6 +96,16 @@ function useSiteActions() {
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+
+  // The component browser is a development/reference surface, not part of the
+  // public-site composition. Keeping it outside the shell also gives every
+  // specimen iframe a clean document boundary for fixed and global styles.
+  if (pathname.startsWith("/library")) return <>{children}</>;
+
+  return <CoreSiteShell pathname={pathname}>{children}</CoreSiteShell>;
+}
+
+function CoreSiteShell({ children, pathname }: { children: ReactNode; pathname: string }) {
   const dutch = pathname.startsWith("/nl");
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMode, setMenuMode] = useState<MenuMode>("navigation");

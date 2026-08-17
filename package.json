@@ -18,7 +18,9 @@
     "qa:visual:aggregate": "node scripts/aggregate-visual-matrix.mjs",
     "qa:interactions": "node scripts/interaction-qa.mjs",
     "qa:pitchdeck": "node scripts/pitchdeck-qa.mjs",
+    "qa:component-browser": "node scripts/component-browser-qa.mjs",
     "qa:routes": "node scripts/route-audit.mjs",
+    "sync:component-browser": "node scripts/generate-component-browser-catalog.mjs",
     "sync:responsive-media": "node scripts/generate-responsive-media-metadata.mjs",
     "sync:video-manifest": "node scripts/generate-source-video-manifest.mjs",
     "db:generate": "drizzle-kit generate"

@@ -58,10 +58,18 @@ export function enhanceSourceFragment(
     );
   }
   for (const video of videos) {
+    video.autoplay = true;
     video.muted = true;
     video.loop = true;
     video.playsInline = true;
+    video.preload = "auto";
+    // Captured source markup intentionally ships with preload="none" because
+    // the original runtime promotes videos as they enter its WebGL pipeline.
+    // Isolated fragments do not run that pipeline, so start native loading
+    // here and let the observer pause media that leaves the specimen viewport.
+    video.load();
     videoObserver?.observe(video);
+    if (!videoObserver) void video.play().catch(() => undefined);
   }
   cleanup.push(() => videoObserver?.disconnect());
 

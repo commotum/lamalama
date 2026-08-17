@@ -75,3 +75,7 @@ Regenerate the catalog after updating captured pages:
 ```sh
 node scripts/generate-replica-kit-catalog.mjs
 ```
+
+## Standalone browser
+
+The application exposes the portable boundary at `/library/`. It presents the complete 204-entry semantic inventory and all 25 exact runtime families as one-at-a-time, iframe-isolated specimens. Use the inventory view for human-friendly components and subcomponents; use Source families to select any captured English page and occurrence of an exact `data-component` wrapper.
