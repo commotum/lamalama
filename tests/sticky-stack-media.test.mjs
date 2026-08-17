@@ -54,10 +54,12 @@ test("sticky previews activate before stack transfer and retain explicit playbac
   assert.match(source, /const stickyPreviewVideoObserver = new IntersectionObserver/);
   assert.match(source, /video\.poster = "\/Showreel-poster\.jpg"/);
   assert.match(source, /video\.src = "\/Showreel-sticky-preview-480\.mp4"/);
+  assert.match(source, /video\.setAttribute\("fetchpriority", "high"\)/);
+  assert.match(source, /video\.load\(\)/);
   assert.match(source, /rootMargin: "300px", threshold: 0/);
   assert.match(source, /stickyPreviewVideoObserver\.observe\(video\)/);
   assert.match(source, /stickyPreviewVideoObserver\.unobserve\(previewVideo\)/);
-  assert.match(source, /if \(open\) void previewVideo\.play\(\)/);
+  assert.match(source, /if \(open\) playStickyPreview\(previewVideo\)/);
   assert.match(source, /else previewVideo\.pause\(\)/);
   assert.match(source, /stickyPreviewVideoObserver\.disconnect\(\)/);
   assert.match(styles, /@media \(max-width: 999px\)[\s\S]*?\.replica-source-sticky-stack\s*{\s*display: none;/);

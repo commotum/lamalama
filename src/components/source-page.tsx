@@ -655,6 +655,17 @@ export function SourcePage({ route }: { route: string }) {
         video.src = "/Showreel-sticky-preview-480.mp4";
       }
     }
+    const activatedStickyPreviewVideos = new WeakSet<HTMLVideoElement>();
+    const playStickyPreview = (video: HTMLVideoElement) => {
+      if (!activatedStickyPreviewVideos.has(video)) {
+        activatedStickyPreviewVideos.add(video);
+        video.preload = "auto";
+        video.removeAttribute("loading");
+        video.setAttribute("fetchpriority", "high");
+        video.load();
+      }
+      void video.play().catch(() => undefined);
+    };
     let flowVideoIndex = 0;
     for (const video of videos) {
       const declaredWidth = Number(video.dataset.width || video.getAttribute("width"));
@@ -715,7 +726,7 @@ export function SourcePage({ route }: { route: string }) {
           // activation they stay decoded and are controlled only by the
           // card's explicit open/close state.
           const expanded = item.dataset.replicaCollapsed !== "true";
-          if (expanded) void video.play().catch(() => undefined);
+          if (expanded) playStickyPreview(video);
           else video.pause();
         }
       },
@@ -1106,7 +1117,7 @@ export function SourcePage({ route }: { route: string }) {
         ".js-showreel-preview video",
       );
       if (previewVideo) {
-        if (open) void previewVideo.play().catch(() => undefined);
+        if (open) playStickyPreview(previewVideo);
         else previewVideo.pause();
       }
 
@@ -1191,7 +1202,7 @@ export function SourcePage({ route }: { route: string }) {
         previewVideo.muted = true;
         previewVideo.loop = true;
         previewVideo.playsInline = true;
-        if (open) void previewVideo.play().catch(() => undefined);
+        if (open) playStickyPreview(previewVideo);
         else previewVideo.pause();
       }
       stickyAddedAt.set(item, scrollTop());
