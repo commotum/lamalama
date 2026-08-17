@@ -183,7 +183,44 @@ async function verifyDesktop() {
   assertRect(state.wrapper, { x: 200, y: 16, width: 1224, height: 868 });
   assertRect(state.rail, { x: 16, y: 16, width: 184, height: 868 });
   await page.mouse.move(900, 400);
-  await sleep(530);
+  await page.waitForFunction(
+    () => document.querySelector(".js-pitchdeck-thumbnails")?.classList.contains("--closed"),
+  );
+  await page.waitForFunction(() => {
+    const wrapper = document.querySelector(".js-pitchdeck-wrapper")?.getBoundingClientRect();
+    const rail = document.querySelector(".js-pitchdeck-thumbnails")?.getBoundingClientRect();
+    return Boolean(
+      wrapper && rail &&
+      wrapper.width > 1224.3 && wrapper.width < 1407.7 &&
+      rail.x > -167.7 && rail.x < 15.7
+    );
+  }, { polling: "raf", timeout: 1_500 });
+  const closingRailState = await deckState(page);
+  assert.ok(
+    closingRailState.wrapper.width > 1224 && closingRailState.wrapper.width < 1408,
+    `wrapper must animate through an intermediate width (${JSON.stringify(closingRailState)})`,
+  );
+  assert.ok(
+    closingRailState.rail.x > -168 && closingRailState.rail.x < 16,
+    `rail must animate through an intermediate position (${JSON.stringify(closingRailState)})`,
+  );
+  const closingThumbnailContentsRemainVisible = await page.evaluate(() =>
+    [...document.querySelectorAll(".js-pitchdeck-thumbnail")].every((thumbnail) => {
+      const image = thumbnail.querySelector("img");
+      const label = thumbnail.querySelector("span");
+      return Boolean(
+        image && label &&
+        getComputedStyle(image).display !== "none" &&
+        getComputedStyle(label).display !== "none"
+      );
+    }),
+  );
+  assert.equal(
+    closingThumbnailContentsRemainVisible,
+    true,
+    "desktop thumbnail cards remain intact while the rail exits",
+  );
+  await renderFor(page, 530);
   assert.equal((await deckState(page)).railClosed, true, "rail mouseleave collapses it");
 
   await page.keyboard.press("ArrowRight");

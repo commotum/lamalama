@@ -60,4 +60,6 @@ test("pitchdeck controller retains the production timing and breakpoint contract
   assert.match(css, /@media \(width: 1000px\)/);
   assert.match(css, /width: 11\.5rem/);
   assert.match(css, /is-flipping-thumbnails/);
+  assert.match(css, /transition: transform 500ms cubic-bezier\(\.16, 1, \.3, 1\)/);
+  assert.doesNotMatch(css, /is-opening\.thumbs-open .*animation/s);
 });
