@@ -691,6 +691,29 @@ export function SourcePage({ route }: { route: string }) {
       video.playsInline = true;
       if (!stickyPreviewVideos.includes(video)) videoObserver.observe(video);
     }
+    const stickyPreviewVideoObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const video = entry.target as HTMLVideoElement;
+          const item = video.closest<HTMLElement>(".js-sticky-item");
+          // Once an item moves into the fixed stack, its explicit open/close
+          // state owns playback. The observer only prepares previews while
+          // they still live in their source-page sticky region.
+          if (!item || item.closest(".replica-source-sticky-stack")) continue;
+          if (!entry.isIntersecting) continue;
+          // Source previews use disableUnload: after their first 300px-margin
+          // activation they stay decoded and are controlled only by the
+          // card's explicit open/close state.
+          const expanded = item.dataset.replicaCollapsed !== "true";
+          if (expanded) void video.play().catch(() => undefined);
+          else video.pause();
+        }
+      },
+      { root: scroller, rootMargin: "300px", threshold: 0 },
+    );
+    for (const video of stickyPreviewVideos) {
+      stickyPreviewVideoObserver.observe(video);
+    }
 
     type LogoMarqueeMotion = {
       frame: number;
@@ -1137,26 +1160,29 @@ export function SourcePage({ route }: { route: string }) {
     const appendStickyItem = (container: HTMLElement) => {
       const item = container.querySelector<HTMLElement>(":scope > .js-sticky-item");
       if (!item) return;
+      const open = item.dataset.replicaCollapsed !== "true";
       item.classList.remove("sticky");
       stickyStack.append(item);
-      item.dataset.replicaCollapsed = "false";
+      item.dataset.replicaCollapsed = String(!open);
       item.querySelector<HTMLElement>(".js-title-toggle")?.setAttribute(
         "aria-expanded",
-        "true",
+        String(open),
       );
       const children = item.querySelector<HTMLElement>(".js-children-container");
-      if (children) children.hidden = false;
+      if (children && open) children.hidden = false;
       const previewVideo = item.querySelector<HTMLVideoElement>(
         ".js-showreel-preview video",
       );
       if (previewVideo) {
+        stickyPreviewVideoObserver.unobserve(previewVideo);
         previewVideo.autoplay = true;
         previewVideo.controls = false;
         previewVideo.defaultMuted = true;
         previewVideo.muted = true;
         previewVideo.loop = true;
         previewVideo.playsInline = true;
-        void previewVideo.play().catch(() => undefined);
+        if (open) void previewVideo.play().catch(() => undefined);
+        else previewVideo.pause();
       }
       stickyAddedAt.set(item, scrollTop());
       container.remove();
@@ -1558,6 +1584,7 @@ export function SourcePage({ route }: { route: string }) {
       effectActive = false;
       delete document.documentElement.dataset.sourceReady;
       videoObserver.disconnect();
+      stickyPreviewVideoObserver.disconnect();
       for (const cleanupLogoMarquee of logoMarqueeCleanups) cleanupLogoMarquee();
       cleanupSourceButtons();
       cleanupCaseItems();
