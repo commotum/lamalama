@@ -136,7 +136,12 @@ async function clickThumbnail(page, index) {
     if (!(button instanceof HTMLButtonElement)) throw new Error(`missing thumbnail ${next}`);
     button.click();
   }, index);
-  await renderFor(page, 800);
+  await renderFor(page, 40);
+  await page.waitForFunction(
+    () => !document.querySelector(".js-pitchdeck-container")?.classList.contains("is-flipping-thumbnails"),
+    { polling: "raf", timeout: 3_000 },
+  );
+  await renderFor(page, 450);
 }
 
 async function waitForInitialRailClose(page) {
@@ -144,7 +149,10 @@ async function waitForInitialRailClose(page) {
     () => document.querySelector(".js-pitchdeck-thumbnails")?.classList.contains("--closed"),
     { timeout: 10_000 },
   );
-  await renderFor(page, 800);
+  await page.waitForFunction(
+    () => !document.querySelector(".js-pitchdeck-container")?.classList.contains("is-flipping-thumbnails"),
+    { polling: "raf", timeout: 3_000 },
+  );
 }
 
 async function verifyDesktop() {
@@ -177,7 +185,35 @@ async function verifyDesktop() {
   assert.equal((await deckState(page)).active, 1, "accumulated wheel input advances a slide");
 
   await page.hover(".js-open-thumbnails");
-  await sleep(780);
+  await page.waitForFunction(
+    () => document.querySelector(".js-pitchdeck-container")?.classList.contains("thumbs-open"),
+  );
+  const openingMotion = await page.evaluate(() => {
+    const wrapper = document.querySelector(".js-pitchdeck-wrapper");
+    const rail = document.querySelector(".js-pitchdeck-thumbnails");
+    const describe = (element) => element?.getAnimations().map((animation) => ({
+      duration: animation.effect?.getTiming().duration,
+      type: animation.constructor.name,
+      composites: animation.effect?.getKeyframes().map((frame) => frame.composite),
+    }));
+    return {
+      active: document.querySelector(".js-pitchdeck-container")?.classList.contains("is-flipping-thumbnails"),
+      rail: describe(rail),
+      railTransition: rail ? getComputedStyle(rail).transitionDuration : null,
+      wrapper: describe(wrapper),
+      wrapperTransition: wrapper ? getComputedStyle(wrapper).transitionDuration : null,
+    };
+  });
+  assert.equal(openingMotion.active, true);
+  assert.equal(openingMotion.wrapperTransition, "0s");
+  assert.equal(openingMotion.railTransition, "0s");
+  assert.ok(openingMotion.wrapper?.some((animation) => animation.duration === 750 && animation.type === "Animation"));
+  assert.ok(openingMotion.rail?.some((animation) => animation.duration === 750 && animation.type === "Animation"));
+  assert.ok(openingMotion.wrapper?.some((animation) => animation.composites?.every((value) => value === "add")));
+  await page.waitForFunction(
+    () => !document.querySelector(".js-pitchdeck-container")?.classList.contains("is-flipping-thumbnails"),
+    { polling: "raf", timeout: 3_000 },
+  );
   state = await deckState(page);
   assert.equal(state.railClosed, false);
   assertRect(state.wrapper, { x: 200, y: 16, width: 1224, height: 868 });
@@ -186,6 +222,22 @@ async function verifyDesktop() {
   await page.waitForFunction(
     () => document.querySelector(".js-pitchdeck-thumbnails")?.classList.contains("--closed"),
   );
+  const closingMotion = await page.evaluate(() => {
+    const wrapper = document.querySelector(".js-pitchdeck-wrapper");
+    const rail = document.querySelector(".js-pitchdeck-thumbnails");
+    return {
+      rail: rail?.getAnimations().map((animation) => ({
+        duration: animation.effect?.getTiming().duration,
+        type: animation.constructor.name,
+      })),
+      wrapper: wrapper?.getAnimations().map((animation) => ({
+        duration: animation.effect?.getTiming().duration,
+        type: animation.constructor.name,
+      })),
+    };
+  });
+  assert.ok(closingMotion.wrapper?.some((animation) => animation.duration === 500 && animation.type === "Animation"));
+  assert.ok(closingMotion.rail?.some((animation) => animation.duration === 500 && animation.type === "Animation"));
   await page.waitForFunction(() => {
     const wrapper = document.querySelector(".js-pitchdeck-wrapper")?.getBoundingClientRect();
     const rail = document.querySelector(".js-pitchdeck-thumbnails")?.getBoundingClientRect();
@@ -220,8 +272,56 @@ async function verifyDesktop() {
     true,
     "desktop thumbnail cards remain intact while the rail exits",
   );
-  await renderFor(page, 530);
+  await page.waitForFunction(
+    () => !document.querySelector(".js-pitchdeck-container")?.classList.contains("is-flipping-thumbnails"),
+    { polling: "raf", timeout: 3_000 },
+  );
   assert.equal((await deckState(page)).railClosed, true, "rail mouseleave collapses it");
+
+  await page.evaluate(() => {
+    document.querySelector(".js-open-thumbnails")?.dispatchEvent(
+      new MouseEvent("click", { bubbles: true }),
+    );
+  });
+  await page.waitForFunction(
+    () => document.querySelector(".js-pitchdeck-container")?.classList.contains("thumbs-open"),
+  );
+  await renderFor(page, 120);
+  const beforeRailReversal = await deckState(page);
+  await page.evaluate(() => {
+    document.querySelector(".js-pitchdeck-wrapper")?.dispatchEvent(
+      new MouseEvent("click", { bubbles: true }),
+    );
+  });
+  await page.waitForFunction(
+    () => document.querySelector(".js-pitchdeck-container")?.classList.contains("thumbs-closed") &&
+      document.querySelector(".js-pitchdeck-container")?.classList.contains("is-flipping-thumbnails"),
+  );
+  await page.evaluate(() => {
+    const targets = [
+      document.querySelector(".js-pitchdeck-wrapper"),
+      document.querySelector(".js-pitchdeck-thumbnails"),
+    ];
+    for (const animation of targets.flatMap((target) => target?.getAnimations() ?? [])) {
+      if (animation.effect?.getTiming().duration !== 500) continue;
+      animation.pause();
+      animation.currentTime = 0;
+    }
+  });
+  const afterRailReversal = await deckState(page);
+  assertRect(afterRailReversal.wrapper, beforeRailReversal.wrapper, "interrupted wrapper continuity");
+  assertRect(afterRailReversal.rail, beforeRailReversal.rail, "interrupted rail continuity");
+  await page.evaluate(() => {
+    const targets = [
+      document.querySelector(".js-pitchdeck-wrapper"),
+      document.querySelector(".js-pitchdeck-thumbnails"),
+    ];
+    for (const animation of targets.flatMap((target) => target?.getAnimations() ?? [])) animation.play();
+  });
+  await page.waitForFunction(
+    () => !document.querySelector(".js-pitchdeck-container")?.classList.contains("is-flipping-thumbnails"),
+    { polling: "raf", timeout: 3_000 },
+  );
 
   await page.keyboard.press("ArrowRight");
   await sleep(20);

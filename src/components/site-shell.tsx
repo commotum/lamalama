@@ -1106,16 +1106,18 @@ function PitchdeckOverlay({
     const rail = thumbnailsRef.current;
     if (
       flip &&
-      window.innerWidth <= 1000 &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
       overlay &&
       wrapper &&
       rail
     ) {
+      const mobileController = window.innerWidth <= 1000;
       const elements = [
         rail,
         wrapper,
-        ...rail.querySelectorAll<HTMLElement>(".js-pitchdeck-thumbnail"),
+        ...(mobileController
+          ? rail.querySelectorAll<HTMLElement>(".js-pitchdeck-thumbnail")
+          : []),
       ];
       pendingThumbnailFlip.current = new Map(
         elements.map((element) => [element, element.getBoundingClientRect()]),
@@ -1145,6 +1147,7 @@ function PitchdeckOverlay({
     const railLast = lastRects.get(rail) ?? rail.getBoundingClientRect();
     const railScaleX = railFirst && railLast.width ? railFirst.width / railLast.width : 1;
     const railScaleY = railFirst && railLast.height ? railFirst.height / railLast.height : 1;
+    const desktopFlip = window.innerWidth > 1000;
     const animations = [...firstRects].flatMap(([element, first]) => {
       if (!element.isConnected) return [];
       const last = lastRects.get(element);
@@ -1168,11 +1171,16 @@ function PitchdeckOverlay({
           {
             transform: `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})`,
             transformOrigin: "top left",
+            composite: desktopFlip ? "add" : "replace",
           },
-          { transform: "translate(0, 0) scale(1, 1)", transformOrigin: "top left" },
+          {
+            transform: "translate(0, 0) scale(1, 1)",
+            transformOrigin: "top left",
+            composite: desktopFlip ? "add" : "replace",
+          },
         ],
         {
-          duration: 500,
+          duration: window.innerWidth > 1000 && thumbnailsOpen ? 750 : 500,
           easing: "cubic-bezier(.16, 1, .3, 1)",
           fill: "both",
         },
@@ -1508,7 +1516,7 @@ function PitchdeckOverlay({
     if (window.innerWidth <= 1000 || !thumbnailsOpen) return;
     const target = event.target;
     if (target instanceof Element && target.closest(".js-open-thumbnails,.js-toggle-thumbnails")) return;
-    setThumbnailState(false, false);
+    setThumbnailState(false);
   }, [setThumbnailState, thumbnailsOpen]);
 
   useEffect(() => {
@@ -1551,8 +1559,8 @@ function PitchdeckOverlay({
               className="absolute left-4 top-4 -lg:hidden js-open-thumbnails replica-pitchdeck__open-thumbnails"
               kind="list"
               label="Open slide index"
-              onClick={() => setThumbnailState(true, false)}
-              onMouseEnter={() => setThumbnailState(true, false)}
+              onClick={() => setThumbnailState(true)}
+              onMouseEnter={() => setThumbnailState(true)}
               preventHover
             />
             <PitchdeckIconButton
@@ -1578,7 +1586,7 @@ function PitchdeckOverlay({
         aria-label="Pitchdeck slides"
         className={`ll-block--pitchdeck-thumbnails js-pitchdeck-thumbnails replica-pitchdeck__thumbs ${thumbnailsOpen ? "" : "--closed"}`}
         onMouseLeave={() => {
-          if (desktopVersion()) setThumbnailState(false, false);
+          if (desktopVersion()) setThumbnailState(false);
         }}
         ref={thumbnailsRef}
         tabIndex={-1}

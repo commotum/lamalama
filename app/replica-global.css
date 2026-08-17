@@ -2386,7 +2386,8 @@ body.overlay-open {
   transition-duration: 500ms;
   transition-property: width;
   transition-timing-function: cubic-bezier(.16, 1, .3, 1);
-  will-change: width;
+  transform-origin: left top;
+  will-change: transform;
 }
 
 .replica-pitchdeck.thumbs-open .replica-pitchdeck__wrapper {
@@ -2509,6 +2510,11 @@ body.overlay-open {
     transition: transform 500ms cubic-bezier(.16, 1, .3, 1);
     will-change: transform;
     width: 11.5rem;
+  }
+
+  .replica-pitchdeck.is-flipping-thumbnails .replica-pitchdeck__wrapper,
+  .replica-pitchdeck.is-flipping-thumbnails .replica-pitchdeck__thumbs {
+    transition: none !important;
   }
 
   .replica-pitchdeck.thumbs-open .replica-pitchdeck__thumbs {
