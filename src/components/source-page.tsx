@@ -652,7 +652,7 @@ export function SourcePage({ route }: { route: string }) {
       if (video.getAttribute("src") === "/Showreel.mp4") {
         video.preload = "metadata";
         video.poster = "/Showreel-poster.jpg";
-        video.src = "/Showreel-preview.mp4";
+        video.src = "/Showreel-sticky-preview-480.mp4";
       }
     }
     let flowVideoIndex = 0;

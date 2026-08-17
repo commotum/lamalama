@@ -53,7 +53,7 @@ test("sticky previews activate before stack transfer and retain explicit playbac
 
   assert.match(source, /const stickyPreviewVideoObserver = new IntersectionObserver/);
   assert.match(source, /video\.poster = "\/Showreel-poster\.jpg"/);
-  assert.match(source, /video\.src = "\/Showreel-preview\.mp4"/);
+  assert.match(source, /video\.src = "\/Showreel-sticky-preview-480\.mp4"/);
   assert.match(source, /rootMargin: "300px", threshold: 0/);
   assert.match(source, /stickyPreviewVideoObserver\.observe\(video\)/);
   assert.match(source, /stickyPreviewVideoObserver\.unobserve\(previewVideo\)/);
@@ -62,7 +62,9 @@ test("sticky previews activate before stack transfer and retain explicit playbac
   assert.match(source, /stickyPreviewVideoObserver\.disconnect\(\)/);
   assert.match(styles, /@media \(max-width: 999px\)[\s\S]*?\.replica-source-sticky-stack\s*{\s*display: none;/);
 
-  const preview = await stat(path.join(projectRoot, "public", "Showreel-preview.mp4"));
+  const preview = await stat(
+    path.join(projectRoot, "public", "Showreel-sticky-preview-480.mp4"),
+  );
   const poster = await stat(path.join(projectRoot, "public", "Showreel-poster.jpg"));
   assert.ok(preview.size > 0 && preview.size < 1_000_000, "optimized sticky preview size");
   assert.ok(poster.size > 0 && poster.size < 100_000, "sticky preview poster size");
