@@ -64,6 +64,6 @@ test("sticky previews activate before stack transfer and retain explicit playbac
 
   const preview = await stat(path.join(projectRoot, "public", "Showreel-preview.mp4"));
   const poster = await stat(path.join(projectRoot, "public", "Showreel-poster.jpg"));
-  assert.ok(preview.size > 0 && preview.size < 3_000_000, "optimized sticky preview size");
+  assert.ok(preview.size > 0 && preview.size < 1_000_000, "optimized sticky preview size");
   assert.ok(poster.size > 0 && poster.size < 100_000, "sticky preview poster size");
 });
