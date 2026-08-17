@@ -393,8 +393,9 @@
   min-height: 100%;
 }
 
-/* The source logo strip rests in place and becomes a wrapped, eased marquee
-   only while it is dragged. Keep vertical touch scrolling available. */
+/* The source logo strip uses the same wrapped, eased motion for its
+   scroll-linked travel and direct dragging. Keep vertical touch scrolling
+   available while preserving horizontal pointer gestures. */
 .source-page .ll-section--logos .js-marquee-container {
   touch-action: pan-y;
   user-select: none;

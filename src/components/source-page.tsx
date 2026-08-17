@@ -627,6 +627,7 @@ export function SourcePage({ route }: { route: string }) {
     }
 
     const sourcePageRoot = document.querySelector<HTMLElement>(".source-page");
+    const scroller = document.querySelector<HTMLElement>("#page .ll-scroller");
     const cleanupSourceButtons = sourcePageRoot
       ? enhanceSourceButtons(sourcePageRoot)
       : () => undefined;
@@ -693,6 +694,8 @@ export function SourcePage({ route }: { route: string }) {
 
     type LogoMarqueeMotion = {
       frame: number;
+      scrollFrame: number;
+      lastScrollProgress: number;
       pointerId: number | null;
       previousClientX: number;
       rectWidth: number;
@@ -706,8 +709,11 @@ export function SourcePage({ route }: { route: string }) {
       ".ll-section--logos .js-marquee-container",
     ) ?? []) {
       const originalTransform = marquee.style.transform;
+      const section = marquee.closest<HTMLElement>(".ll-section--logos");
       const motion: LogoMarqueeMotion = {
         frame: 0,
+        scrollFrame: 0,
+        lastScrollProgress: -1,
         pointerId: null,
         previousClientX: 0,
         rectWidth: marquee.getBoundingClientRect().width,
@@ -754,6 +760,39 @@ export function SourcePage({ route }: { route: string }) {
       const measure = () => {
         motion.rectWidth = marquee.getBoundingClientRect().width;
       };
+      const updateScrollProgress = () => {
+        motion.scrollFrame = 0;
+        if (!section || !scroller) return;
+
+        const viewportRect = scroller.getBoundingClientRect();
+        const viewportHeight = scroller.clientHeight || window.innerHeight;
+        const sectionRect = section.getBoundingClientRect();
+        const sectionTop = sectionRect.top - viewportRect.top;
+        const travel = viewportHeight + sectionRect.height;
+        if (travel <= 0) return;
+
+        const normalized = Math.max(
+          0,
+          Math.min(1, (viewportHeight - sectionTop) / travel),
+        );
+        const progress = -1 + normalized * 2;
+        const delta = motion.lastScrollProgress - progress;
+        motion.lastScrollProgress = progress;
+
+        // The source's sections/logos module converts ScrollTrigger progress
+        // into the same drag input used by pointer gestures. Its trigger runs
+        // from `top bottom` to `bottom top` and feeds each progress delta at a
+        // 300px scale into the base marquee's eased, wrapped motion.
+        if (Math.abs(delta) > 0.000001) moveBy(delta * 300);
+      };
+      const scheduleScrollProgress = () => {
+        if (motion.scrollFrame) return;
+        motion.scrollFrame = requestAnimationFrame(updateScrollProgress);
+      };
+      const handleResize = () => {
+        measure();
+        scheduleScrollProgress();
+      };
       const endDrag = (event: PointerEvent) => {
         if (motion.pointerId !== event.pointerId) return;
         if (marquee.hasPointerCapture(event.pointerId)) {
@@ -781,14 +820,18 @@ export function SourcePage({ route }: { route: string }) {
       marquee.addEventListener("pointermove", handlePointerMove);
       marquee.addEventListener("pointerup", endDrag);
       marquee.addEventListener("pointercancel", endDrag);
-      window.addEventListener("resize", measure);
+      scroller?.addEventListener("scroll", scheduleScrollProgress, { passive: true });
+      window.addEventListener("resize", handleResize);
+      scheduleScrollProgress();
       logoMarqueeCleanups.push(() => {
         if (motion.frame) cancelAnimationFrame(motion.frame);
+        if (motion.scrollFrame) cancelAnimationFrame(motion.scrollFrame);
         marquee.removeEventListener("pointerdown", handlePointerDown);
         marquee.removeEventListener("pointermove", handlePointerMove);
         marquee.removeEventListener("pointerup", endDrag);
         marquee.removeEventListener("pointercancel", endDrag);
-        window.removeEventListener("resize", measure);
+        scroller?.removeEventListener("scroll", scheduleScrollProgress);
+        window.removeEventListener("resize", handleResize);
         marquee.style.transform = originalTransform;
         delete marquee.dataset.replicaMarqueeDragging;
         delete marquee.dataset.replicaMarqueeEnhanced;
@@ -803,7 +846,6 @@ export function SourcePage({ route }: { route: string }) {
       settings.dataset.replicaCollapsed = "true";
     }
 
-    const scroller = document.querySelector<HTMLElement>("#page .ll-scroller");
     const sourceRoot = document.querySelector<HTMLElement>(".source-page");
     const stickyStack = document.createElement("div");
     stickyStack.className = "replica-source-sticky-stack";
