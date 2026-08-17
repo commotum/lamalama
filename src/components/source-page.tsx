@@ -78,6 +78,7 @@ export function SourcePage({ route }: { route: string }) {
       html: string;
       text: string;
       hardBreakSegments?: string[];
+      indentClasses?: string[];
     };
 
     const scroller = root.querySelector<HTMLElement>("#page .ll-scroller") ?? root;
@@ -93,17 +94,32 @@ export function SourcePage({ route }: { route: string }) {
       const isServiceHeroTitle = element.matches(
         ".ll-section--hero_service > .ll-container > .ll-display-rg.js-text-reveal",
       );
+      const indentItem = element.querySelector<HTMLElement>(":scope > .js-indent-item");
+      const isIndentedText = Boolean(
+        element.dataset.indent &&
+          indentItem &&
+          childNodes.every(
+            (child) =>
+              child.nodeType === Node.TEXT_NODE ||
+              child instanceof HTMLBRElement ||
+              child === indentItem,
+          ),
+      );
       const isTextAndBreaks = childNodes.every(
         (child) => child.nodeType === Node.TEXT_NODE || child instanceof HTMLBRElement,
       );
       const hasHardBreak = childNodes.some((child) => child instanceof HTMLBRElement);
-      if (!isPlainText && !(isServiceHeroTitle && isTextAndBreaks && hasHardBreak)) continue;
+      if (
+        !isPlainText &&
+        !isIndentedText &&
+        !(isServiceHeroTitle && isTextAndBreaks && hasHardBreak)
+      ) continue;
 
       const hardBreakSegments = !isPlainText
         ? childNodes.reduce<string[]>((segments, child) => {
             if (child instanceof HTMLBRElement) {
               segments.push("");
-            } else {
+            } else if (child !== indentItem) {
               segments[segments.length - 1] += child.textContent ?? "";
             }
             return segments;
@@ -115,6 +131,7 @@ export function SourcePage({ route }: { route: string }) {
         html: element.innerHTML,
         text,
         hardBreakSegments,
+        indentClasses: indentItem ? [...indentItem.classList] : undefined,
       });
     }
 
@@ -134,6 +151,12 @@ export function SourcePage({ route }: { route: string }) {
       const textAlign = getComputedStyle(element).textAlign;
       const measurementFragment = document.createDocumentFragment();
       const measurementWords: HTMLElement[] = [];
+      if (source.indentClasses) {
+        const measurementIndent = document.createElement("span");
+        measurementIndent.classList.add(...source.indentClasses);
+        measurementIndent.classList.remove("hidden");
+        measurementFragment.append(measurementIndent);
+      }
       for (const [segmentIndex, segment] of measurementSegments.entries()) {
         if (segmentIndex > 0) measurementFragment.append(document.createElement("br"));
         const segmentWords = segment.match(/\S+/gu) ?? [];
@@ -179,6 +202,14 @@ export function SourcePage({ route }: { route: string }) {
           "--replica-text-reveal-line-delay",
           `${lines.length > 1 ? (lineIndex * finalLineDelay) / (lines.length - 1) : 0}s`,
         );
+        if (lineIndex === 0 && source.indentClasses) {
+          if (!source.indentClasses.includes("lg:hidden")) {
+            line.classList.add("lg:ml-ll-1/12");
+          }
+          if (!source.indentClasses.includes("-lg:hidden")) {
+            line.classList.add("-lg:ml-10");
+          }
+        }
         if (lineIndex === 0 && /^\s/u.test(source.text)) line.append(" ");
         for (const word of lineWords) {
           const wordElement = document.createElement("div");
@@ -239,7 +270,7 @@ export function SourcePage({ route }: { route: string }) {
       !element.closest('.js-hover-inner, [aria-hidden="true"]'),
     );
     addTargets(
-      '#page img[data-component="parts/img"], #page video[data-fade-in]',
+      '#page img[data-component="parts/img"], #page img[data-component="parts/webgl_image"]:not(.js-image-inner), #page video[data-fade-in]',
       "media",
       (element) => !element.closest(".js-sticky-item"),
     );
@@ -260,30 +291,15 @@ export function SourcePage({ route }: { route: string }) {
         )
         .map(({ element }) => element),
     );
-    const progressiveMonoElements = new Set([
-      ...tagMonoElements,
-      ...workFilterMonoElements,
-    ]);
-
-    const lastByKind = new Map<RevealKind, { top: number; index: number }>();
     for (const target of targets) {
-      const previous = lastByKind.get(target.kind);
-      const staggerIndex = previous && Math.abs(previous.top - target.top) <= 12
-        ? Math.min(previous.index + 1, 5)
-        : 0;
-      lastByKind.set(target.kind, { top: target.top, index: staggerIndex });
       const sourceDelay = Number.parseFloat(target.element.dataset.delay ?? "0") || 0;
       const baseDelay = target.kind === "text" ? 0.15 : 0;
-      const stagger = target.kind === "text" ? 0.045 : target.kind === "mono" ? 0.03 : 0.04;
       // Case tags retain the source's authored 0.1s left-to-right steps. The
       // fixed work filters are manual reveals and start together with their rail.
       const progressiveDelay = workFilterMonoElements.has(target.element)
         ? 0
         : sourceDelay;
-      const delaySeconds =
-        baseDelay +
-        progressiveDelay +
-        (progressiveMonoElements.has(target.element) ? 0 : staggerIndex * stagger);
+      const delaySeconds = baseDelay + progressiveDelay;
       target.element.dataset.replicaReveal = target.kind;
       target.element.dataset.replicaRevealState = "pending";
       target.element.style.setProperty("--replica-reveal-delay", `${delaySeconds}s`);
@@ -292,7 +308,7 @@ export function SourcePage({ route }: { route: string }) {
     root.dataset.replicaRevealReady = "true";
 
     const originalMonoText = new Map<HTMLElement, string>();
-    const randomizedTagMonoText = new Map<HTMLElement, string>();
+    const randomizedMonoText = new Map<HTMLElement, string>();
     const scrambleFrames = new Map<HTMLElement, number>();
     const scrambleTimers = new Map<HTMLElement, number>();
     const scrambleCharacters = "#####$*@(0%1>";
@@ -311,12 +327,10 @@ export function SourcePage({ route }: { route: string }) {
         const original = text.textContent ?? "";
         originalMonoText.set(text, original);
         text.dataset.replicaMonoOriginal = original;
-        if (progressiveMonoElements.has(element)) {
-          randomizedTagMonoText.set(text, randomizeMonoCharacters(original));
-          // The source keeps the invisible duplicate for width, but starts the
-          // animated label empty so characters appear progressively on trigger.
-          text.textContent = "";
-        }
+        randomizedMonoText.set(text, randomizeMonoCharacters(original));
+        // The source keeps the invisible duplicate for width, but starts every
+        // animated mono label empty so characters populate from the first frame.
+        text.textContent = "";
       }
     }
 
@@ -343,7 +357,7 @@ export function SourcePage({ route }: { route: string }) {
         const original = text.dataset.replicaMonoOriginal ?? originalMonoText.get(text) ?? "";
         const randomized = workFilterMonoElements.has(element)
           ? randomizeMonoCharacters(original)
-          : randomizedTagMonoText.get(text) ?? original;
+          : randomizedMonoText.get(text) ?? original;
         const duration =
           (workFilterMonoElements.has(element) ? 150 : 250) + original.length * 5;
         const startedAt = performance.now();
@@ -401,43 +415,7 @@ export function SourcePage({ route }: { route: string }) {
 
     const scrambleMonoText = (element: HTMLElement) => {
       if (element.dataset.replicaScramble === "complete") return;
-      if (progressiveMonoElements.has(element)) {
-        scrambleProgressiveMonoText(element);
-        return;
-      }
-      const delayMs = Math.max(
-        0,
-        (Number.parseFloat(element.style.getPropertyValue("--replica-reveal-delay")) || 0) * 1_000,
-      );
-      for (const text of element.querySelectorAll<HTMLElement>(":scope > .js-animation-target")) {
-        const original = originalMonoText.get(text) ?? text.textContent ?? "";
-        const duration = 250 + original.length * 5;
-        const timer = window.setTimeout(() => {
-          const startedAt = performance.now();
-          const renderFrame = (now: number) => {
-            const elapsed = now - startedAt;
-            const replacementProgress = Math.max(0, Math.min(1, (elapsed - 200) / duration));
-            const revealedCharacters = Math.floor(original.length * replacementProgress);
-            text.textContent = [...original]
-              .map((character, index) => {
-                if (/\s/.test(character)) return "_";
-                if (index < revealedCharacters) return character;
-                return scrambleCharacters[(index + Math.floor(elapsed / 42)) % scrambleCharacters.length];
-              })
-              .join("");
-            if (replacementProgress < 1) {
-              scrambleFrames.set(text, requestAnimationFrame(renderFrame));
-            } else {
-              text.textContent = original;
-              scrambleFrames.delete(text);
-              element.dataset.replicaScramble = "complete";
-            }
-          };
-          scrambleFrames.set(text, requestAnimationFrame(renderFrame));
-          scrambleTimers.delete(text);
-        }, delayMs);
-        scrambleTimers.set(text, timer);
-      }
+      scrambleProgressiveMonoText(element);
     };
 
     let revealObserver: IntersectionObserver | null = null;
@@ -479,6 +457,26 @@ export function SourcePage({ route }: { route: string }) {
       const rootRect = scroller === root
         ? { top: 0, bottom: window.innerHeight }
         : scroller.getBoundingClientRect();
+
+      // ScrollTrigger also advances triggers crossed by a large native-scroll
+      // jump. IntersectionObserver can miss a node that moves from below to
+      // above the viewport between samples, so catch ordinary reveals on the
+      // same scroll frame and finish already-passed content immediately.
+      for (const { element } of targets) {
+        if (
+          tagMonoElements.has(element) ||
+          workFilterMonoElements.has(element) ||
+          !remaining.has(element)
+        ) continue;
+        if (element.getClientRects().length === 0) {
+          reveal(element, true);
+          continue;
+        }
+        const rect = element.getBoundingClientRect();
+        if (rect.top <= rootRect.bottom + 0.5) {
+          reveal(element, rect.top <= rootRect.top + 0.5);
+        }
+      }
 
       for (const element of tagMonoElements) {
         const isPending = remaining.has(element);
@@ -526,29 +524,17 @@ export function SourcePage({ route }: { route: string }) {
         (entries) => {
           for (const entry of entries) {
             if (entry.isIntersecting || entry.intersectionRatio > 0) {
-              for (const element of revealAnchors.get(entry.target) ?? []) reveal(element);
+              reveal(entry.target as HTMLElement);
               revealObserver?.unobserve(entry.target);
             }
           }
         },
-        { root: scroller === root ? null : scroller, rootMargin: "0px 0px -15% 0px", threshold: 0.01 },
+        { root: scroller === root ? null : scroller, rootMargin: "0px", threshold: 0 },
       );
-      const revealAnchors = new Map<Element, HTMLElement[]>();
       for (const { element } of targets) {
         if (tagMonoElements.has(element) || workFilterMonoElements.has(element)) continue;
-        const anchor = element.parentElement && root.contains(element.parentElement)
-          ? element.parentElement
-          : element;
-        const grouped = revealAnchors.get(anchor) ?? [];
-        grouped.push(element);
-        revealAnchors.set(anchor, grouped);
-      }
-      for (const [anchor, elements] of revealAnchors) {
-        if (anchor.getClientRects().length === 0) {
-          for (const element of elements) reveal(element, true);
-        } else {
-          revealObserver.observe(anchor);
-        }
+        if (element.getClientRects().length === 0) reveal(element, true);
+        else revealObserver.observe(element);
       }
 
       // Source tag labels are triggered on the label itself at the viewport's
@@ -705,6 +691,110 @@ export function SourcePage({ route }: { route: string }) {
       if (!stickyPreviewVideos.includes(video)) videoObserver.observe(video);
     }
 
+    type LogoMarqueeMotion = {
+      frame: number;
+      pointerId: number | null;
+      previousClientX: number;
+      rectWidth: number;
+      startedAt: number;
+      startPercent: number;
+      targetPercent: number;
+      xPercent: number;
+    };
+    const logoMarqueeCleanups: Array<() => void> = [];
+    for (const marquee of sourcePageRoot?.querySelectorAll<HTMLElement>(
+      ".ll-section--logos .js-marquee-container",
+    ) ?? []) {
+      const originalTransform = marquee.style.transform;
+      const motion: LogoMarqueeMotion = {
+        frame: 0,
+        pointerId: null,
+        previousClientX: 0,
+        rectWidth: marquee.getBoundingClientRect().width,
+        startedAt: 0,
+        startPercent: 0,
+        targetPercent: 0,
+        xPercent: 0,
+      };
+
+      const render = () => {
+        // The source ships four identical logo groups. Its modulo calculation
+        // can therefore jump by 25/50% without a visible seam while preserving
+        // drag direction across either edge of the repeated strip.
+        const wrappedPercent =
+          (motion.xPercent + 50 * Math.ceil(Math.abs(motion.xPercent) / 50)) % 75;
+        marquee.style.transform = `translateX(${-wrappedPercent}%)`;
+      };
+      const animateToTarget = (now: number) => {
+        const progress = Math.max(0, Math.min(1, (now - motion.startedAt) / 750));
+        const eased = 1 - (1 - progress) ** 5;
+        motion.xPercent =
+          motion.startPercent + (motion.targetPercent - motion.startPercent) * eased;
+        render();
+        if (progress < 1) {
+          motion.frame = requestAnimationFrame(animateToTarget);
+        } else {
+          motion.frame = 0;
+        }
+      };
+      const moveBy = (deltaX: number) => {
+        if (!Number.isFinite(deltaX) || motion.rectWidth <= 0) return;
+        motion.targetPercent -= (80 * deltaX) / motion.rectWidth;
+        if (motion.frame) cancelAnimationFrame(motion.frame);
+        motion.startPercent = motion.xPercent;
+        motion.startedAt = performance.now();
+        if (reducedMotion) {
+          motion.xPercent = motion.targetPercent;
+          render();
+          motion.frame = 0;
+          return;
+        }
+        motion.frame = requestAnimationFrame(animateToTarget);
+      };
+      const measure = () => {
+        motion.rectWidth = marquee.getBoundingClientRect().width;
+      };
+      const endDrag = (event: PointerEvent) => {
+        if (motion.pointerId !== event.pointerId) return;
+        if (marquee.hasPointerCapture(event.pointerId)) {
+          marquee.releasePointerCapture(event.pointerId);
+        }
+        motion.pointerId = null;
+        delete marquee.dataset.replicaMarqueeDragging;
+      };
+      const handlePointerDown = (event: PointerEvent) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        motion.pointerId = event.pointerId;
+        motion.previousClientX = event.clientX;
+        marquee.dataset.replicaMarqueeDragging = "true";
+        marquee.setPointerCapture(event.pointerId);
+      };
+      const handlePointerMove = (event: PointerEvent) => {
+        if (motion.pointerId !== event.pointerId) return;
+        const deltaX = event.clientX - motion.previousClientX;
+        motion.previousClientX = event.clientX;
+        moveBy(deltaX);
+      };
+
+      marquee.dataset.replicaMarqueeEnhanced = "true";
+      marquee.addEventListener("pointerdown", handlePointerDown);
+      marquee.addEventListener("pointermove", handlePointerMove);
+      marquee.addEventListener("pointerup", endDrag);
+      marquee.addEventListener("pointercancel", endDrag);
+      window.addEventListener("resize", measure);
+      logoMarqueeCleanups.push(() => {
+        if (motion.frame) cancelAnimationFrame(motion.frame);
+        marquee.removeEventListener("pointerdown", handlePointerDown);
+        marquee.removeEventListener("pointermove", handlePointerMove);
+        marquee.removeEventListener("pointerup", endDrag);
+        marquee.removeEventListener("pointercancel", endDrag);
+        window.removeEventListener("resize", measure);
+        marquee.style.transform = originalTransform;
+        delete marquee.dataset.replicaMarqueeDragging;
+        delete marquee.dataset.replicaMarqueeEnhanced;
+      });
+    }
+
     for (const settings of document.querySelectorAll<HTMLElement>(
       "#page .js-settings-container",
     )) {
@@ -747,6 +837,30 @@ export function SourcePage({ route }: { route: string }) {
     const stickyItemMotions = new Map<HTMLElement, StickyItemMotion>();
     let scheduleScrollFurniture = () => undefined;
     let effectActive = true;
+    const stickyRevealItems = pendingStickyContainers
+      .map((container) => container.querySelector<HTMLElement>(":scope > .js-sticky-item"))
+      .filter((item): item is HTMLElement => Boolean(item));
+    let stickyRevealStartFrame = 0;
+    for (const item of stickyRevealItems) {
+      item.dataset.replicaStickyReveal = "pending";
+    }
+    const startStickyItemReveal = () => {
+      if (!effectActive) return;
+      for (const item of stickyRevealItems) {
+        item.dataset.replicaStickyReveal = "revealed";
+      }
+    };
+    const waitForStickyItemLoader = () => {
+      if (!effectActive) return;
+      const loader = sourceRoot?.closest(".replica-shell")?.querySelector(".replica-loader");
+      if (loader?.isConnected) {
+        stickyRevealStartFrame = requestAnimationFrame(waitForStickyItemLoader);
+        return;
+      }
+      if (reducedMotion) startStickyItemReveal();
+      else stickyRevealStartFrame = requestAnimationFrame(startStickyItemReveal);
+    };
+    stickyRevealStartFrame = requestAnimationFrame(waitForStickyItemLoader);
     type StackingCardsState = {
       count: number;
       start: number;
@@ -1402,9 +1516,11 @@ export function SourcePage({ route }: { route: string }) {
       effectActive = false;
       delete document.documentElement.dataset.sourceReady;
       videoObserver.disconnect();
+      for (const cleanupLogoMarquee of logoMarqueeCleanups) cleanupLogoMarquee();
       cleanupSourceButtons();
       cleanupCaseItems();
       if (stickyFrame) cancelAnimationFrame(stickyFrame);
+      if (stickyRevealStartFrame) cancelAnimationFrame(stickyRevealStartFrame);
       if (workCategoriesStartFrame) cancelAnimationFrame(workCategoriesStartFrame);
       for (const [button, handler] of workCategoryHandlers) {
         button.removeEventListener("click", handler);

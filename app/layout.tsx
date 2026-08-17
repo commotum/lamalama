@@ -1,9 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { SiteShell } from "@/src/components/site-shell";
 import "./source.css";
 import "./replica-global.css";
 import "./replica-page.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor: "#000000",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
@@ -38,6 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: "Brands, products and experiences that hit harder, work smarter and connect deeper.",
       images: [`${origin}/og.png`],
     },
+    other: { "msapplication-TileColor": "#000000" },
   };
 }
 
@@ -47,7 +56,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en-US">
       <body><SiteShell>{children}</SiteShell></body>
     </html>
   );

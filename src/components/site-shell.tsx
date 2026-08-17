@@ -259,7 +259,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   }, [close, menuOpen, overlay]);
 
   useEffect(() => {
-    document.documentElement.lang = dutch ? "nl" : "en";
+    document.documentElement.lang = dutch ? "nl-NL" : "en-US";
   }, [dutch]);
 
   const actions = useMemo(() => ({ open, close }), [close, open]);
@@ -381,7 +381,12 @@ function GlobalHeader({
             aria-expanded={menuOpen}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
           />
-          <Link className="replica-pixel-logo" href={dutch ? "/nl/" : "/"} aria-label="Go to Lama Lama homepage">
+          <Link
+            className="replica-pixel-logo"
+            href={dutch ? "/nl/" : "/"}
+            prefetch={false}
+            aria-label="Go to Lama Lama homepage"
+          >
             {Array.from(pixelIcons[headerChrome.icon].replaceAll("/", "")).map((pixel, index) => (
               <i className={pixel === "1" ? "is-on" : ""} key={index} />
             ))}

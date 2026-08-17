@@ -760,7 +760,7 @@ body.overlay-open {
 }
 
 .replica-shell.is-light .replica-menu__glass {
-  background: rgba(249, 244, 235, .6);
+  background: rgba(255, 255, 255, .6);
 }
 
 .replica-shell.is-light .replica-menu-services.is-open {
