@@ -39,7 +39,7 @@ test("logo sections retain four identical source logo groups", async () => {
 
 test("source logo motion includes the scroll-linked driver and drag cleanup", async () => {
   const source = await readFile(
-    path.join(projectRoot, "src", "components", "source-page.tsx"),
+    path.join(projectRoot, "src", "components", "marquee.tsx"),
     "utf8",
   );
   const styles = await readFile(

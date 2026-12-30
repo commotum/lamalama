@@ -1,0 +1,12 @@
+.section-frame .replica-shell :is(.replica-video-modal button, .replica-video-modal__video,
+  .replica-pitchdeck button, .replica-pitchdeck a[href="#form"]) {
+  &, & * { cursor: pointer !important; }
+}
+.section-frame .replica-video-controls__progress:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+.section-frame .replica-pitchdeck :is(.js-pitchdeck-wrapper, .js-open-thumbnails) { transition: none; }
+@media (min-width: 1000px) {
+  .section-frame .replica-pitchdeck.thumbs-closed .replica-pitchdeck__thumbs { visibility: hidden; }
+}

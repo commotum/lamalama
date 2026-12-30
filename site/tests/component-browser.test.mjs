@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { additionalExamples } from "../src/component-browser/specimens.ts";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const inventoryPath = path.resolve(projectRoot, "..", "lamalama-component-inventory.md");
@@ -51,7 +52,7 @@ const EXPECTED_SOURCE_FAMILY_GROUP_COUNTS = {
 };
 
 const WORKBOOK_COLUMNS = [
-  { heading: "ID", field: "id", kind: "text" },
+  { heading: "ID" },
   { heading: "Human-friendly name", field: "name", kind: "text" },
   { heading: "Category", field: "groupLabel", kind: "text" },
   { heading: "Level", field: "level", kind: "text" },
@@ -96,6 +97,7 @@ function parseInventory(markdown) {
   )) {
     entries.push({
       id: match[1],
+      group: match[1][0],
       name: match[2].trim(),
       level: match[3].trim(),
       purpose: match[4].trim(),
@@ -169,30 +171,11 @@ function workbookList(value) {
 }
 
 function sourceFilePath(value) {
-  assert.equal(typeof value, "string", "source-page paths must be strings");
-  const normalized = normalizeSourceFile(value);
-  const relative = normalized.startsWith("source-pages/")
-    ? normalized
-    : path.join("source-pages", normalized);
-  return path.join(projectRoot, "public", relative);
+  return path.join(projectRoot, "public", "source-pages", value);
 }
 
 function assertEnglishSourceFile(value, context) {
-  assert.equal(typeof value, "string", `${context} has no source page`);
-  const normalized = normalizeSourceFile(value);
-  const basename = normalized.split("/").at(-1) ?? "";
-  assert.ok(
-    !basename.toLowerCase().startsWith("nl--"),
-    `${context} must use an English source page, received ${value}`,
-  );
-}
-
-function normalizeSourceFile(value) {
-  return value
-    .replaceAll("\\", "/")
-    .replace(/^https?:\/\/[^/]+/i, "")
-    .replace(/^\/+/, "")
-    .replace(/^source-pages\//, "");
+  assert.match(value, /^(?!nl--)[a-z0-9-]+\.html$/, context + " must use an English source page");
 }
 
 function escapeRegExp(value) {
@@ -211,9 +194,7 @@ function familyOccurrenceCount(html, family) {
 }
 
 function exactTriples(entries) {
-  return entries
-    .map(({ id, name, level }) => ({ id, name, level }))
-    .sort((left, right) => left.id.localeCompare(right.id));
+  return entries.map(({ group, name, level }) => [group, name, level]).sort();
 }
 
 const [inventoryMarkdown, catalogJson, bindingsJson, workbook] = await Promise.all([
@@ -225,10 +206,10 @@ const [inventoryMarkdown, catalogJson, bindingsJson, workbook] = await Promise.a
 const inventoryEntries = parseInventory(inventoryMarkdown);
 const catalog = JSON.parse(catalogJson);
 const bindingCatalog = JSON.parse(bindingsJson);
-const browserInventory = catalog.entries ?? catalog.inventory;
-const sourceFamilies = catalog.sourceFamilies ?? catalog.families;
+const browserInventory = catalog.inventory;
+const sourceFamilies = catalog.families;
 
-test("component-browser catalog preserves every one of the workbook's 13 fields", () => {
+test("component-browser catalog keeps all workbook data under semantic keys", () => {
   assert.deepEqual(
     workbook.headings,
     WORKBOOK_COLUMNS.map(({ heading }) => heading),
@@ -237,12 +218,15 @@ test("component-browser catalog preserves every one of the workbook's 13 fields"
   assert.equal(workbook.rows.size, 204);
   assert.equal(browserInventory.length, workbook.rows.size);
 
-  const catalogById = new Map(browserInventory.map((entry) => [entry.id, entry]));
-  assert.equal(catalogById.size, workbook.rows.size);
+  const catalogByName = new Map(browserInventory.map((entry) => [entry.groupLabel + "/" + entry.name, entry]));
+  assert.equal(catalogByName.size, workbook.rows.size);
+  assert.deepEqual([...workbook.rows.keys()].sort(), inventoryEntries.map(({ id }) => id).sort());
   for (const [id, cells] of workbook.rows) {
-    const entry = catalogById.get(id);
+    const entry = catalogByName.get(cells[2] + "/" + cells[1]);
     assert.ok(entry, `catalog is missing workbook entry ${id}`);
+    assert.equal(entry.group, id[0]);
     for (const [columnIndex, column] of WORKBOOK_COLUMNS.entries()) {
+      if (columnIndex === 0) continue;
       assert.ok(
         Object.hasOwn(entry, column.field),
         `${id} silently omits workbook field ${column.heading} (${column.field})`,
@@ -264,7 +248,9 @@ test("component-browser catalog preserves every one of the workbook's 13 fields"
 });
 
 test("component-browser catalog exactly mirrors the 204-entry written inventory", () => {
-  assert.equal(catalog.version, 1);
+  assert.equal(catalog.version, 2);
+  assert.doesNotMatch(catalogJson, /\b[A-Z]\d{2}\b/);
+  assert.doesNotMatch(bindingsJson, /\b[A-Z]\d{2}\b/);
   assert.equal(catalog.inventoryCount, 204);
   assert.ok(Array.isArray(browserInventory), "catalog inventory must be an array");
   assert.equal(inventoryEntries.length, 204, "the authoritative Markdown inventory changed");
@@ -275,7 +261,7 @@ test("component-browser catalog exactly mirrors the 204-entry written inventory"
   assert.deepEqual(exactTriples(browserInventory), exactTriples(inventoryEntries));
 
   assert.deepEqual(
-    countBy(browserInventory, ({ id }) => id[0]),
+    countBy(browserInventory, ({ group }) => group),
     EXPECTED_GROUP_COUNTS,
   );
   assert.deepEqual(
@@ -284,10 +270,9 @@ test("component-browser catalog exactly mirrors the 204-entry written inventory"
   );
 
   for (const entry of browserInventory) {
-    assert.match(entry.id, /^[A-Z]\d{2}$/);
     assert.equal(typeof entry.name, "string", `${entry.id} is missing a name`);
     assert.ok(entry.name.length > 0, `${entry.id} has an empty name`);
-    const category = entry.category ?? entry.groupLabel ?? entry.group;
+    const category = entry.groupLabel;
     assert.equal(typeof category, "string", `${entry.id} is missing a category`);
     assert.ok(category.length > 0, `${entry.id} has an empty category`);
     assert.equal(typeof entry.purpose, "string", `${entry.id} is missing a purpose`);
@@ -295,8 +280,21 @@ test("component-browser catalog exactly mirrors the 204-entry written inventory"
   }
 });
 
+test("workbook specimens and gallery examples share one unique key space", () => {
+  const pages = sourceFamilies.find(({ component }) => component === "blocks/footer").pages;
+  const { entries, bindings } = additionalExamples(pages);
+  assert.deepEqual([...entries.keys()], [...bindings.keys()]);
+  const ids = [...browserInventory.map(({ id }) => id), ...entries.keys()];
+  assert.deepEqual(duplicates(ids), []);
+  for (const id of ids) assert.match(id, /^[a-z0-9]+(?:--?[a-z0-9]+)*$/);
+});
+
 test("component-browser source catalog exposes all 25 families through English fixtures", async () => {
-  assert.equal(catalog.sourceFamilyCount ?? catalog.familyCount, 25);
+  assert.equal(catalog.familyCount, 25);
+  const pages = new Set(sourceFamilies.flatMap(family => family.pages.map(page => page.file)));
+  assert.equal(pages.size, 45);
+  assert.equal(pages.has("cases--10-10.html"), false);
+  assert.ok(pages.has("cases--10-out-of-10.html"));
   assert.ok(Array.isArray(sourceFamilies), "catalog source families must be an array");
   assert.equal(sourceFamilies.length, 25);
   assert.deepEqual(
@@ -309,6 +307,11 @@ test("component-browser source catalog exposes all 25 families through English f
   );
 
   for (const family of sourceFamilies) {
+    const expectedIds = browserInventory
+      .filter((entry) => entry.runtimeFamilies.includes(family.component))
+      .map(({ id }) => id)
+      .sort();
+    assert.deepEqual(family.inventoryIds, expectedIds, family.component + " disagrees with the inventory");
     assert.match(family.component, /^(?:blocks|parts|sections)\/[a-z0-9_/-]+$/);
     assert.equal(
       family.group,
@@ -319,8 +322,7 @@ test("component-browser source catalog exposes all 25 families through English f
     assert.ok(family.sourcePageCount > 0, `${family.component} has no captured pages`);
     assert.ok(Array.isArray(family.pages), `${family.component}.pages must be an array`);
     assert.ok(family.pages.length > 0, `${family.component} has no English page fixture`);
-    for (const page of family.pages) {
-      const pageFile = typeof page === "string" ? page : page.file ?? page.url;
+    for (const { file: pageFile } of family.pages) {
       assertEnglishSourceFile(pageFile, family.component);
       const filePath = sourceFilePath(pageFile);
       await access(filePath);
@@ -335,39 +337,27 @@ test("component-browser source catalog exposes all 25 families through English f
 });
 
 test("every semantic inventory entry has one concrete, non-fallback render binding", async () => {
-  assert.equal(bindingCatalog.version, 1);
+  assert.equal(bindingCatalog.version, 2);
   assert.ok(Array.isArray(bindingCatalog.bindings), "bindings.bindings must be an array");
   assert.equal(bindingCatalog.bindings.length, 204);
 
-  const expectedIds = inventoryEntries.map(({ id }) => id).sort();
+  const expectedIds = browserInventory.map(({ id }) => id).sort();
   const actualIds = bindingCatalog.bindings
-    .map((binding) => binding.inventoryId ?? binding.id)
+    .map((binding) => binding.id)
     .sort();
   assert.deepEqual(duplicates(actualIds), []);
   assert.deepEqual(actualIds, expectedIds);
 
   const sourceFamilyByName = new Map(
-    (catalog.sourceFamilies ?? catalog.families).map((family) => [family.component, family]),
+    sourceFamilies.map((family) => [family.component, family]),
   );
-  const allowedKinds = new Set([
-    "demo",
-    "family",
-    "page",
-    "shell-state",
-    "source",
-    "source-selector",
-  ]);
+  const allowedKinds = new Set(["demo", "page", "source"]);
 
   for (const binding of bindingCatalog.bindings) {
-    const bindingId = binding.inventoryId ?? binding.id;
-    const bindingKind = binding.kind ?? binding.type;
+    const bindingId = binding.id;
+    const bindingKind = binding.type;
     const context = `binding ${bindingId}`;
     assert.ok(allowedKinds.has(bindingKind), `${context} uses fallback kind ${bindingKind}`);
-    assert.notEqual(binding.renderable, false, `${context} is not renderable`);
-    assert.ok(
-      !binding.fallbackReason,
-      `${context} silently falls back: ${binding.fallbackReason}`,
-    );
     assert.ok(Array.isArray(binding.families), `${context}.families must be an array`);
     for (const family of binding.families) {
       assert.ok(sourceFamilyByName.has(family), `${context} references unknown family ${family}`);
@@ -381,9 +371,6 @@ test("every semantic inventory entry has one concrete, non-fallback render bindi
       `${context} and catalog runtimeFamilies disagree`,
     );
 
-    if (bindingKind === "family") {
-      assert.ok(binding.families.length > 0, `${context} has no source family`);
-    }
     if (bindingKind === "source") {
       assert.equal(typeof binding.family, "string", `${context} has no source family`);
       assert.ok(sourceFamilyByName.has(binding.family), `${context} references unknown ${binding.family}`);
@@ -397,21 +384,9 @@ test("every semantic inventory entry has one concrete, non-fallback render bindi
       );
 
       const familyEntry = sourceFamilyByName.get(binding.family);
-      const normalizedFile = normalizeSourceFile(binding.sourceFile);
-      const familyPage = familyEntry.pages.find((page) =>
-        normalizeSourceFile(typeof page === "string" ? page : page.file ?? page.url) === normalizedFile,
-      );
-      assert.ok(
-        familyPage,
-        `${context} selects ${normalizedFile}, which is not an English page for ${binding.family}`,
-      );
-      const declaredCount = typeof familyPage === "string" ? null : familyPage.count;
-      if (declaredCount !== null && declaredCount !== undefined) {
-        assert.ok(
-          binding.occurrence < declaredCount,
-          `${context} occurrence ${binding.occurrence} exceeds catalog count ${declaredCount}`,
-        );
-      }
+      const familyPage = familyEntry.pages.find(({ file }) => file === binding.sourceFile);
+      assert.ok(familyPage, context + " selects an unavailable page for " + binding.family);
+      assert.ok(binding.occurrence < familyPage.count, context + " exceeds the catalog occurrence count");
 
       const sourceHtml = await readFile(sourceFilePath(binding.sourceFile), "utf8");
       const observedCount = familyOccurrenceCount(sourceHtml, binding.family);
@@ -434,22 +409,6 @@ test("every semantic inventory entry has one concrete, non-fallback render bindi
           `${context} has selectorOccurrence without a selector`,
         );
       }
-      if (Object.hasOwn(binding, "highlightSelector")) {
-        assert.equal(
-          typeof binding.highlightSelector,
-          "string",
-          `${context} highlightSelector must be a string`,
-        );
-        assert.ok(
-          binding.highlightSelector.trim().length > 0,
-          `${context} has an empty highlightSelector`,
-        );
-      }
-    }
-    if (bindingKind === "source-selector") {
-      assert.equal(typeof binding.sourceFile, "string", `${context} has no sourceFile`);
-      assert.equal(typeof binding.selector, "string", `${context} has no selector`);
-      assert.ok(binding.selector.trim().length > 0, `${context} has an empty selector`);
     }
     if (bindingKind === "page") {
       assert.equal(typeof binding.sourceFile, "string", `${context} has no sourceFile`);
@@ -459,10 +418,6 @@ test("every semantic inventory entry has one concrete, non-fallback render bindi
         Number.isInteger(binding.selectorOccurrence) && binding.selectorOccurrence >= 0,
         `${context} selector requires an explicit non-negative selectorOccurrence`,
       );
-    }
-    if (bindingKind === "shell-state") {
-      assert.equal(typeof binding.state, "string", `${context} has no state fixture`);
-      assert.ok(binding.state.trim().length > 0, `${context} has an empty state fixture`);
     }
     if (bindingKind === "demo") {
       assert.equal(typeof binding.demo, "string", `${context} has no demo fixture`);
@@ -480,27 +435,27 @@ test("every semantic inventory entry has one concrete, non-fallback render bindi
 
 test("critical semantic entries resolve to their correct English templates and specimens", () => {
   const bindingById = new Map(
-    bindingCatalog.bindings.map((binding) => [binding.inventoryId ?? binding.id, binding]),
+    bindingCatalog.bindings.map((binding) => [binding.id, binding]),
   );
   const requireSource = (id) => {
     const binding = bindingById.get(id);
     assert.ok(binding, `${id} has no preview binding`);
-    assert.equal(binding.type ?? binding.kind, "source", `${id} must use a captured source specimen`);
+    assert.equal(binding.type, "source", `${id} must use a captured source specimen`);
     return binding;
   };
   const requirePage = (id) => {
     const binding = bindingById.get(id);
     assert.ok(binding, `${id} has no preview binding`);
-    assert.equal(binding.type ?? binding.kind, "page", `${id} must use a full source-page specimen`);
+    assert.equal(binding.type, "page", `${id} must use a full source-page specimen`);
     return binding;
   };
   const assertFile = (binding, expected) => {
     assert.equal(
       typeof binding.sourceFile,
       "string",
-      `${binding.id ?? binding.inventoryId} requires an explicit English sourceFile`,
+      `${binding.id} requires an explicit English sourceFile`,
     );
-    const file = normalizeSourceFile(binding.sourceFile);
+    const file = binding.sourceFile;
     if (expected instanceof RegExp) assert.match(file, expected);
     else assert.equal(file, expected);
   };
@@ -509,42 +464,43 @@ test("critical semantic entries resolve to their correct English templates and s
     assert.match(binding.selector, expected, `${id} selector targets the wrong semantic node`);
   };
 
-  const homeHero = requireSource("H01");
+  const homeHero = requireSource("home-hero");
   assert.equal(homeHero.family, "sections/hero_extended");
   assertFile(homeHero, "home.html");
   assert.equal(homeHero.occurrence, 0);
 
-  const homeMedia = requireSource("H05");
+  const homeMedia = requireSource("hero-brand-video-media");
   assert.equal(homeMedia.family, "sections/hero_extended");
   assertFile(homeMedia, "home.html");
-  assertSelector(homeMedia, /video|backdrop/i, "H05");
+  assertSelector(homeMedia, /video|backdrop/i, "hero-brand-video-media");
 
-  const serviceShell = requirePage("S01");
-  assertFile(serviceShell, /^services--[^/]+\.html$/);
-  assertSelector(serviceShell, /#page/i, "S01");
+  const serviceShell = requirePage("page-services--branding");
+  assertFile(serviceShell, "services--branding.html");
+  assertSelector(serviceShell, /#page/i, "page-services--branding");
 
-  const caseHero = requirePage("C03");
+  const caseHero = requirePage("case-title-hero");
   assertFile(caseHero, /^cases--[^/]+\.html$/);
-  assertSelector(caseHero, /hero_case/i, "C03");
+  assertSelector(caseHero, /hero_case/i, "case-title-hero");
 
-  const contact = requireSource("T01");
+  const contact = requireSource("contact-page-hero");
   assert.equal(contact.family, "sections/contact");
   assertFile(contact, "contact.html");
   assert.equal(contact.occurrence, 0);
-  for (let index = 1; index <= 10; index += 1) {
-    const id = `T${String(index).padStart(2, "0")}`;
+  const contacts = browserInventory.filter((entry) => entry.group === "T");
+  assert.equal(contacts.length, 17);
+  for (const { id } of contacts) {
     const binding = bindingById.get(id);
     assert.ok(binding, `${id} has no preview binding`);
-    assert.ok(["source", "page"].includes(binding.type ?? binding.kind), `${id} must use captured contact markup`);
+    assert.ok(["source", "page"].includes(binding.type), `${id} must use captured contact markup`);
     assertFile(binding, "contact.html");
   }
 
-  const talkVideo = requireSource("A04");
+  const talkVideo = requireSource("awwwards-talk-video");
   assert.equal(talkVideo.family, "blocks/backdrop_theme");
   assertFile(talkVideo, "about-us.html");
-  assertSelector(talkVideo, /showreel|video/i, "A04");
+  assertSelector(talkVideo, /showreel|video/i, "awwwards-talk-video");
 
-  const portrait = requirePage("A26");
+  const portrait = requirePage("team-member-portrait-video-media");
   assertFile(portrait, "about-us.html");
-  assertSelector(portrait, /member|portrait|image|img|video/i, "A26");
+  assertSelector(portrait, /member|portrait|image|img|video/i, "team-member-portrait-video-media");
 });

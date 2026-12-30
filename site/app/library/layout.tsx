@@ -1,9 +1,18 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./library.css";
+import "./explorer.css";
+import "./playground.css";
+import "./foundations.css";
+
+// The canvas zoom changes a specimen. Keep browser zoom available for
+// inspecting the gallery and controls as well.
+export const viewport: Viewport = {
+  width: "device-width", initialScale: 1, maximumScale: undefined, userScalable: true,
+};
 
 export const metadata: Metadata = {
-  title: "Component browser",
-  description: "An isolated browser for the Lama Lama component inventory and captured source families.",
+  title: "Design system",
+  description: "Explore Lama Lama components, states, colors, spacing, and typography.",
   robots: { index: false, follow: false },
 };
 

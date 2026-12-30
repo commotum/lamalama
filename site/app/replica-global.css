@@ -133,22 +133,10 @@ body.overlay-open {
 }
 
 .replica-pixel-logo {
-  display: grid;
+  display: block;
   flex: 0 0 2.25rem;
-  grid-template-columns: repeat(12, .1875rem);
-  grid-template-rows: repeat(12, .1875rem);
   height: 2.25rem;
   width: 2.25rem;
-}
-
-.replica-pixel-logo i {
-  display: block;
-  height: .1875rem;
-  width: .1875rem;
-}
-
-.replica-pixel-logo i.is-on {
-  background: currentColor;
 }
 
 .replica-menu__message {
@@ -425,6 +413,8 @@ body.overlay-open {
 }
 
 .replica-menu-nav__pitchdeck {
+  /* An inline button otherwise leaves a text baseline gap under the row. */
+  display: flex;
   border-top: .0625rem solid rgba(249, 244, 235, .1);
   padding: .75rem .8125rem .625rem;
 }
@@ -692,16 +682,25 @@ body.overlay-open {
   width: .5rem;
 }
 
+.replica-contact-card,
+.replica-pitchdeck__thumbs {
+  --mini-card-height: 3.125rem;
+  --mini-card-image: 1.75rem;
+  --mini-card-gap: 1.25rem;
+  --mini-card-label: .625rem;
+  --mini-card-slide-width: 10.5rem;
+}
+
 .replica-contact-card {
   align-items: center;
   border-radius: .25rem;
   color: var(--replica-off-black);
   display: none;
   font-family: "Sometype", monospace;
-  font-size: .625rem;
+  font-size: var(--mini-card-label);
   font-weight: 500;
-  gap: 1.25rem;
-  height: 3.125rem;
+  gap: var(--mini-card-gap);
+  height: var(--mini-card-height);
   letter-spacing: -.02em;
   line-height: 1.8;
   overflow: hidden;
@@ -733,10 +732,10 @@ body.overlay-open {
 
 .replica-contact-card img {
   border-radius: 0;
-  height: 1.75rem;
+  height: var(--mini-card-image);
   object-fit: cover;
   position: relative;
-  width: 1.75rem;
+  width: var(--mini-card-image);
   z-index: 2;
 }
 
@@ -847,8 +846,13 @@ body.overlay-open {
   visibility: visible;
 }
 
+.replica-content:has(.ll-section--hero_extended) + .replica-bottom-rail {
+  transition: opacity .35s, visibility .35s;
+  transform: none;
+}
+
 .replica-bottom-rail__inner {
-  align-items: flex-start;
+  align-items: center;
   border-top: 0;
   display: flex;
   font-family: "Sometype", monospace;
@@ -1012,6 +1016,7 @@ body.overlay-open {
 
 .replica-icon-button__backdrop,
 .replica-icon-button__backdrop-hover {
+  border-radius: .25rem;
   inset: 0;
   pointer-events: none;
   position: absolute;
@@ -1183,19 +1188,20 @@ body.overlay-open {
   width: 4px;
 }
 
+/* Blur the page on the dialog itself. A child inside the opacity
+   animation can only sample the dialog's own compositing layer. */
 .replica-pitchdeck {
+  background: rgb(0 0 0 / .94);
+  -webkit-backdrop-filter: blur(64px);
+  backdrop-filter: blur(64px);
   color: var(--replica-off-white);
   inset: 0;
+  opacity: 0;
   overflow: hidden;
+  pointer-events: none;
   position: fixed;
+  visibility: visible;
   z-index: 30;
-}
-
-.replica-pitchdeck__backdrop {
-  backdrop-filter: blur(64px);
-  background: rgba(0, 0, 0, .8);
-  inset: 0;
-  position: absolute;
 }
 
 .replica-pitchdeck > .replica-overlay-close {
@@ -1927,6 +1933,7 @@ body.overlay-open {
   }
 
   .replica-bottom-rail__inner {
+    align-items: flex-start;
     display: grid;
     gap: 1.5rem;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -2352,7 +2359,7 @@ body.overlay-open {
   .replica-shell *::before,
   .replica-shell *::after {
     scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
+    transition: none !important;
   }
 
   .replica-deck-clients__logos > div {
@@ -2362,24 +2369,12 @@ body.overlay-open {
 
 /* Source-shaped pitchdeck shell and controller. Slide interiors remain the
    captured production components in source.css. */
-.replica-pitchdeck {
-  opacity: 0;
-  overflow: hidden;
-  pointer-events: none;
-  visibility: visible;
-}
-
 .replica-pitchdeck.is-opening {
   pointer-events: auto;
 }
 
 .replica-pitchdeck.is-closing {
   pointer-events: none;
-}
-
-.replica-pitchdeck .replica-pitchdeck__backdrop {
-  backdrop-filter: blur(64px);
-  background: rgba(0, 0, 0, .8);
 }
 
 .replica-pitchdeck .replica-pitchdeck__wrapper {
@@ -2407,6 +2402,11 @@ body.overlay-open {
 .replica-pitchdeck .ll-part--img,
 .replica-pitchdeck .ll-part--video {
   opacity: 1 !important;
+}
+
+/* The Welcome film sits above the dialog backdrop, behind the slide copy. */
+.replica-pitchdeck .ll-slide--intro .ll-part--video {
+  filter: grayscale(1) brightness(.32);
 }
 
 .replica-pitchdeck .js-marquee-container {
@@ -2524,22 +2524,22 @@ body.overlay-open {
 
   .replica-pitchdeck .replica-pitchdeck__thumbs button,
   .replica-pitchdeck.thumbs-closed .replica-pitchdeck__thumbs button {
-    flex: 0 0 3.125rem;
-    gap: 1.25rem;
-    height: 3.125rem;
-    min-height: 3.125rem;
+    flex: 0 0 var(--mini-card-height);
+    gap: var(--mini-card-gap);
+    height: var(--mini-card-height);
+    min-height: var(--mini-card-height);
     padding: .6875rem 1.5rem .6875rem .75rem !important;
-    width: 10.5rem;
+    width: var(--mini-card-slide-width);
   }
 
   .replica-pitchdeck .replica-pitchdeck__thumbs button img {
-    flex-basis: 1.75rem;
-    height: 1.75rem;
-    width: 1.75rem !important;
+    flex-basis: var(--mini-card-image);
+    height: var(--mini-card-image);
+    width: var(--mini-card-image) !important;
   }
 
   .replica-pitchdeck .replica-pitchdeck__thumbs button span {
-    font-size: .625rem;
+    font-size: var(--mini-card-label);
   }
 
 }
@@ -2551,6 +2551,8 @@ body.overlay-open {
   }
 
   .replica-pitchdeck .replica-pitchdeck__wrapper {
+    /* The horizontal strip measures slide offsets on the resize frame. */
+    transition: none;
     width: 100%;
   }
 

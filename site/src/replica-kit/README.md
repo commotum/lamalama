@@ -38,37 +38,9 @@ Import `src/replica-kit/styles.css` to get the exact stylesheet order. This is d
 
 The captured English work/case fragments keep their exact Lama Lama video masters and browser-native 720p MP4 URLs. `public/source-media/video-manifest.json` is the portable source map for all 80 unique videos; regenerate it with `npm run sync:video-manifest` after refreshing page fragments.
 
-## Inventory crosswalk
+## Source families
 
-The written inventory contains 204 semantic entries. The rendered pages expose 25 concrete `data-component` families; semantic entries are composed from, or are variants of, these runtime families rather than 204 unique DOM component names.
-
-| Rendered family | Exported wrapper | Inventory coverage |
-|---|---|---|
-| `blocks/backdrop_theme` | `BackdropThemeBlockFragment` | G02, H01-H05, C03, S01-S09, P14 |
-| `blocks/case_highlighted` | `CaseHighlightedBlockFragment` | H06-H20, C10-C12, S25-S27 |
-| `blocks/case_item` | `CaseItemBlockFragment` | H09-H19, W04-W05, C11, S26, P07 |
-| `blocks/contact_card` | `ContactCardBlockFragment` | G43-G47, H27, H35-H36, C13, S28, T02-T10 |
-| `blocks/footer` | `FooterBlockFragment` | G47, H36, W06, C13, S28, T10 |
-| `blocks/mobile_gallery_images` | `MobileGalleryImagesBlockFragment` | H17-H19, C09, P01-P03 |
-| `blocks/process_item` | `ProcessItemBlockFragment` | S17-S23 |
-| `blocks/stacking_cards` | `StackingCardsBlockFragment` | A09-A15, P07, P10 |
-| `blocks/team_member_list` | `TeamMemberListBlockFragment` | A24-A28 |
-| `blocks/testimonial_card` | `TestimonialCardBlockFragment` | S09-S11, P07 |
-| `blocks/video/autoplay` | `VideoAutoplayBlockFragment` | G24-G29, H05, H19, H31, A04, P02 |
-| `parts/buttons/button` | `ButtonsButtonPartFragment` | G10, G13-G14, G18, G20, G25, G28-G45, G49-G50, P09-P11 |
-| `parts/img` | `ImgPartFragment` | H18, A26, C09, P01 |
-| `parts/lang_switch` | `LangSwitchPartFragment` | G06-G08, G17, L01-L04 |
-| `parts/mono_text_reveal` | `MonoTextRevealPartFragment` | G49, H02, H07, P08, P14 |
-| `parts/text_reveal` | `TextRevealPartFragment` | H03-H04, H10, H16, S03, S06, S09-S11, S21, S23, P09 |
-| `parts/webgl_image` | `WebglImagePartFragment` | H18, H33, A07, A26, C09, S07, S15, S26, P01 |
-| `parts/webgl_video` | `WebglVideoPartFragment` | H05, H19, H31, A04, A26, C09, S07, P02 |
-| `sections/awards` | `AwardsSectionFragment` | A16-A18 |
-| `sections/contact` | `ContactSectionFragment` | T01-T17 |
-| `sections/gallery` | `GallerySectionFragment` | H17-H19, A07, C09, P03-P04 |
-| `sections/hero_extended` | `HeroExtendedSectionFragment` | H01-H05, S02-S08 |
-| `sections/logos` | `LogosSectionFragment` | H28-H30, S14, A19-A20, P06 |
-| `sections/services` | `ServicesSectionFragment` | H21-H26, S01-S34 |
-| `sections/team` | `TeamSectionFragment` | A24-A28 |
+[Source families](http://localhost:3000/library/?view=source) lists the 25 rendered `data-component` families. Open a family to see its exported wrapper and the examples that use it.
 
 Regenerate the catalog after updating captured pages:
 
@@ -78,4 +50,6 @@ node scripts/generate-replica-kit-catalog.mjs
 
 ## Standalone browser
 
-The application exposes the portable boundary at `/library/`. It presents the complete 204-entry semantic inventory and all 25 exact runtime families as one-at-a-time, iframe-isolated specimens. Use the inventory view for human-friendly components and subcomponents; use Source families to select any captured English page and occurrence of an exact `data-component` wrapper.
+Open `/library/` to edit live examples and compare states in isolated iframes. **Code & configuration** includes a React usage example for entries bound directly to a wrapper. The HTML embed preserves preview edits.
+
+The full 204-entry inventory is available at `/library/?view=inventory`. Use `/library/?view=source` to browse the 25 rendered families by English page and occurrence. See the [explorer guide](../../README.md#component-library) for controls and checks.

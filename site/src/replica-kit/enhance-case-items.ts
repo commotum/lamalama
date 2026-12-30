@@ -691,7 +691,7 @@ export function enhanceCaseItems(
       duration: number,
       stagger: number,
       animate: boolean,
-      firstRects = mediaItems.map((media) => media.getBoundingClientRect()),
+      firstRects = animate ? mediaItems.map((media) => media.getBoundingClientRect()) : [],
     ) => {
       const motions: Promise<void>[] = [];
       for (const [index, media] of mediaItems.entries()) {
@@ -700,7 +700,7 @@ export function enhanceCaseItems(
         media.style.removeProperty("transform");
         media.style.removeProperty("transform-origin");
         media.style.removeProperty("will-change");
-        destination.append(media);
+        if (media.parentElement !== destination) destination.append(media);
       }
       if (!animate) return motions;
       for (const [index, media] of mediaItems.entries()) {

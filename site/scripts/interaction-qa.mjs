@@ -309,7 +309,7 @@ async function collectState(page, state, local) {
           );
         }
         add("thumbs", ".js-pitchdeck-thumbnails", ".replica-pitchdeck__thumbs");
-        add("close", ".js-close-pitchdeck", ".replica-pitchdeck > .replica-overlay-close");
+        add("close", ".js-close-pitchdeck", ".replica-pitchdeck > .js-close-pitchdeck");
         semantic = slide
           ? [...slide.querySelectorAll("h1,h2,h3,p,li,img,video,a,button")].map(datum)
           : [];

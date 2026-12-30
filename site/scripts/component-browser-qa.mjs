@@ -12,8 +12,7 @@ const catalog = JSON.parse(
     "utf8",
   ),
 );
-const inventoryEntries = catalog.entries ?? catalog.inventory;
-const sourceFamilies = catalog.sourceFamilies ?? catalog.families;
+const { inventory: inventoryEntries, families: sourceFamilies } = catalog;
 
 function parseArgs(argv) {
   const values = {};
@@ -240,10 +239,9 @@ async function waitForInventoryPreview(entry) {
 
   const iframe = await page.$("[data-browser-preview]");
   assert.ok(iframe, `${entry.id} preview iframe is missing`);
-  assert.equal(
-    await iframe.evaluate((element) => element.getAttribute("title")),
-    `Preview: ${entry.name}`,
-  );
+  const name = await page.$eval('[data-browser-result][data-selected="true"] .component-browser__result-name', el => el.textContent);
+  assert.ok(name.trim(), entry.id);
+  assert.equal(await iframe.evaluate(el => el.title), "Preview: " + name);
   const frame = await iframe.contentFrame();
   assert.ok(frame, `${entry.id} preview document is unavailable`);
 
@@ -325,7 +323,7 @@ async function previewFrameFor(id) {
 }
 
 async function verifyInteractiveSpecimens() {
-  let frame = await previewFrameFor("G01");
+  let frame = await previewFrameFor("page-loading-progress-counter");
   const initialProgress = await frame.$eval(".replica-loader__counter span", (element) => element.textContent);
   await frame.waitForFunction(
     (initial) => document.querySelector(".replica-loader__counter span")?.textContent !== initial,
@@ -333,15 +331,15 @@ async function verifyInteractiveSpecimens() {
     initialProgress,
   );
 
-  frame = await previewFrameFor("G12");
+  frame = await previewFrameFor("centered-floating-navigation-menu");
   await frame.click('.replica-menu__topline-hit[aria-expanded="true"]');
   await frame.waitForSelector('.replica-menu__topline-hit[aria-expanded="false"]', {
     timeout: remainingTimeout(),
   });
 
   for (const [id, initial, next] of [
-    ["G13", "false", "true"],
-    ["G14", "true", "false"],
+    ["menu-open-trigger", "false", "true"],
+    ["menu-close-minimize-control", "true", "false"],
   ]) {
     frame = await previewFrameFor(id);
     const control = await frame.$(".replica-menu__topline-hit");
@@ -355,24 +353,24 @@ async function verifyInteractiveSpecimens() {
     );
   }
 
-  frame = await previewFrameFor("G18");
+  frame = await previewFrameFor("pitchdeck-trigger");
   await frame.click(".replica-menu-nav__pitchdeck button");
   await frame.waitForSelector(".replica-pitchdeck", { timeout: remainingTimeout() });
 
-  frame = await previewFrameFor("G19");
+  frame = await previewFrameFor("pitchdeck-overlay-panel");
   await frame.click(".js-close-pitchdeck");
   await frame.waitForSelector(".replica-pitchdeck", { hidden: true, timeout: remainingTimeout() });
 
-  frame = await previewFrameFor("G20");
+  frame = await previewFrameFor("pitchdeck-close-minimize-control");
   await frame.click(".js-close-pitchdeck");
   await frame.waitForSelector(".replica-pitchdeck", { hidden: true, timeout: remainingTimeout() });
 
-  frame = await previewFrameFor("G29");
+  frame = await previewFrameFor("video-close-minimize-control");
   await frame.waitForSelector(".replica-video-modal video", { timeout: remainingTimeout() });
   await frame.click(".replica-overlay-close");
   await frame.waitForSelector(".replica-video-modal", { hidden: true, timeout: remainingTimeout() });
 
-  for (const id of ["H05", "A26"]) {
+  for (const id of ["hero-brand-video-media", "team-member-portrait-video-media"]) {
     frame = await previewFrameFor(id);
     await frame.waitForFunction(
       () => {
@@ -395,7 +393,7 @@ async function verifyInteractiveSpecimens() {
     assert.equal(videoState.paused, false, `${id} source video is not playing`);
   }
 
-  frame = await previewFrameFor("G31");
+  frame = await previewFrameFor("multi-step-project-brief-form");
   await frame.click(".replica-brief__choices input");
   await frame.click(".replica-brief__buttons .replica-solid-button");
   await frame.waitForFunction(
@@ -403,23 +401,23 @@ async function verifyInteractiveSpecimens() {
     { timeout: remainingTimeout() },
   );
 
-  frame = await previewFrameFor("G38");
+  frame = await previewFrameFor("cancel-action");
   await frame.click(".replica-brief__buttons .replica-outline-button");
   await frame.waitForSelector(".replica-menu-nav", { timeout: remainingTimeout() });
 
   await interactionPage.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
-  frame = await previewFrameFor("G50");
+  frame = await previewFrameFor("plus-minus-open-close-affordance");
   await frame.click(".js-mobile-toggle-button");
   await frame.waitForSelector('.js-mobile-toggle-button[aria-expanded="true"]', {
     timeout: remainingTimeout(),
   });
   assert.ok(
     await frame.$eval(".js-mobile-awards-content", (element) => element.getBoundingClientRect().height > 0),
-    "G50 disclosure content did not open",
+    "plus-minus-open-close-affordance disclosure content did not open",
   );
   await interactionPage.setViewport({ width: 1200, height: 800, deviceScaleFactor: 1 });
 
-  frame = await previewFrameFor("T12");
+  frame = await previewFrameFor("activate-camera-control");
   await frame.click(".js-video-room-toggle-button");
   await frame.waitForFunction(
     () => document.querySelector(".ll-section--contact")?.getAttribute("data-replica-camera-active") === "true",
@@ -430,10 +428,10 @@ async function verifyInteractiveSpecimens() {
     { timeout: remainingTimeout() },
   );
 
-  frame = await previewFrameFor("T14");
+  frame = await previewFrameFor("back-to-contact-control");
   assert.ok(await frame.$eval(".js-contact-revert-container", (element) => Number.parseFloat(getComputedStyle(element).opacity) > .9));
 
-  frame = await previewFrameFor("T16");
+  frame = await previewFrameFor("grid-settings-input-control");
   const initialThumbLeft = await frame.$eval(".js-slider-thumb > div", (element) => element.style.left);
   await frame.$eval(".js-grid-size-slider", (element) => {
     element.value = "18";
@@ -441,9 +439,9 @@ async function verifyInteractiveSpecimens() {
   });
   assert.notEqual(await frame.$eval(".js-slider-thumb > div", (element) => element.style.left), initialThumbLeft);
 
-  frame = await previewFrameFor("T17");
+  frame = await previewFrameFor("dark-light-appearance-toggle");
   const appearance = await frame.$(".js-light");
-  assert.ok(appearance, "T17 appearance toggle is missing");
+  assert.ok(appearance, "dark-light-appearance-toggle appearance toggle is missing");
   await appearance.click();
   assert.equal(await appearance.evaluate((element) => element.getAttribute("aria-pressed")), "true");
   await page.bringToFront();
@@ -457,21 +455,37 @@ async function clearSearch() {
   await page.keyboard.press("Backspace");
 }
 
-async function chooseOption(selector, pattern) {
-  const value = await page.$eval(
-    selector,
-    (select, serializedPattern) => {
-      if (!(select instanceof HTMLSelectElement)) return null;
-      const expression = new RegExp(serializedPattern, "i");
-      const option = [...select.options].find(
-        (candidate) => expression.test(candidate.value) || expression.test(candidate.textContent ?? ""),
-      );
-      return option?.value ?? null;
-    },
-    pattern.source,
-  );
-  assert.notEqual(value, null, `${selector} has no option matching ${pattern}`);
-  await page.select(selector, value);
+async function filterInventory(field, value) {
+  const selector = field === "groupLabel" ? "[data-browser-group-filter]" : "[data-browser-level-filter]";
+  const expected = inventoryEntries.filter(entry => value === "all" || entry[field] === value).map(entry => entry.id);
+  assert.ok(expected.length, `No records for ${field}=${value}`);
+  assert.deepEqual(await page.select(selector, value), [value]);
+  await waitForResultCount(expected.length);
+  assert.deepEqual((await resultRecords()).map(({ href }) => idFromHref(href)), expected);
+}
+
+async function verifyUnavailableLinks() {
+  const id = encodeURIComponent(inventoryEntries[0].id);
+  const family = encodeURIComponent(sourceFamilies[0].component);
+  const file = encodeURIComponent("/source-pages/" + sourceFamilies[0].pages[0].file);
+  const paths = [
+    `?id=${id}`, `?family=${family}`, `?view=source&id=${id}`,
+    "preview/", `preview/?id=${id}`, `preview/?view=unknown&id=${id}`,
+  ];
+  for (const prefix of ["", "preview/"]) {
+    paths.push(
+      `${prefix}?view=inventory&id=G43`,
+      `${prefix}?view=inventory&id=unknown-example`,
+      `${prefix}?view=source&family=unknown-family`,
+      `${prefix}?view=source&family=${family}&page=${file}`,
+    );
+  }
+  for (const path of paths) {
+    const url = new URL(path, libraryUrl);
+    await page.goto(url.href, { waitUntil: "domcontentloaded", timeout: remainingTimeout(30_000) });
+    await page.waitForSelector('.ds-missing a[href="/library/?view=gallery"]', { timeout: remainingTimeout() });
+    assert.equal(await page.$("[data-browser-preview], [data-component-preview]"), null, url.href);
+  }
 }
 
 async function verifyRouteAndInitialPreview() {
@@ -512,9 +526,9 @@ async function verifySearchAndFilters() {
   );
 
   await clearSearch();
-  await page.keyboard.type("G01");
+  await page.keyboard.type("page-loading-progress-counter");
   await waitForResultCount(1);
-  assert.equal(idFromHref((await resultRecords())[0].href), "G01");
+  assert.equal(idFromHref((await resultRecords())[0].href), "page-loading-progress-counter");
 
   await clearSearch();
   await page.keyboard.type("component-that-does-not-exist-zzzz");
@@ -523,35 +537,30 @@ async function verifySearchAndFilters() {
 
   await clearSearch();
   await waitForResultCount(204);
-  await chooseOption("[data-browser-group-filter]", /^(?:g|global)/i);
-  await waitForResultCount(50);
-  assert.ok((await resultRecords()).every(({ href }) => idFromHref(href)?.startsWith("G")));
-  await chooseOption("[data-browser-group-filter]", /^(?:all|\*)/i);
-  await waitForResultCount(204);
-
-  await chooseOption("[data-browser-level-filter]", /atom/i);
-  await waitForResultCount(100);
-  await chooseOption("[data-browser-level-filter]", /^(?:all|\*)/i);
-  await waitForResultCount(204);
-
-  await chooseOption("[data-browser-group-filter]", /^case study$/i);
-  await waitForResultCount(13);
-  await page.waitForFunction(
-    () => document.querySelector('[data-browser-result][aria-current="true"]')
-      ?.getAttribute("data-entry-key")?.startsWith("C"),
-    { timeout: remainingTimeout() },
-  );
+  await filterInventory("groupLabel", inventoryEntries[0].groupLabel);
+  await filterInventory("groupLabel", "all");
+  const levels = await page.$$eval("[data-browser-level-filter] option", options => options.map(o => o.value));
+  assert.deepEqual(levels.sort(), ["Components", "Elements", "Pages", "Sections", "all"]);
+  const selector = "[data-browser-level-filter]";
+  const elements = await page.$$eval("[data-browser-result]", rows => rows.filter(row =>
+    row.querySelector(".component-browser__result-meta").textContent.endsWith("· Elements")).map(row => row.dataset.entryKey));
+  assert.ok(elements.includes("capability-item"));
+  assert.ok(!elements.includes("service-capability-list"));
+  await page.select(selector, "Elements");
+  await waitForResultCount(elements.length);
+  assert.deepEqual((await resultRecords()).map(({ href }) => idFromHref(href)), elements);
+  await filterInventory("level", "all");
+  await filterInventory("groupLabel", "Case Study");
   const filteredSelection = await page.evaluate(() => ({
     id: new URL(location.href).searchParams.get("id"),
     selected: document.querySelector('[data-browser-result][aria-current="true"]')
       ?.getAttribute("data-entry-key"),
     resultTabStops: document.querySelectorAll('[data-browser-result]:not([tabindex="-1"])').length,
   }));
-  assert.match(filteredSelection.id ?? "", /^C\d{2}$/);
+  assert.equal(inventoryEntries.find(entry => entry.id === filteredSelection.id)?.groupLabel, "Case Study");
   assert.equal(filteredSelection.selected, filteredSelection.id);
   assert.equal(filteredSelection.resultTabStops, 1, "result list must expose one sequential tab stop");
-  await chooseOption("[data-browser-group-filter]", /^(?:all|\*)/i);
-  await waitForResultCount(204);
+  await filterInventory("groupLabel", "all");
 }
 
 async function verifySourceView() {
@@ -814,6 +823,8 @@ async function verifyAllInventoryPreviews() {
 try {
   assert.equal(inventoryEntries.length, 204, "the browser QA requires the full semantic catalog");
   assert.equal(sourceFamilies.length, 25, "the browser QA requires all source families");
+  process.stdout.write("Checking unavailable links.\n");
+  await verifyUnavailableLinks();
   process.stdout.write("Checking route and initial preview.\n");
   await verifyRouteAndInitialPreview();
   process.stdout.write("Checking search and filters.\n");

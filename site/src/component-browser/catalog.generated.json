@@ -1,15 +1,15 @@
 {
-  "version": 1,
+  "version": 2,
   "inventorySource": [
     "lamalama-component-inventory.md",
     "lamalama-component-inventory.xlsx"
   ],
   "inventoryCount": 204,
-  "sourcePageFileCount": 46,
+  "sourcePageFileCount": 45,
   "familyCount": 25,
   "inventory": [
     {
-      "id": "G01",
+      "id": "page-loading-progress-counter",
       "name": "Page loading progress counter",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -29,7 +29,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G02",
+      "id": "main-site-shell-root",
       "name": "Main site shell/root",
       "level": "Organism",
       "levelKey": "organism",
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "id": "G03",
+      "id": "12-column-site-grid-container",
       "name": "12-column site grid/container",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -73,7 +73,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G04",
+      "id": "fixed-bottom-sticky-utility-bar",
       "name": "Fixed bottom sticky utility bar",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -102,7 +102,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G05",
+      "id": "sticky-bar-full-screen-positioning-wrapper",
       "name": "Sticky-bar full-screen positioning wrapper",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -129,7 +129,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G06",
+      "id": "sticky-language-switch-group",
       "name": "Sticky language-switch group",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -163,7 +163,7 @@
       ]
     },
     {
-      "id": "G07",
+      "id": "dutch-language-toggle",
       "name": "Dutch language toggle",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -187,7 +187,7 @@
       ]
     },
     {
-      "id": "G08",
+      "id": "english-language-toggle",
       "name": "English language toggle",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -209,7 +209,7 @@
       ]
     },
     {
-      "id": "G09",
+      "id": "sticky-actions-label",
       "name": "Sticky actions label",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -239,7 +239,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G10",
+      "id": "sticky-action-button-item",
       "name": "Sticky action button item",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -263,7 +263,7 @@
       ]
     },
     {
-      "id": "G11",
+      "id": "sticky-tag-chip-item",
       "name": "Sticky tag/chip item",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -285,7 +285,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G12",
+      "id": "centered-floating-navigation-menu",
       "name": "Centered floating navigation menu",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -320,7 +320,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G13",
+      "id": "menu-open-trigger",
       "name": "Menu open trigger",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -342,7 +342,7 @@
       ]
     },
     {
-      "id": "G14",
+      "id": "menu-close-minimize-control",
       "name": "Menu close/minimize control",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -364,7 +364,7 @@
       ]
     },
     {
-      "id": "G15",
+      "id": "primary-navigation-link-list",
       "name": "Primary navigation link list",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -384,7 +384,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G16",
+      "id": "social-links-cluster",
       "name": "Social links cluster",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -404,7 +404,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G17",
+      "id": "desktop-mobile-language-selector",
       "name": "Desktop/mobile language selector",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -426,7 +426,7 @@
       ]
     },
     {
-      "id": "G18",
+      "id": "pitchdeck-trigger",
       "name": "Pitchdeck trigger",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -448,7 +448,7 @@
       ]
     },
     {
-      "id": "G19",
+      "id": "pitchdeck-overlay-panel",
       "name": "Pitchdeck overlay/panel",
       "level": "Organism",
       "levelKey": "organism",
@@ -468,7 +468,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G20",
+      "id": "pitchdeck-close-minimize-control",
       "name": "Pitchdeck close/minimize control",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -490,7 +490,7 @@
       ]
     },
     {
-      "id": "G21",
+      "id": "pitchdeck-split-media-layout",
       "name": "Pitchdeck split-media layout",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -510,7 +510,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G22",
+      "id": "pitchdeck-multi-list-layout",
       "name": "Pitchdeck multi-list layout",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -530,7 +530,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G23",
+      "id": "pitchdeck-image-grid-layout",
       "name": "Pitchdeck image-grid layout",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -550,7 +550,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G24",
+      "id": "this-is-us-video-overlay",
       "name": "“This is us” video overlay",
       "level": "Organism",
       "levelKey": "organism",
@@ -572,7 +572,7 @@
       ]
     },
     {
-      "id": "G25",
+      "id": "video-play-pause-control",
       "name": "Video play/pause control",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -595,7 +595,7 @@
       ]
     },
     {
-      "id": "G26",
+      "id": "video-elapsed-time-readout",
       "name": "Video elapsed-time readout",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -617,7 +617,7 @@
       ]
     },
     {
-      "id": "G27",
+      "id": "video-duration-readout",
       "name": "Video duration readout",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -639,7 +639,7 @@
       ]
     },
     {
-      "id": "G28",
+      "id": "video-mute-unmute-control",
       "name": "Video mute/unmute control",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -662,7 +662,7 @@
       ]
     },
     {
-      "id": "G29",
+      "id": "video-close-minimize-control",
       "name": "Video close/minimize control",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -685,7 +685,7 @@
       ]
     },
     {
-      "id": "G30",
+      "id": "project-brief-modal",
       "name": "Project brief modal",
       "level": "Organism",
       "levelKey": "organism",
@@ -707,7 +707,7 @@
       ]
     },
     {
-      "id": "G31",
+      "id": "multi-step-project-brief-form",
       "name": "Multi-step project brief form",
       "level": "Organism",
       "levelKey": "organism",
@@ -729,7 +729,7 @@
       ]
     },
     {
-      "id": "G32",
+      "id": "project-type-selector-group",
       "name": "Project-type selector group",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -751,7 +751,7 @@
       ]
     },
     {
-      "id": "G33",
+      "id": "project-type-option",
       "name": "Project-type option",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -773,7 +773,7 @@
       ]
     },
     {
-      "id": "G34",
+      "id": "name-input",
       "name": "Name input",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -795,7 +795,7 @@
       ]
     },
     {
-      "id": "G35",
+      "id": "email-input",
       "name": "Email input",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -817,7 +817,7 @@
       ]
     },
     {
-      "id": "G36",
+      "id": "optional-company-input",
       "name": "Optional company input",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -839,7 +839,7 @@
       ]
     },
     {
-      "id": "G37",
+      "id": "project-details-textarea",
       "name": "Project-details textarea",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -861,7 +861,7 @@
       ]
     },
     {
-      "id": "G38",
+      "id": "cancel-action",
       "name": "Cancel action",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -883,7 +883,7 @@
       ]
     },
     {
-      "id": "G39",
+      "id": "next-step-action",
       "name": "Next-step action",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -905,7 +905,7 @@
       ]
     },
     {
-      "id": "G40",
+      "id": "form-submit-get-in-touch-action",
       "name": "Form submit / “Get in touch” action",
       "level": "Organism",
       "levelKey": "organism",
@@ -927,7 +927,7 @@
       ]
     },
     {
-      "id": "G41",
+      "id": "form-success-state",
       "name": "Form success state",
       "level": "Organism",
       "levelKey": "organism",
@@ -949,7 +949,7 @@
       ]
     },
     {
-      "id": "G42",
+      "id": "form-error-state",
       "name": "Form error state",
       "level": "Organism",
       "levelKey": "organism",
@@ -971,7 +971,7 @@
       ]
     },
     {
-      "id": "G43",
+      "id": "start-a-project-cta",
       "name": "Start a project CTA",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -994,7 +994,7 @@
       ]
     },
     {
-      "id": "G44",
+      "id": "schedule-a-call-cta",
       "name": "Schedule a call CTA",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1017,7 +1017,7 @@
       ]
     },
     {
-      "id": "G45",
+      "id": "get-in-touch-cta",
       "name": "Get in touch CTA",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1040,7 +1040,7 @@
       ]
     },
     {
-      "id": "G46",
+      "id": "contact-person-phone-chip",
       "name": "Contact person / phone chip",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1062,7 +1062,7 @@
       ]
     },
     {
-      "id": "G47",
+      "id": "global-footer-contact-cta",
       "name": "Global footer contact CTA",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1085,7 +1085,7 @@
       ]
     },
     {
-      "id": "G48",
+      "id": "responsive-visibility-variant",
       "name": "Responsive visibility variant",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1107,7 +1107,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "G49",
+      "id": "animated-four-layer-button-link-label",
       "name": "Animated four-layer button/link label",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1130,7 +1130,7 @@
       ]
     },
     {
-      "id": "G50",
+      "id": "plus-minus-open-close-affordance",
       "name": "Plus/minus open-close affordance",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1152,7 +1152,7 @@
       ]
     },
     {
-      "id": "H01",
+      "id": "home-hero",
       "name": "Home hero",
       "level": "Organism",
       "levelKey": "organism",
@@ -1175,7 +1175,7 @@
       ]
     },
     {
-      "id": "H02",
+      "id": "hero-eyebrow-label",
       "name": "Hero eyebrow label",
       "level": "Organism",
       "levelKey": "organism",
@@ -1199,7 +1199,7 @@
       ]
     },
     {
-      "id": "H03",
+      "id": "hero-headline",
       "name": "Hero headline",
       "level": "Organism",
       "levelKey": "organism",
@@ -1223,7 +1223,7 @@
       ]
     },
     {
-      "id": "H04",
+      "id": "hero-body-copy",
       "name": "Hero body copy",
       "level": "Organism",
       "levelKey": "organism",
@@ -1247,7 +1247,7 @@
       ]
     },
     {
-      "id": "H05",
+      "id": "hero-brand-video-media",
       "name": "Hero/brand video media",
       "level": "Organism",
       "levelKey": "organism",
@@ -1272,7 +1272,7 @@
       ]
     },
     {
-      "id": "H06",
+      "id": "featured-work-section",
       "name": "Featured work section",
       "level": "Organism",
       "levelKey": "organism",
@@ -1294,7 +1294,7 @@
       ]
     },
     {
-      "id": "H07",
+      "id": "section-label-eyebrow",
       "name": "Section label/eyebrow",
       "level": "Organism",
       "levelKey": "organism",
@@ -1317,7 +1317,7 @@
       ]
     },
     {
-      "id": "H08",
+      "id": "featured-work-list-grid",
       "name": "Featured work list/grid",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -1339,7 +1339,7 @@
       ]
     },
     {
-      "id": "H09",
+      "id": "work-project-card",
       "name": "Work/project card",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -1362,7 +1362,7 @@
       ]
     },
     {
-      "id": "H10",
+      "id": "project-title",
       "name": "Project title",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1386,7 +1386,7 @@
       ]
     },
     {
-      "id": "H11",
+      "id": "project-category-tag-group",
       "name": "Project category/tag group",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -1409,7 +1409,7 @@
       ]
     },
     {
-      "id": "H12",
+      "id": "project-tag-chip",
       "name": "Project tag/chip",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1432,7 +1432,7 @@
       ]
     },
     {
-      "id": "H13",
+      "id": "view-hover-affordance",
       "name": "“( View + )” hover affordance",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1455,7 +1455,7 @@
       ]
     },
     {
-      "id": "H14",
+      "id": "view-case-link",
       "name": "View case link",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1478,7 +1478,7 @@
       ]
     },
     {
-      "id": "H15",
+      "id": "external-project-site-link",
       "name": "External project/site link",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1501,7 +1501,7 @@
       ]
     },
     {
-      "id": "H16",
+      "id": "project-summary",
       "name": "Project summary",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1525,7 +1525,7 @@
       ]
     },
     {
-      "id": "H17",
+      "id": "project-media-gallery-stream",
       "name": "Project media gallery/stream",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -1550,7 +1550,7 @@
       ]
     },
     {
-      "id": "H18",
+      "id": "image-media-tile",
       "name": "Image media tile",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -1577,7 +1577,7 @@
       ]
     },
     {
-      "id": "H19",
+      "id": "video-media-tile",
       "name": "Video media tile",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -1604,7 +1604,7 @@
       ]
     },
     {
-      "id": "H20",
+      "id": "view-more-work-link",
       "name": "View more work link",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1626,7 +1626,7 @@
       ]
     },
     {
-      "id": "H21",
+      "id": "what-we-do-section",
       "name": "What we do section",
       "level": "Organism",
       "levelKey": "organism",
@@ -1648,7 +1648,7 @@
       ]
     },
     {
-      "id": "H22",
+      "id": "service-tab-strip",
       "name": "Service tab strip",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -1670,7 +1670,7 @@
       ]
     },
     {
-      "id": "H23",
+      "id": "service-tab-button",
       "name": "Service tab/button",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1692,7 +1692,7 @@
       ]
     },
     {
-      "id": "H24",
+      "id": "service-detail-panel",
       "name": "Service detail panel",
       "level": "Organism",
       "levelKey": "organism",
@@ -1714,7 +1714,7 @@
       ]
     },
     {
-      "id": "H25",
+      "id": "service-capability-list",
       "name": "Service capability list",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -1736,7 +1736,7 @@
       ]
     },
     {
-      "id": "H26",
+      "id": "capability-item",
       "name": "Capability item",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1758,7 +1758,7 @@
       ]
     },
     {
-      "id": "H27",
+      "id": "call-us-contact-teaser",
       "name": "Call-us/contact teaser",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -1780,7 +1780,7 @@
       ]
     },
     {
-      "id": "H28",
+      "id": "happy-clients-section",
       "name": "Happy clients section",
       "level": "Organism",
       "levelKey": "organism",
@@ -1802,7 +1802,7 @@
       ]
     },
     {
-      "id": "H29",
+      "id": "client-logo-marquee",
       "name": "Client-logo marquee",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -1824,7 +1824,7 @@
       ]
     },
     {
-      "id": "H30",
+      "id": "client-logo-item",
       "name": "Client-logo item",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1846,7 +1846,7 @@
       ]
     },
     {
-      "id": "H31",
+      "id": "awards-talk-media-module",
       "name": "Awards talk media module",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1870,7 +1870,7 @@
       ]
     },
     {
-      "id": "H32",
+      "id": "culture-teaser",
       "name": "Culture teaser",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -1890,7 +1890,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "H33",
+      "id": "culture-teaser-media",
       "name": "Culture teaser media",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -1913,7 +1913,7 @@
       ]
     },
     {
-      "id": "H34",
+      "id": "our-culture-link",
       "name": "Our culture link",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1933,7 +1933,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "H35",
+      "id": "brief-us-cta",
       "name": "Brief us CTA",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1956,7 +1956,7 @@
       ]
     },
     {
-      "id": "H36",
+      "id": "home-footer-contact-intro",
       "name": "Home footer contact intro",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -1979,7 +1979,7 @@
       ]
     },
     {
-      "id": "H37",
+      "id": "embedded-about-section-navigator",
       "name": "Embedded about-section navigator",
       "level": "Organism",
       "levelKey": "organism",
@@ -1999,7 +1999,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "H38",
+      "id": "in-page-section-thumbnail-nav-item",
       "name": "In-page section thumbnail/nav item",
       "level": "Organism",
       "levelKey": "organism",
@@ -2019,7 +2019,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "W01",
+      "id": "work-archive-hero",
       "name": "Work archive hero",
       "level": "Organism",
       "levelKey": "organism",
@@ -2039,7 +2039,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "W02",
+      "id": "work-archive-eyebrow",
       "name": "Work archive eyebrow",
       "level": "Organism",
       "levelKey": "organism",
@@ -2059,7 +2059,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "W03",
+      "id": "work-archive-heading",
       "name": "Work archive heading",
       "level": "Organism",
       "levelKey": "organism",
@@ -2079,7 +2079,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "W04",
+      "id": "work-listing-sequence",
       "name": "Work listing/sequence",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2102,7 +2102,7 @@
       ]
     },
     {
-      "id": "W05",
+      "id": "repeated-work-card",
       "name": "Repeated work card",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2124,7 +2124,7 @@
       ]
     },
     {
-      "id": "W06",
+      "id": "work-archive-footer-cta",
       "name": "Work archive footer CTA",
       "level": "Organism",
       "levelKey": "organism",
@@ -2146,7 +2146,7 @@
       ]
     },
     {
-      "id": "C01",
+      "id": "case-page-shell",
       "name": "Case page shell",
       "level": "Organism",
       "levelKey": "organism",
@@ -2166,7 +2166,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "C02",
+      "id": "back-to-work-control",
       "name": "Back to work control",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2186,7 +2186,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "C03",
+      "id": "case-title-hero",
       "name": "Case title/hero",
       "level": "Organism",
       "levelKey": "organism",
@@ -2208,7 +2208,7 @@
       ]
     },
     {
-      "id": "C04",
+      "id": "case-category-tag-group",
       "name": "Case category tag group",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2228,7 +2228,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "C05",
+      "id": "case-intro-description",
       "name": "Case intro/description",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2248,7 +2248,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "C06",
+      "id": "external-project-site-cta",
       "name": "External project/site CTA",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2268,7 +2268,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "C07",
+      "id": "credits-block",
       "name": "Credits block",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2288,7 +2288,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "C08",
+      "id": "credit-row",
       "name": "Credit row",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2308,7 +2308,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "C09",
+      "id": "case-media-stream",
       "name": "Case media stream",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2334,7 +2334,7 @@
       ]
     },
     {
-      "id": "C10",
+      "id": "related-work-section",
       "name": "Related work section",
       "level": "Organism",
       "levelKey": "organism",
@@ -2356,7 +2356,7 @@
       ]
     },
     {
-      "id": "C11",
+      "id": "related-project-card",
       "name": "Related project card",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2379,7 +2379,7 @@
       ]
     },
     {
-      "id": "C12",
+      "id": "case-study-view-all-work-cta",
       "name": "View all work CTA",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2401,7 +2401,7 @@
       ]
     },
     {
-      "id": "C13",
+      "id": "case-footer-cta",
       "name": "Case footer CTA",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2424,7 +2424,7 @@
       ]
     },
     {
-      "id": "S01",
+      "id": "page-services--branding",
       "name": "Service page shell",
       "level": "Organism",
       "levelKey": "organism",
@@ -2447,7 +2447,7 @@
       ]
     },
     {
-      "id": "S02",
+      "id": "service-eyebrow",
       "name": "Service eyebrow",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2471,7 +2471,7 @@
       ]
     },
     {
-      "id": "S03",
+      "id": "service-hero-title",
       "name": "Service hero title",
       "level": "Organism",
       "levelKey": "organism",
@@ -2496,7 +2496,7 @@
       ]
     },
     {
-      "id": "S04",
+      "id": "service-attribute-tag-row",
       "name": "Service attribute/tag row",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2520,7 +2520,7 @@
       ]
     },
     {
-      "id": "S05",
+      "id": "service-attribute-tag",
       "name": "Service attribute tag",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2544,7 +2544,7 @@
       ]
     },
     {
-      "id": "S06",
+      "id": "service-introduction",
       "name": "Service introduction",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2569,7 +2569,7 @@
       ]
     },
     {
-      "id": "S07",
+      "id": "service-hero-video-media",
       "name": "Service hero video/media",
       "level": "Organism",
       "levelKey": "organism",
@@ -2595,7 +2595,7 @@
       ]
     },
     {
-      "id": "S08",
+      "id": "next-service-control",
       "name": "Next service control",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2619,7 +2619,7 @@
       ]
     },
     {
-      "id": "S09",
+      "id": "editorial-explanation-block",
       "name": "Editorial explanation block",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2644,7 +2644,7 @@
       ]
     },
     {
-      "id": "S10",
+      "id": "staff-role-label",
       "name": "Staff role label",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2669,7 +2669,7 @@
       ]
     },
     {
-      "id": "S11",
+      "id": "staff-quote-expert-statement",
       "name": "Staff quote/expert statement",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2694,7 +2694,7 @@
       ]
     },
     {
-      "id": "S12",
+      "id": "kpi-statistics-grid",
       "name": "KPI/statistics grid",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2716,7 +2716,7 @@
       ]
     },
     {
-      "id": "S13",
+      "id": "kpi-stat-item",
       "name": "KPI/stat item",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2738,7 +2738,7 @@
       ]
     },
     {
-      "id": "S14",
+      "id": "client-logo-strip",
       "name": "Client logo strip",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2761,7 +2761,7 @@
       ]
     },
     {
-      "id": "S15",
+      "id": "service-feature-tile-card",
       "name": "Service feature tile/card",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2784,7 +2784,7 @@
       ]
     },
     {
-      "id": "S16",
+      "id": "service-process-intro",
       "name": "Service process intro",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2806,7 +2806,7 @@
       ]
     },
     {
-      "id": "S17",
+      "id": "process-steps-container",
       "name": "Process steps container",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2830,7 +2830,7 @@
       ]
     },
     {
-      "id": "S18",
+      "id": "process-step",
       "name": "Process step",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2853,7 +2853,7 @@
       ]
     },
     {
-      "id": "S19",
+      "id": "process-step-number",
       "name": "Process step number",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2876,7 +2876,7 @@
       ]
     },
     {
-      "id": "S20",
+      "id": "process-step-eyebrow",
       "name": "Process step eyebrow",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2899,7 +2899,7 @@
       ]
     },
     {
-      "id": "S21",
+      "id": "process-step-title",
       "name": "Process step title",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2923,7 +2923,7 @@
       ]
     },
     {
-      "id": "S22",
+      "id": "process-capability-list",
       "name": "Process capability list",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -2946,7 +2946,7 @@
       ]
     },
     {
-      "id": "S23",
+      "id": "process-step-description",
       "name": "Process step description",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -2971,7 +2971,7 @@
       ]
     },
     {
-      "id": "S24",
+      "id": "platform-technology-statement",
       "name": "Platform/technology statement",
       "level": "Organism",
       "levelKey": "organism",
@@ -2993,7 +2993,7 @@
       ]
     },
     {
-      "id": "S25",
+      "id": "service-related-work-section",
       "name": "Service-related work section",
       "level": "Organism",
       "levelKey": "organism",
@@ -3016,7 +3016,7 @@
       ]
     },
     {
-      "id": "S26",
+      "id": "service-project-card",
       "name": "Service project card",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -3041,7 +3041,7 @@
       ]
     },
     {
-      "id": "S27",
+      "id": "services-common-view-all-work-cta",
       "name": "View all work CTA",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3064,7 +3064,7 @@
       ]
     },
     {
-      "id": "S28",
+      "id": "service-footer-contact-cta",
       "name": "Service footer contact CTA",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3088,7 +3088,7 @@
       ]
     },
     {
-      "id": "S29",
+      "id": "branding-outcome-metrics-variant",
       "name": "Branding outcome-metrics variant",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3110,7 +3110,7 @@
       ]
     },
     {
-      "id": "S30",
+      "id": "website-performance-metrics-variant",
       "name": "Website performance-metrics variant",
       "level": "Organism",
       "levelKey": "organism",
@@ -3132,7 +3132,7 @@
       ]
     },
     {
-      "id": "S31",
+      "id": "marketing-growth-metrics-variant",
       "name": "Marketing growth-metrics variant",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -3154,7 +3154,7 @@
       ]
     },
     {
-      "id": "S32",
+      "id": "ecommerce-feature-pair-award-winning-mobile-first",
       "name": "Ecommerce feature pair (“Award winning”, “Mobile first”)",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3176,7 +3176,7 @@
       ]
     },
     {
-      "id": "S33",
+      "id": "ecommerce-four-stage-process",
       "name": "Ecommerce four-stage process",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3198,7 +3198,7 @@
       ]
     },
     {
-      "id": "S34",
+      "id": "shopify-platform-statement",
       "name": "Shopify platform statement",
       "level": "Organism",
       "levelKey": "organism",
@@ -3220,7 +3220,7 @@
       ]
     },
     {
-      "id": "A01",
+      "id": "about-page-hero",
       "name": "About page hero",
       "level": "Organism",
       "levelKey": "organism",
@@ -3240,7 +3240,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "A02",
+      "id": "all-in-or-nothing-headline",
       "name": "“All in or nothing” headline",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3260,7 +3260,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "A03",
+      "id": "about-pitchdeck-preview",
       "name": "About pitchdeck preview",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -3280,7 +3280,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "A04",
+      "id": "awwwards-talk-video",
       "name": "Awwwards talk video",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3304,7 +3304,7 @@
       ]
     },
     {
-      "id": "A05",
+      "id": "culture-attribute-row-team-culture-momentum",
       "name": "Culture attribute row (Team/Culture/Momentum)",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -3324,7 +3324,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "A06",
+      "id": "culture-narrative",
       "name": "Culture narrative",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3344,7 +3344,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "A07",
+      "id": "culture-image-gallery",
       "name": "Culture image gallery",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -3367,7 +3367,7 @@
       ]
     },
     {
-      "id": "A08",
+      "id": "explore-our-culture-label-link",
       "name": "Explore our culture label/link",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3387,7 +3387,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "A09",
+      "id": "core-values-section",
       "name": "Core values section",
       "level": "Organism",
       "levelKey": "organism",
@@ -3409,7 +3409,7 @@
       ]
     },
     {
-      "id": "A10",
+      "id": "core-value-card",
       "name": "Core value card",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -3431,7 +3431,7 @@
       ]
     },
     {
-      "id": "A11",
+      "id": "core-value-index-label",
       "name": "Core value index label",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3453,7 +3453,7 @@
       ]
     },
     {
-      "id": "A12",
+      "id": "core-value-headline",
       "name": "Core value headline",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3475,7 +3475,7 @@
       ]
     },
     {
-      "id": "A13",
+      "id": "core-value-description",
       "name": "Core value description",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3497,7 +3497,7 @@
       ]
     },
     {
-      "id": "A14",
+      "id": "belief-manifesto-section",
       "name": "Belief/manifesto section",
       "level": "Organism",
       "levelKey": "organism",
@@ -3519,7 +3519,7 @@
       ]
     },
     {
-      "id": "A15",
+      "id": "work-showcase-statement",
       "name": "Work showcase statement",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3541,7 +3541,7 @@
       ]
     },
     {
-      "id": "A16",
+      "id": "awards-section",
       "name": "Awards section",
       "level": "Organism",
       "levelKey": "organism",
@@ -3563,7 +3563,7 @@
       ]
     },
     {
-      "id": "A17",
+      "id": "awards-table",
       "name": "Awards table",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -3585,7 +3585,7 @@
       ]
     },
     {
-      "id": "A18",
+      "id": "award-row",
       "name": "Award row",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -3607,7 +3607,7 @@
       ]
     },
     {
-      "id": "A19",
+      "id": "clients-section",
       "name": "Clients section",
       "level": "Organism",
       "levelKey": "organism",
@@ -3629,7 +3629,7 @@
       ]
     },
     {
-      "id": "A20",
+      "id": "client-logo-grid-marquee",
       "name": "Client logo grid/marquee",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -3651,7 +3651,7 @@
       ]
     },
     {
-      "id": "A21",
+      "id": "lets-talk-contact-section",
       "name": "Let’s talk contact section",
       "level": "Organism",
       "levelKey": "organism",
@@ -3671,7 +3671,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "A22",
+      "id": "in-page-section-thumbnail-rail",
       "name": "In-page section thumbnail rail",
       "level": "Organism",
       "levelKey": "organism",
@@ -3691,7 +3691,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "A23",
+      "id": "section-thumbnail-item",
       "name": "Section thumbnail item",
       "level": "Organism",
       "levelKey": "organism",
@@ -3711,7 +3711,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "A24",
+      "id": "team-roster-section",
       "name": "Team roster section",
       "level": "Organism",
       "levelKey": "organism",
@@ -3734,7 +3734,7 @@
       ]
     },
     {
-      "id": "A25",
+      "id": "team-member-card",
       "name": "Team member card",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -3757,7 +3757,7 @@
       ]
     },
     {
-      "id": "A26",
+      "id": "team-member-portrait-video-media",
       "name": "Team member portrait/video media",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3783,7 +3783,7 @@
       ]
     },
     {
-      "id": "A27",
+      "id": "team-member-name",
       "name": "Team member name",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3806,7 +3806,7 @@
       ]
     },
     {
-      "id": "A28",
+      "id": "team-member-role-label",
       "name": "Team member role label",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3829,7 +3829,7 @@
       ]
     },
     {
-      "id": "T01",
+      "id": "contact-page-hero",
       "name": "Contact page hero",
       "level": "Organism",
       "levelKey": "organism",
@@ -3851,7 +3851,7 @@
       ]
     },
     {
-      "id": "T02",
+      "id": "postal-address-block",
       "name": "Postal address block",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -3874,7 +3874,7 @@
       ]
     },
     {
-      "id": "T03",
+      "id": "phone-link",
       "name": "Phone link",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3897,7 +3897,7 @@
       ]
     },
     {
-      "id": "T04",
+      "id": "email-link",
       "name": "Email link",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3920,7 +3920,7 @@
       ]
     },
     {
-      "id": "T05",
+      "id": "contact-action-group",
       "name": "Contact action group",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -3943,7 +3943,7 @@
       ]
     },
     {
-      "id": "T06",
+      "id": "social-follow-section",
       "name": "Social follow section",
       "level": "Organism",
       "levelKey": "organism",
@@ -3966,7 +3966,7 @@
       ]
     },
     {
-      "id": "T07",
+      "id": "instagram-link",
       "name": "Instagram link",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -3989,7 +3989,7 @@
       ]
     },
     {
-      "id": "T08",
+      "id": "linkedin-link",
       "name": "LinkedIn link",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4012,7 +4012,7 @@
       ]
     },
     {
-      "id": "T09",
+      "id": "project-brief-form-trigger",
       "name": "Project brief form trigger",
       "level": "Organism",
       "levelKey": "organism",
@@ -4035,7 +4035,7 @@
       ]
     },
     {
-      "id": "T10",
+      "id": "contact-footer-closing-line",
       "name": "Contact footer/closing line",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4059,7 +4059,7 @@
       ]
     },
     {
-      "id": "T11",
+      "id": "join-in-our-dna-interactive-module",
       "name": "“Join in our DNA” interactive module",
       "level": "Organism",
       "levelKey": "organism",
@@ -4081,7 +4081,7 @@
       ]
     },
     {
-      "id": "T12",
+      "id": "activate-camera-control",
       "name": "Activate camera control",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4103,7 +4103,7 @@
       ]
     },
     {
-      "id": "T13",
+      "id": "camera-preview-video-surface",
       "name": "Camera preview/video surface",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -4125,7 +4125,7 @@
       ]
     },
     {
-      "id": "T14",
+      "id": "back-to-contact-control",
       "name": "Back to contact control",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4147,7 +4147,7 @@
       ]
     },
     {
-      "id": "T15",
+      "id": "grid-settings-panel",
       "name": "Grid settings panel",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -4169,7 +4169,7 @@
       ]
     },
     {
-      "id": "T16",
+      "id": "grid-settings-input-control",
       "name": "Grid settings input/control",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4191,7 +4191,7 @@
       ]
     },
     {
-      "id": "T17",
+      "id": "dark-light-appearance-toggle",
       "name": "Dark/light appearance toggle",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -4213,7 +4213,7 @@
       ]
     },
     {
-      "id": "L01",
+      "id": "english-locale-variant",
       "name": "English locale variant",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4235,7 +4235,7 @@
       ]
     },
     {
-      "id": "L02",
+      "id": "dutch-locale-variant",
       "name": "Dutch locale variant",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4257,7 +4257,7 @@
       ]
     },
     {
-      "id": "L03",
+      "id": "language-toggle-active-state",
       "name": "Language-toggle active state",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4279,7 +4279,7 @@
       ]
     },
     {
-      "id": "L04",
+      "id": "translated-content-variant",
       "name": "Translated content variant",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4301,7 +4301,7 @@
       ]
     },
     {
-      "id": "P01",
+      "id": "responsive-image",
       "name": "Responsive image",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4325,7 +4325,7 @@
       ]
     },
     {
-      "id": "P02",
+      "id": "inline-autoplay-video",
       "name": "Inline/autoplay video",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4349,7 +4349,7 @@
       ]
     },
     {
-      "id": "P03",
+      "id": "media-grid",
       "name": "Media grid",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -4372,7 +4372,7 @@
       ]
     },
     {
-      "id": "P04",
+      "id": "split-media-text-layout",
       "name": "Split media/text layout",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -4394,7 +4394,7 @@
       ]
     },
     {
-      "id": "P05",
+      "id": "multi-column-list",
       "name": "Multi-column list",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -4414,7 +4414,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "P06",
+      "id": "horizontal-logo-marquee",
       "name": "Horizontal logo marquee",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -4436,7 +4436,7 @@
       ]
     },
     {
-      "id": "P07",
+      "id": "repeating-card-list",
       "name": "Repeating card list",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -4460,7 +4460,7 @@
       ]
     },
     {
-      "id": "P08",
+      "id": "eyebrow-bracket-label",
       "name": "Eyebrow/bracket label",
       "level": "Molecule",
       "levelKey": "molecule",
@@ -4482,7 +4482,7 @@
       ]
     },
     {
-      "id": "P09",
+      "id": "animated-layered-text-link-button",
       "name": "Animated layered text link/button",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4505,7 +4505,7 @@
       ]
     },
     {
-      "id": "P10",
+      "id": "plus-minus-disclosure-affordance",
       "name": "Plus/minus disclosure affordance",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4528,7 +4528,7 @@
       ]
     },
     {
-      "id": "P11",
+      "id": "parenthesized-plus-view-affordance",
       "name": "Parenthesized plus view affordance",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4551,7 +4551,7 @@
       ]
     },
     {
-      "id": "P12",
+      "id": "tag-chip",
       "name": "Tag/chip",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4571,7 +4571,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "P13",
+      "id": "kpi-numeric-value",
       "name": "KPI numeric value",
       "level": "Atom / primitive",
       "levelKey": "atom",
@@ -4591,7 +4591,7 @@
       "runtimeFamilies": []
     },
     {
-      "id": "P14",
+      "id": "section-divider-anchor-label",
       "name": "Section divider/anchor label",
       "level": "Organism",
       "levelKey": "organism",
@@ -4619,8 +4619,8 @@
       "component": "blocks/backdrop_theme",
       "group": "blocks",
       "wrapperExport": "BackdropThemeBlockFragment",
-      "occurrences": 154,
-      "sourcePageCount": 44,
+      "occurrences": 151,
+      "sourcePageCount": 43,
       "exampleFile": "/source-pages/about-us.html",
       "pages": [
         {
@@ -4629,13 +4629,6 @@
           "route": "/about-us/",
           "label": "About us",
           "count": 6
-        },
-        {
-          "file": "cases--10-10.html",
-          "url": "/source-pages/cases--10-10.html",
-          "route": "/cases/10-10/",
-          "label": "Case / 10 10",
-          "count": 3
         },
         {
           "file": "cases--10-out-of-10.html",
@@ -4933,40 +4926,41 @@
         }
       ],
       "inventoryIds": [
-        "C03",
-        "G02",
-        "H01",
-        "H02",
-        "H03",
-        "H04",
-        "H05",
-        "P14",
-        "S01",
-        "S02",
-        "S03",
-        "S04",
-        "S05",
-        "S06",
-        "S07",
-        "S08",
-        "S09"
+        "awards-talk-media-module",
+        "awwwards-talk-video",
+        "case-title-hero",
+        "culture-teaser-media",
+        "editorial-explanation-block",
+        "hero-body-copy",
+        "hero-brand-video-media",
+        "hero-eyebrow-label",
+        "hero-headline",
+        "home-hero",
+        "main-site-shell-root",
+        "next-service-control",
+        "page-services--branding",
+        "process-step-description",
+        "process-steps-container",
+        "section-divider-anchor-label",
+        "service-attribute-tag",
+        "service-attribute-tag-row",
+        "service-eyebrow",
+        "service-hero-title",
+        "service-hero-video-media",
+        "service-introduction",
+        "staff-quote-expert-statement",
+        "staff-role-label",
+        "work-listing-sequence"
       ]
     },
     {
       "component": "blocks/case_highlighted",
       "group": "blocks",
       "wrapperExport": "CaseHighlightedBlockFragment",
-      "occurrences": 44,
-      "sourcePageCount": 44,
-      "exampleFile": "/source-pages/cases--10-10.html",
+      "occurrences": 43,
+      "sourcePageCount": 43,
+      "exampleFile": "/source-pages/cases--10-out-of-10.html",
       "pages": [
-        {
-          "file": "cases--10-10.html",
-          "url": "/source-pages/cases--10-10.html",
-          "route": "/cases/10-10/",
-          "label": "Case / 10 10",
-          "count": 1
-        },
         {
           "file": "cases--10-out-of-10.html",
           "url": "/source-pages/cases--10-out-of-10.html",
@@ -5270,44 +5264,37 @@
         }
       ],
       "inventoryIds": [
-        "C10",
-        "C11",
-        "C12",
-        "H06",
-        "H07",
-        "H08",
-        "H09",
-        "H10",
-        "H11",
-        "H12",
-        "H13",
-        "H14",
-        "H15",
-        "H16",
-        "H17",
-        "H18",
-        "H19",
-        "H20",
-        "S25",
-        "S26",
-        "S27"
+        "case-study-view-all-work-cta",
+        "external-project-site-link",
+        "featured-work-list-grid",
+        "featured-work-section",
+        "image-media-tile",
+        "project-category-tag-group",
+        "project-media-gallery-stream",
+        "project-summary",
+        "project-tag-chip",
+        "project-title",
+        "related-project-card",
+        "related-work-section",
+        "section-label-eyebrow",
+        "service-project-card",
+        "service-related-work-section",
+        "services-common-view-all-work-cta",
+        "video-media-tile",
+        "view-case-link",
+        "view-hover-affordance",
+        "view-more-work-link",
+        "work-project-card"
       ]
     },
     {
       "component": "blocks/case_item",
       "group": "blocks",
       "wrapperExport": "CaseItemBlockFragment",
-      "occurrences": 173,
-      "sourcePageCount": 44,
-      "exampleFile": "/source-pages/cases--10-10.html",
+      "occurrences": 170,
+      "sourcePageCount": 43,
+      "exampleFile": "/source-pages/cases--10-out-of-10.html",
       "pages": [
-        {
-          "file": "cases--10-10.html",
-          "url": "/source-pages/cases--10-10.html",
-          "route": "/cases/10-10/",
-          "label": "Case / 10 10",
-          "count": 3
-        },
         {
           "file": "cases--10-out-of-10.html",
           "url": "/source-pages/cases--10-out-of-10.html",
@@ -5611,30 +5598,31 @@
         }
       ],
       "inventoryIds": [
-        "C11",
-        "H09",
-        "H10",
-        "H11",
-        "H12",
-        "H13",
-        "H14",
-        "H15",
-        "H16",
-        "H17",
-        "H18",
-        "H19",
-        "P07",
-        "S26",
-        "W04",
-        "W05"
+        "external-project-site-link",
+        "image-media-tile",
+        "parenthesized-plus-view-affordance",
+        "project-category-tag-group",
+        "project-media-gallery-stream",
+        "project-summary",
+        "project-tag-chip",
+        "project-title",
+        "related-project-card",
+        "repeated-work-card",
+        "repeating-card-list",
+        "service-project-card",
+        "video-media-tile",
+        "view-case-link",
+        "view-hover-affordance",
+        "work-listing-sequence",
+        "work-project-card"
       ]
     },
     {
       "component": "blocks/contact_card",
       "group": "blocks",
       "wrapperExport": "ContactCardBlockFragment",
-      "occurrences": 48,
-      "sourcePageCount": 46,
+      "occurrences": 47,
+      "sourcePageCount": 45,
       "exampleFile": "/source-pages/about-us.html",
       "pages": [
         {
@@ -5642,13 +5630,6 @@
           "url": "/source-pages/about-us.html",
           "route": "/about-us/",
           "label": "About us",
-          "count": 1
-        },
-        {
-          "file": "cases--10-10.html",
-          "url": "/source-pages/cases--10-10.html",
-          "route": "/cases/10-10/",
-          "label": "Case / 10 10",
           "count": 1
         },
         {
@@ -5961,33 +5942,33 @@
         }
       ],
       "inventoryIds": [
-        "C13",
-        "G43",
-        "G44",
-        "G45",
-        "G46",
-        "G47",
-        "H27",
-        "H35",
-        "H36",
-        "S28",
-        "T02",
-        "T03",
-        "T04",
-        "T05",
-        "T06",
-        "T07",
-        "T08",
-        "T09",
-        "T10"
+        "brief-us-cta",
+        "call-us-contact-teaser",
+        "case-footer-cta",
+        "contact-action-group",
+        "contact-footer-closing-line",
+        "contact-person-phone-chip",
+        "email-link",
+        "get-in-touch-cta",
+        "global-footer-contact-cta",
+        "home-footer-contact-intro",
+        "instagram-link",
+        "linkedin-link",
+        "phone-link",
+        "postal-address-block",
+        "project-brief-form-trigger",
+        "schedule-a-call-cta",
+        "service-footer-contact-cta",
+        "social-follow-section",
+        "start-a-project-cta"
       ]
     },
     {
       "component": "blocks/footer",
       "group": "blocks",
       "wrapperExport": "FooterBlockFragment",
-      "occurrences": 46,
-      "sourcePageCount": 46,
+      "occurrences": 45,
+      "sourcePageCount": 45,
       "exampleFile": "/source-pages/about-us.html",
       "pages": [
         {
@@ -5995,13 +5976,6 @@
           "url": "/source-pages/about-us.html",
           "route": "/about-us/",
           "label": "About us",
-          "count": 1
-        },
-        {
-          "file": "cases--10-10.html",
-          "url": "/source-pages/cases--10-10.html",
-          "route": "/cases/10-10/",
-          "label": "Case / 10 10",
           "count": 1
         },
         {
@@ -6314,12 +6288,13 @@
         }
       ],
       "inventoryIds": [
-        "C13",
-        "G47",
-        "H36",
-        "S28",
-        "T10",
-        "W06"
+        "brief-us-cta",
+        "case-footer-cta",
+        "contact-footer-closing-line",
+        "global-footer-contact-cta",
+        "home-footer-contact-intro",
+        "service-footer-contact-cta",
+        "work-archive-footer-cta"
       ]
     },
     {
@@ -6339,13 +6314,13 @@
         }
       ],
       "inventoryIds": [
-        "C09",
-        "H17",
-        "H18",
-        "H19",
-        "P01",
-        "P02",
-        "P03"
+        "case-media-stream",
+        "image-media-tile",
+        "inline-autoplay-video",
+        "media-grid",
+        "project-media-gallery-stream",
+        "responsive-image",
+        "video-media-tile"
       ]
     },
     {
@@ -6379,13 +6354,13 @@
         }
       ],
       "inventoryIds": [
-        "S17",
-        "S18",
-        "S19",
-        "S20",
-        "S21",
-        "S22",
-        "S23"
+        "process-capability-list",
+        "process-step",
+        "process-step-description",
+        "process-step-eyebrow",
+        "process-step-number",
+        "process-step-title",
+        "process-steps-container"
       ]
     },
     {
@@ -6433,15 +6408,15 @@
         }
       ],
       "inventoryIds": [
-        "A09",
-        "A10",
-        "A11",
-        "A12",
-        "A13",
-        "A14",
-        "A15",
-        "P07",
-        "P10"
+        "belief-manifesto-section",
+        "core-value-card",
+        "core-value-description",
+        "core-value-headline",
+        "core-value-index-label",
+        "core-values-section",
+        "plus-minus-disclosure-affordance",
+        "repeating-card-list",
+        "work-showcase-statement"
       ]
     },
     {
@@ -6461,11 +6436,11 @@
         }
       ],
       "inventoryIds": [
-        "A24",
-        "A25",
-        "A26",
-        "A27",
-        "A28"
+        "team-member-card",
+        "team-member-name",
+        "team-member-portrait-video-media",
+        "team-member-role-label",
+        "team-roster-section"
       ]
     },
     {
@@ -6499,10 +6474,10 @@
         }
       ],
       "inventoryIds": [
-        "P07",
-        "S09",
-        "S10",
-        "S11"
+        "editorial-explanation-block",
+        "repeating-card-list",
+        "staff-quote-expert-statement",
+        "staff-role-label"
       ]
     },
     {
@@ -6522,25 +6497,25 @@
         }
       ],
       "inventoryIds": [
-        "A04",
-        "G24",
-        "G25",
-        "G26",
-        "G27",
-        "G28",
-        "G29",
-        "H05",
-        "H19",
-        "H31",
-        "P02"
+        "awards-talk-media-module",
+        "awwwards-talk-video",
+        "hero-brand-video-media",
+        "inline-autoplay-video",
+        "this-is-us-video-overlay",
+        "video-close-minimize-control",
+        "video-duration-readout",
+        "video-elapsed-time-readout",
+        "video-media-tile",
+        "video-mute-unmute-control",
+        "video-play-pause-control"
       ]
     },
     {
       "component": "parts/buttons/button",
       "group": "parts",
       "wrapperExport": "ButtonsButtonPartFragment",
-      "occurrences": 588,
-      "sourcePageCount": 46,
+      "occurrences": 576,
+      "sourcePageCount": 45,
       "exampleFile": "/source-pages/about-us.html",
       "pages": [
         {
@@ -6549,13 +6524,6 @@
           "route": "/about-us/",
           "label": "About us",
           "count": 3
-        },
-        {
-          "file": "cases--10-10.html",
-          "url": "/source-pages/cases--10-10.html",
-          "route": "/cases/10-10/",
-          "label": "Case / 10 10",
-          "count": 12
         },
         {
           "file": "cases--10-out-of-10.html",
@@ -6867,43 +6835,43 @@
         }
       ],
       "inventoryIds": [
-        "G10",
-        "G13",
-        "G14",
-        "G18",
-        "G20",
-        "G25",
-        "G28",
-        "G29",
-        "G30",
-        "G31",
-        "G32",
-        "G33",
-        "G34",
-        "G35",
-        "G36",
-        "G37",
-        "G38",
-        "G39",
-        "G40",
-        "G41",
-        "G42",
-        "G43",
-        "G44",
-        "G45",
-        "G49",
-        "G50",
-        "P09",
-        "P10",
-        "P11"
+        "animated-four-layer-button-link-label",
+        "animated-layered-text-link-button",
+        "cancel-action",
+        "email-input",
+        "form-error-state",
+        "form-submit-get-in-touch-action",
+        "form-success-state",
+        "get-in-touch-cta",
+        "menu-close-minimize-control",
+        "menu-open-trigger",
+        "multi-step-project-brief-form",
+        "name-input",
+        "next-step-action",
+        "optional-company-input",
+        "parenthesized-plus-view-affordance",
+        "pitchdeck-close-minimize-control",
+        "pitchdeck-trigger",
+        "plus-minus-disclosure-affordance",
+        "plus-minus-open-close-affordance",
+        "project-brief-modal",
+        "project-details-textarea",
+        "project-type-option",
+        "project-type-selector-group",
+        "schedule-a-call-cta",
+        "start-a-project-cta",
+        "sticky-action-button-item",
+        "video-close-minimize-control",
+        "video-mute-unmute-control",
+        "video-play-pause-control"
       ]
     },
     {
       "component": "parts/img",
       "group": "parts",
       "wrapperExport": "ImgPartFragment",
-      "occurrences": 201,
-      "sourcePageCount": 46,
+      "occurrences": 200,
+      "sourcePageCount": 45,
       "exampleFile": "/source-pages/about-us.html",
       "pages": [
         {
@@ -6912,13 +6880,6 @@
           "route": "/about-us/",
           "label": "About us",
           "count": 11
-        },
-        {
-          "file": "cases--10-10.html",
-          "url": "/source-pages/cases--10-10.html",
-          "route": "/cases/10-10/",
-          "label": "Case / 10 10",
-          "count": 1
         },
         {
           "file": "cases--10-out-of-10.html",
@@ -7230,18 +7191,18 @@
         }
       ],
       "inventoryIds": [
-        "A26",
-        "C09",
-        "H18",
-        "P01"
+        "case-media-stream",
+        "image-media-tile",
+        "responsive-image",
+        "team-member-portrait-video-media"
       ]
     },
     {
       "component": "parts/lang_switch",
       "group": "parts",
       "wrapperExport": "LangSwitchPartFragment",
-      "occurrences": 46,
-      "sourcePageCount": 46,
+      "occurrences": 45,
+      "sourcePageCount": 45,
       "exampleFile": "/source-pages/about-us.html",
       "pages": [
         {
@@ -7249,13 +7210,6 @@
           "url": "/source-pages/about-us.html",
           "route": "/about-us/",
           "label": "About us",
-          "count": 1
-        },
-        {
-          "file": "cases--10-10.html",
-          "url": "/source-pages/cases--10-10.html",
-          "route": "/cases/10-10/",
-          "label": "Case / 10 10",
           "count": 1
         },
         {
@@ -7568,22 +7522,22 @@
         }
       ],
       "inventoryIds": [
-        "G06",
-        "G07",
-        "G08",
-        "G17",
-        "L01",
-        "L02",
-        "L03",
-        "L04"
+        "desktop-mobile-language-selector",
+        "dutch-language-toggle",
+        "dutch-locale-variant",
+        "english-language-toggle",
+        "english-locale-variant",
+        "language-toggle-active-state",
+        "sticky-language-switch-group",
+        "translated-content-variant"
       ]
     },
     {
       "component": "parts/mono_text_reveal",
       "group": "parts",
       "wrapperExport": "MonoTextRevealPartFragment",
-      "occurrences": 1229,
-      "sourcePageCount": 46,
+      "occurrences": 1207,
+      "sourcePageCount": 45,
       "exampleFile": "/source-pages/about-us.html",
       "pages": [
         {
@@ -7592,13 +7546,6 @@
           "route": "/about-us/",
           "label": "About us",
           "count": 32
-        },
-        {
-          "file": "cases--10-10.html",
-          "url": "/source-pages/cases--10-10.html",
-          "route": "/cases/10-10/",
-          "label": "Case / 10 10",
-          "count": 22
         },
         {
           "file": "cases--10-out-of-10.html",
@@ -7910,19 +7857,19 @@
         }
       ],
       "inventoryIds": [
-        "G49",
-        "H02",
-        "H07",
-        "P08",
-        "P14"
+        "animated-four-layer-button-link-label",
+        "eyebrow-bracket-label",
+        "hero-eyebrow-label",
+        "section-divider-anchor-label",
+        "section-label-eyebrow"
       ]
     },
     {
       "component": "parts/text_reveal",
       "group": "parts",
       "wrapperExport": "TextRevealPartFragment",
-      "occurrences": 437,
-      "sourcePageCount": 46,
+      "occurrences": 435,
+      "sourcePageCount": 45,
       "exampleFile": "/source-pages/about-us.html",
       "pages": [
         {
@@ -7931,13 +7878,6 @@
           "route": "/about-us/",
           "label": "About us",
           "count": 37
-        },
-        {
-          "file": "cases--10-10.html",
-          "url": "/source-pages/cases--10-10.html",
-          "route": "/cases/10-10/",
-          "label": "Case / 10 10",
-          "count": 2
         },
         {
           "file": "cases--10-out-of-10.html",
@@ -8249,26 +8189,26 @@
         }
       ],
       "inventoryIds": [
-        "H03",
-        "H04",
-        "H10",
-        "H16",
-        "P09",
-        "S03",
-        "S06",
-        "S09",
-        "S10",
-        "S11",
-        "S21",
-        "S23"
+        "animated-layered-text-link-button",
+        "editorial-explanation-block",
+        "hero-body-copy",
+        "hero-headline",
+        "process-step-description",
+        "process-step-title",
+        "project-summary",
+        "project-title",
+        "service-hero-title",
+        "service-introduction",
+        "staff-quote-expert-statement",
+        "staff-role-label"
       ]
     },
     {
       "component": "parts/webgl_image",
       "group": "parts",
       "wrapperExport": "WebglImagePartFragment",
-      "occurrences": 250,
-      "sourcePageCount": 44,
+      "occurrences": 246,
+      "sourcePageCount": 43,
       "exampleFile": "/source-pages/about-us.html",
       "pages": [
         {
@@ -8276,13 +8216,6 @@
           "url": "/source-pages/about-us.html",
           "route": "/about-us/",
           "label": "About us",
-          "count": 4
-        },
-        {
-          "file": "cases--10-10.html",
-          "url": "/source-pages/cases--10-10.html",
-          "route": "/cases/10-10/",
-          "label": "Case / 10 10",
           "count": 4
         },
         {
@@ -8581,32 +8514,25 @@
         }
       ],
       "inventoryIds": [
-        "A07",
-        "A26",
-        "C09",
-        "H18",
-        "H33",
-        "P01",
-        "S07",
-        "S15",
-        "S26"
+        "case-media-stream",
+        "culture-image-gallery",
+        "culture-teaser-media",
+        "image-media-tile",
+        "responsive-image",
+        "service-feature-tile-card",
+        "service-hero-video-media",
+        "service-project-card",
+        "team-member-portrait-video-media"
       ]
     },
     {
       "component": "parts/webgl_video",
       "group": "parts",
       "wrapperExport": "WebglVideoPartFragment",
-      "occurrences": 87,
-      "sourcePageCount": 42,
-      "exampleFile": "/source-pages/cases--10-10.html",
+      "occurrences": 84,
+      "sourcePageCount": 41,
+      "exampleFile": "/source-pages/cases--10-out-of-10.html",
       "pages": [
-        {
-          "file": "cases--10-10.html",
-          "url": "/source-pages/cases--10-10.html",
-          "route": "/cases/10-10/",
-          "label": "Case / 10 10",
-          "count": 3
-        },
         {
           "file": "cases--10-out-of-10.html",
           "url": "/source-pages/cases--10-out-of-10.html",
@@ -8896,14 +8822,14 @@
         }
       ],
       "inventoryIds": [
-        "A04",
-        "A26",
-        "C09",
-        "H05",
-        "H19",
-        "H31",
-        "P02",
-        "S07"
+        "awards-talk-media-module",
+        "awwwards-talk-video",
+        "case-media-stream",
+        "hero-brand-video-media",
+        "inline-autoplay-video",
+        "service-hero-video-media",
+        "team-member-portrait-video-media",
+        "video-media-tile"
       ]
     },
     {
@@ -8923,9 +8849,9 @@
         }
       ],
       "inventoryIds": [
-        "A16",
-        "A17",
-        "A18"
+        "award-row",
+        "awards-section",
+        "awards-table"
       ]
     },
     {
@@ -8945,23 +8871,23 @@
         }
       ],
       "inventoryIds": [
-        "T01",
-        "T02",
-        "T03",
-        "T04",
-        "T05",
-        "T06",
-        "T07",
-        "T08",
-        "T09",
-        "T10",
-        "T11",
-        "T12",
-        "T13",
-        "T14",
-        "T15",
-        "T16",
-        "T17"
+        "activate-camera-control",
+        "back-to-contact-control",
+        "camera-preview-video-surface",
+        "contact-action-group",
+        "contact-footer-closing-line",
+        "contact-page-hero",
+        "dark-light-appearance-toggle",
+        "email-link",
+        "grid-settings-input-control",
+        "grid-settings-panel",
+        "instagram-link",
+        "join-in-our-dna-interactive-module",
+        "linkedin-link",
+        "phone-link",
+        "postal-address-block",
+        "project-brief-form-trigger",
+        "social-follow-section"
       ]
     },
     {
@@ -8981,13 +8907,13 @@
         }
       ],
       "inventoryIds": [
-        "A07",
-        "C09",
-        "H17",
-        "H18",
-        "H19",
-        "P03",
-        "P04"
+        "case-media-stream",
+        "culture-image-gallery",
+        "image-media-tile",
+        "media-grid",
+        "project-media-gallery-stream",
+        "split-media-text-layout",
+        "video-media-tile"
       ]
     },
     {
@@ -9014,18 +8940,18 @@
         }
       ],
       "inventoryIds": [
-        "H01",
-        "H02",
-        "H03",
-        "H04",
-        "H05",
-        "S02",
-        "S03",
-        "S04",
-        "S05",
-        "S06",
-        "S07",
-        "S08"
+        "hero-body-copy",
+        "hero-brand-video-media",
+        "hero-eyebrow-label",
+        "hero-headline",
+        "home-hero",
+        "next-service-control",
+        "service-attribute-tag",
+        "service-attribute-tag-row",
+        "service-eyebrow",
+        "service-hero-title",
+        "service-hero-video-media",
+        "service-introduction"
       ]
     },
     {
@@ -9073,13 +8999,13 @@
         }
       ],
       "inventoryIds": [
-        "A19",
-        "A20",
-        "H28",
-        "H29",
-        "H30",
-        "P06",
-        "S14"
+        "client-logo-grid-marquee",
+        "client-logo-item",
+        "client-logo-marquee",
+        "client-logo-strip",
+        "clients-section",
+        "happy-clients-section",
+        "horizontal-logo-marquee"
       ]
     },
     {
@@ -9099,46 +9025,46 @@
         }
       ],
       "inventoryIds": [
-        "H21",
-        "H22",
-        "H23",
-        "H24",
-        "H25",
-        "H26",
-        "S01",
-        "S02",
-        "S03",
-        "S04",
-        "S05",
-        "S06",
-        "S07",
-        "S08",
-        "S09",
-        "S10",
-        "S11",
-        "S12",
-        "S13",
-        "S14",
-        "S15",
-        "S16",
-        "S17",
-        "S18",
-        "S19",
-        "S20",
-        "S21",
-        "S22",
-        "S23",
-        "S24",
-        "S25",
-        "S26",
-        "S27",
-        "S28",
-        "S29",
-        "S30",
-        "S31",
-        "S32",
-        "S33",
-        "S34"
+        "branding-outcome-metrics-variant",
+        "capability-item",
+        "client-logo-strip",
+        "ecommerce-feature-pair-award-winning-mobile-first",
+        "ecommerce-four-stage-process",
+        "editorial-explanation-block",
+        "kpi-stat-item",
+        "kpi-statistics-grid",
+        "marketing-growth-metrics-variant",
+        "next-service-control",
+        "page-services--branding",
+        "platform-technology-statement",
+        "process-capability-list",
+        "process-step",
+        "process-step-description",
+        "process-step-eyebrow",
+        "process-step-number",
+        "process-step-title",
+        "process-steps-container",
+        "service-attribute-tag",
+        "service-attribute-tag-row",
+        "service-capability-list",
+        "service-detail-panel",
+        "service-eyebrow",
+        "service-feature-tile-card",
+        "service-footer-contact-cta",
+        "service-hero-title",
+        "service-hero-video-media",
+        "service-introduction",
+        "service-process-intro",
+        "service-project-card",
+        "service-related-work-section",
+        "service-tab-button",
+        "service-tab-strip",
+        "services-common-view-all-work-cta",
+        "shopify-platform-statement",
+        "staff-quote-expert-statement",
+        "staff-role-label",
+        "website-performance-metrics-variant",
+        "what-we-do-section"
       ]
     },
     {
@@ -9158,11 +9084,11 @@
         }
       ],
       "inventoryIds": [
-        "A24",
-        "A25",
-        "A26",
-        "A27",
-        "A28"
+        "team-member-card",
+        "team-member-name",
+        "team-member-portrait-video-media",
+        "team-member-role-label",
+        "team-roster-section"
       ]
     }
   ]

@@ -624,6 +624,20 @@ function createLanguageSwitchController(
   reducedMotion: boolean,
   animateVisual: ReturnType<typeof createVisualAnimator>["animate"],
 ): SourceButtonController | null {
+  // Captured footers use Dutch first. Match the Bottom Rail in both
+  // visual order and keyboard order, keeping the active locale and URLs.
+  const english = element.querySelector<HTMLElement>('[data-swup-morph="lang-switch-item-en"]');
+  const dutch = element.querySelector<HTMLElement>('[data-swup-morph="lang-switch-item-nl"]');
+  const toggle = element.querySelector<HTMLElement>(".js-lang-switch-toggle");
+  if (english && dutch && toggle) {
+    if (element.firstElementChild !== english) {
+      element.prepend(english);
+      element.append(dutch);
+      english.querySelector(".js-second-label")?.classList.replace("js-second-label", "js-first-label");
+      dutch.querySelector(".js-first-label")?.classList.replace("js-first-label", "js-second-label");
+    }
+    toggle.classList.toggle("justify-end", dutch.dataset.active === "true");
+  }
   const firstWrapper = element.querySelector<HTMLElement>(".js-first-label");
   const secondWrapper = element.querySelector<HTMLElement>(".js-second-label");
   if (
@@ -635,7 +649,6 @@ function createLanguageSwitchController(
 
   const firstReveal = new MonoTextReveal(firstWrapper, reducedMotion);
   const secondReveal = new MonoTextReveal(secondWrapper, reducedMotion);
-  const toggle = element.querySelector<HTMLElement>(".js-lang-switch-toggle");
   const toggleStyle = toggle?.style.cssText ?? "";
   let entered = false;
   element.dataset.replicaLanguageSwitchEnhanced = "true";

@@ -1,0 +1,78 @@
+@import "./about-contact.css";
+@import "./overlays.css";
+
+/* The reference stage always has its own viewport. The public site and the
+   older playground keep their own motion, navigation and loading sequence. */
+html:has(.section-frame), body:has(.section-frame) { overflow: hidden; }
+.section-frame { isolation: isolate; }
+.section-frame .replica-shell * { cursor: default !important; }
+.section-frame :is(.replica-header button, .replica-header a[href^="/"],
+  .replica-brief__choices label, .ll-part--buttons-button[href="#form"], .ll-part--buttons-button[href^="/"],
+  .js-sticky-item .js-title-toggle, .js-settings-container .js-title-toggle,
+  .js-children-container a[href^="/"], .js-open-pitchdeck-sticky, .js-toggle-showreel,
+  .js-case-item:not(.is-replica-case-mobile), a.ll-block--case-item-title[href^="/cases/"],
+  .js-work-categories .js-tag-item, .js-mobile-toggle-button) {
+  &, & * { cursor: pointer !important; }
+}
+.section-frame .js-case-item .js-content-slider-inner,
+.section-frame .js-case-item .js-content-slider-inner * { cursor: grab !important; }
+.section-frame .js-case-item a:not([href^="/cases/"]),
+.section-frame .js-case-item a:not([href^="/cases/"]) * { cursor: default !important; }
+.section-frame .replica-brief :is(input:not([type="checkbox"]), textarea) { cursor: text !important; }
+.section-frame .replica-brief__choices input:focus-visible + span { outline: 1px solid currentColor; outline-offset: 2px; }
+.section-frame.component-preview--page:not([data-context]) :is(.replica-header, .replica-bottom-rail) { display: none; }
+.section-frame .replica-skip-link { display: none; }
+.section-frame .ll-scroller { scroll-behavior: auto; }
+.section-frame :is(.replica-menu__message, .replica-menu-row__label, .replica-menu-nav, .replica-contact-card,
+  .replica-bottom-rail, .js-sticky-item, .js-mono-text-reveal, .replica-text-reveal-word, .js-animation-target) {
+  animation-delay: -3s !important;
+  transition-delay: 0s !important;
+  transition-duration: 0s !important;
+}
+.section-frame[data-section-kind="footer"] .js-scroll-content,
+.section-frame[data-section-kind="clients"] .js-scroll-content,
+.section-frame[data-section-kind="features"] .js-scroll-content,
+.section-frame[data-section-kind="benefits"] .js-scroll-content {
+  display: grid;
+  min-height: 100svh;
+  align-items: center;
+}
+.section-frame[data-section-kind="footer"] .js-scroll-content { align-items: end; }
+.section-frame[data-section-kind="footer"] footer { width: 100%; }
+.section-frame[data-section-kind="work"] .ll-section--case_overview { padding-block: 0 5.5rem; }
+.section-frame[data-section-kind="next-service"] .ll-section--introduction_service { min-height: 100svh; }
+.section-frame[data-section-kind="hero"] :is(.ll-section--hero_basic, .ll-section--hero_case) { min-height: 85svh; }
+.section-frame .replica-brief__field:not(.is-active) { opacity: .65; }
+.section-frame .replica-pitchdeck__thumbs { transition: none !important; }
+.section-frame .js-marquee-container, .section-frame .js-marquee-container * { animation-play-state: paused !important; }
+
+.section-spotlight {
+  pointer-events: none;
+  position: fixed;
+  z-index: 10000;
+  border-radius: .25rem;
+  --spotlight-dim: rgb(0 0 0 / .81);
+  box-shadow: 0 0 0 220vmax var(--spotlight-dim);
+  animation: section-dim .14s var(--replica-ease-out) both;
+}
+.section-spotlight--split {
+  inset: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--spotlight-dim);
+}
+@keyframes section-dim { from { opacity: 0; } to { opacity: 1; } }
+.section-frame [data-spot-dim], .section-frame #page [data-spot-dim] { opacity: .07 !important; }
+.section-frame .js-open-pitchdeck-sticky:has([data-spot-thumbnail]) .js-image:not([data-spot-thumbnail]) {
+  opacity: 0 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-spotlight { animation: none; }
+}
+
+/* A reference must be visible as soon as its row is focused, even if its
+   ordinary entrance animation would start below the current scroll line. */
+.section-frame .source-page :is([data-replica-reveal], .replica-text-reveal-line) {
+  transition: none !important;
+}
+.section-frame .js-mobile-awards-content { transition: none !important; }

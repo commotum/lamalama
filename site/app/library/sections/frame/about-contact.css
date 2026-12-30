@@ -1,0 +1,31 @@
+/* Reflow after fonts load. The captured height can clip the last award. */
+.section-frame .js-mobile-awards-content[data-replica-expanded="true"] { height: auto !important; }
+
+/* Name and marker must reach their final hover positions before measurement. */
+body:has(.section-spotlight) .section-frame .js-member-item :is(.js-text, .js-icon, .js-line) {
+  transition-duration: 0s;
+}
+
+.section-frame :is(.js-mobile-toggle-button, .js-sticky-video-room button, .js-settings-container button,
+  .js-mobile-video-room-button, .js-revert-to-contact-button, .js-grid-size-slider) {
+  &, & * { cursor: pointer !important; }
+}
+.section-frame .js-slider-thumb:has(+ input:focus-visible) {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* The capture keeps the two views mounted together. Keep hidden controls
+   out of the tab order and expose Grid Settings in the phone simulation. */
+.section-frame .ll-section--contact:not([data-replica-camera-active="true"]) .js-contact-revert-container {
+  display: none;
+}
+.section-frame [data-replica-camera-active="true"] > .ll-container[data-component="blocks/backdrop_theme"]
+  > :not(.js-video-room-backdrop-video-item, .js-contact-revert-container, :has(> .js-settings-container)) {
+  visibility: hidden;
+}
+@media (max-width: 999px) {
+  .section-frame .ll-section--contact:not([data-replica-camera-active="true"]) .js-settings-container {
+    display: none;
+  }
+}

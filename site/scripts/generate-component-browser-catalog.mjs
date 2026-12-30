@@ -17,18 +17,6 @@ const expectedInventoryCount = 204;
 const workbookColumnCount = 13;
 const requiredWorkbookColumns = [0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12];
 
-const groupLabels = {
-  G: "Global & Interaction",
-  H: "Home",
-  W: "Work Index",
-  C: "Case Study",
-  S: "Services Common",
-  A: "About",
-  T: "Contact",
-  L: "Language",
-  P: "Media & Layout Primitives",
-};
-
 const levelKeys = {
   "Atom / primitive": "atom",
   Molecule: "molecule",
@@ -82,35 +70,8 @@ function parseList(value) {
   return value.split(";").map(cleanCell).filter(Boolean);
 }
 
-function parseInventory(markdown) {
-  const entries = [];
-  let section = "";
-  for (const line of markdown.split(/\r?\n/)) {
-    const heading = /^###\s+(.+)$/.exec(line);
-    if (heading) section = heading[1].trim();
-    if (!/^\|\s*[A-Z]\d{2}\s*\|/.test(line)) continue;
-    const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
-    const [id, name, level, purpose, projectClasses, utilityClasses, confidence] = cells;
-    const group = id[0];
-    entries.push({
-      id,
-      name,
-      level,
-      levelKey: levelKeys[level] ?? level.toLowerCase(),
-      group,
-      groupLabel: groupLabels[group] ?? section,
-      purpose,
-      interactions: "",
-      observedTemplates: [],
-      projectClasses: parseList(projectClasses),
-      utilityClasses: parseList(utilityClasses),
-      classEvidenceStatus: "",
-      confidence,
-      representativeUrl: "",
-      notes: "",
-    });
-  }
-  return entries;
+function slug(name) {
+  return name.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 function decodeXml(value) {
@@ -171,7 +132,7 @@ async function parseWorkbookInventory() {
 
 function expandIdToken(token) {
   const match = /^([A-Z])(\d{2})(?:-([A-Z]?)(\d{2}))?$/.exec(token.trim());
-  if (!match) return [];
+  if (!match) throw new Error("Invalid inventory reference " + token);
   const [, prefix, startText, endPrefix, endText] = match;
   const start = Number(startText);
   const end = endText ? Number(endText) : start;
@@ -435,22 +396,9 @@ const preferredSourceFilesByGroup = {
 // concrete English specimen within that family for the browser's default view.
 // `contains` is resolved to an occurrence at generation time and never emitted.
 const sourceBindingOverrides = {
-  G06: { sourceFile: "contact.html" },
-  G07: { sourceFile: "contact.html", selector: '[data-swup-morph="lang-switch-item-nl"]' },
-  G08: { sourceFile: "contact.html", selector: '[data-swup-morph="lang-switch-item-en"]' },
-  G10: { sourceFile: "contact.html", contains: "start a project" },
-  G13: { sourceFile: "home.html", contains: "( + ) work" },
-  G14: { sourceFile: "about-us.html", contains: "view our awards" },
-  G17: { sourceFile: "contact.html", selector: ".js-lang-switch-toggle" },
-  G18: { sourceFile: "home.html", contains: "( + ) work" },
-  G20: { sourceFile: "about-us.html", contains: "view our awards" },
   G43: { sourceFile: "contact.html", contains: "start a project" },
   G44: { sourceFile: "contact.html", contains: "schedule a call" },
-  G45: { family: "sections/contact", sourceFile: "contact.html", selector: ".js-get-in-touch-label" },
   G46: { sourceFile: "contact.html" },
-  G47: { family: "blocks/footer", sourceFile: "work.html" },
-  G49: { sourceFile: "contact.html", contains: "start a project", selector: ".js-text" },
-  G50: { sourceFile: "about-us.html", contains: "view our awards" },
 
   H01: { family: "sections/hero_extended", sourceFile: "home.html", occurrence: 0 },
   H02: { sourceFile: "home.html", contains: "we are lama lama" },
@@ -487,24 +435,18 @@ const sourceBindingOverrides = {
   W05: { sourceFile: "work.html", occurrence: 0 },
   W06: { sourceFile: "work.html", occurrence: 0 },
 
-  C03: { family: "blocks/backdrop_theme", sourceFile: "cases--moov.html", occurrence: 0, selector: ".ll-heading-1, .ll-heading-2, .ll-text-reveal" },
-  C09: { sourceFile: "cases--moov.html", occurrence: 0 },
   C10: { sourceFile: "cases--moov.html", occurrence: 0 },
   C11: { sourceFile: "cases--moov.html", occurrence: 0 },
   C12: { sourceFile: "cases--moov.html", occurrence: 0, selector: 'a[href="/work/"]' },
-  C13: { sourceFile: "cases--moov.html", occurrence: 0 },
 
-  S01: { family: "blocks/backdrop_theme", sourceFile: "services--branding.html", occurrence: 0 },
   S02: { sourceFile: "services--branding.html", occurrence: 0, selector: ".ll-part--label" },
   S03: { sourceFile: "services--branding.html", contains: "building brands people feel" },
   S06: { sourceFile: "services--branding.html", contains: "we craft brands with soul" },
   S07: { sourceFile: "services--branding.html", occurrence: 0 },
   S08: { sourceFile: "services--branding.html", occurrence: 1 },
-  S09: { sourceFile: "services--branding.html", occurrence: 2 },
   S10: { family: "blocks/backdrop_theme", sourceFile: "services--branding.html", occurrence: 2, selector: ".ll-part--label" },
   S11: { family: "blocks/backdrop_theme", sourceFile: "services--branding.html", occurrence: 2, selector: ".ll-body-md" },
   S14: { sourceFile: "services--branding.html", occurrence: 0, selector: ".js-marquee-container" },
-  S15: { sourceFile: "services--branding.html", occurrence: 0 },
   S17: { family: "blocks/backdrop_theme", sourceFile: "services--branding.html", occurrence: 5, selector: ".ll-block--stacking-cards" },
   S18: { sourceFile: "services--branding.html", occurrence: 0 },
   S19: { sourceFile: "services--branding.html", occurrence: 0, selector: ".ll-add-number" },
@@ -515,25 +457,17 @@ const sourceBindingOverrides = {
   S25: { family: "blocks/case_highlighted", sourceFile: "services--branding.html", occurrence: 0 },
   S26: { sourceFile: "services--branding.html", occurrence: 0 },
   S27: { sourceFile: "services--branding.html", occurrence: 0, selector: 'a[href="/work/"]' },
-  S28: { sourceFile: "services--branding.html", occurrence: 0 },
 
   A04: { family: "blocks/backdrop_theme", sourceFile: "about-us.html", occurrence: 1, selector: ".js-sticky-item-showreel" },
-  A07: { family: "blocks/backdrop_theme", sourceFile: "about-us.html", occurrence: 1, selector: "img.ll-part--webgl-image" },
   A09: { sourceFile: "about-us.html", occurrence: 0 },
-  A10: { sourceFile: "about-us.html", occurrence: 0 },
   A11: { sourceFile: "about-us.html", occurrence: 0, selector: ".ll-part--label" },
   A12: { sourceFile: "about-us.html", occurrence: 0, selector: ".ll-heading-1" },
   A13: { sourceFile: "about-us.html", occurrence: 0, selector: ".ll-add-stackingCardDescription" },
-  A14: { sourceFile: "about-us.html", occurrence: 0 },
-  A15: { sourceFile: "about-us.html", occurrence: 0, selector: ".ll-heading-1", selectorOccurrence: 3 },
   A16: { sourceFile: "about-us.html", occurrence: 0 },
   A17: { sourceFile: "about-us.html", occurrence: 0, selector: ".js-content" },
   A18: { sourceFile: "about-us.html", occurrence: 0, selector: ".js-award-list-item" },
-  A19: { sourceFile: "home.html", occurrence: 0 },
-  A20: { sourceFile: "home.html", occurrence: 0, selector: ".js-marquee-container" },
   A24: { sourceFile: "about-us.html", occurrence: 0 },
   A25: { sourceFile: "about-us.html", occurrence: 0, selector: ".js-member-item" },
-  A26: { family: "blocks/team_member_list", sourceFile: "about-us.html", occurrence: 0, selector: ".js-member-item video" },
   A27: { sourceFile: "about-us.html", occurrence: 0, selector: ".js-member-item .js-text-reveal" },
   A28: { sourceFile: "about-us.html", occurrence: 0, selector: ".js-member-item .js-role" },
 
@@ -542,18 +476,14 @@ const sourceBindingOverrides = {
   T03: { family: "sections/contact", sourceFile: "contact.html", occurrence: 0, selector: ".js-phone" },
   T04: { family: "sections/contact", sourceFile: "contact.html", occurrence: 0, selector: ".js-email" },
   T05: { family: "sections/contact", sourceFile: "contact.html", occurrence: 0, selector: ".js-buttons-container" },
-  T06: { family: "sections/contact", sourceFile: "contact.html", occurrence: 0, selector: ".js-follow-us-label" },
   T07: { family: "sections/contact", sourceFile: "contact.html", occurrence: 0, selector: 'a.js-socials-link[href*="instagram"]' },
   T08: { family: "sections/contact", sourceFile: "contact.html", occurrence: 0, selector: 'a.js-socials-link[href*="linkedin"]' },
   T09: { family: "sections/contact", sourceFile: "contact.html", occurrence: 0, selector: '.js-buttons-container a[href="#form"]' },
-  T10: { family: "sections/contact", sourceFile: "contact.html", occurrence: 0, selector: ".js-get-in-touch-label" },
 
-  P01: { sourceFile: "about-us.html", occurrence: 3 },
   P02: { sourceFile: "services--branding.html", occurrence: 0 },
   P03: { sourceFile: "about-us.html", occurrence: 0 },
   P04: { sourceFile: "about-us.html", occurrence: 0 },
   P06: { sourceFile: "home.html", occurrence: 0, selector: ".js-marquee-container" },
-  P07: { sourceFile: "work.html", occurrence: 0 },
   P08: { sourceFile: "home.html", contains: "we are lama lama" },
   P09: { sourceFile: "contact.html", contains: "start a project" },
   P10: { sourceFile: "about-us.html", contains: "view our awards" },
@@ -562,15 +492,14 @@ const sourceBindingOverrides = {
 };
 
 const inventoryMarkdown = await readFile(inventoryPath, "utf8");
-const markdownInventory = parseInventory(inventoryMarkdown);
+const markdownIds = Array.from(inventoryMarkdown.matchAll(/^\|\s*([A-Z]\d{2})\s*\|/gm), (match) => match[1]);
 const workbookRows = await parseWorkbookInventory();
-if (markdownInventory.length !== expectedInventoryCount) {
-  throw new Error(`Expected ${expectedInventoryCount} Markdown inventory rows, found ${markdownInventory.length}`);
+if (markdownIds.length !== expectedInventoryCount) {
+  throw new Error(`Expected ${expectedInventoryCount} Markdown inventory rows, found ${markdownIds.length}`);
 }
 if (workbookRows.length !== expectedInventoryCount) {
   throw new Error(`Expected ${expectedInventoryCount} workbook inventory rows, found ${workbookRows.length}`);
 }
-const markdownIds = markdownInventory.map((entry) => entry.id);
 const workbookIds = workbookRows.map((row) => row[0]);
 if (new Set(markdownIds).size !== markdownIds.length) throw new Error("Markdown inventory contains duplicate IDs");
 if (new Set(workbookIds).size !== workbookIds.length) throw new Error("Workbook inventory contains duplicate IDs");
@@ -582,15 +511,27 @@ if (missingWorkbookIds.length || extraWorkbookIds.length) {
   );
 }
 const workbookById = new Map(workbookRows.map((row) => [row[0], row]));
-const inventory = markdownInventory.map((entry) => {
-  const row = workbookById.get(entry.id);
-  if (!row) throw new Error(`Workbook inventory is missing ${entry.id}`);
-  return {
-    ...entry,
+// Workbook row numbers join the two inputs and the capture selectors at build
+// time. Public keys come from each component's name or the full-page route.
+const names = Map.groupBy(workbookRows, (row) => slug(row[1]));
+const keys = new Set();
+const byRow = new Map();
+for (const rowId of markdownIds) {
+  const row = workbookById.get(rowId);
+  const page = pageBindingOverrides[rowId];
+  const name = slug(row[1]);
+  const id = page?.selector === "#page"
+    ? "page-" + page.sourceFile.replace(/\.html$/, "")
+    : names.get(name).length > 1 ? slug(row[2]) + "-" + name : name;
+  if (!id || keys.has(id)) throw new Error("Missing or duplicate specimen name for " + rowId);
+  keys.add(id);
+  byRow.set(rowId, {
+    id,
     name: row[1],
-    groupLabel: row[2],
     level: row[3],
-    levelKey: levelKeys[row[3]] ?? row[3].toLowerCase(),
+    levelKey: levelKeys[row[3]],
+    group: rowId[0],
+    groupLabel: row[2],
     purpose: row[4],
     interactions: row[5],
     observedTemplates: parseList(row[6]),
@@ -600,10 +541,15 @@ const inventory = markdownInventory.map((entry) => {
     confidence: row[10],
     representativeUrl: row[11],
     notes: row[12],
-  };
-});
+    runtimeFamilies: [],
+  });
+}
+const inventory = [...byRow.values()];
 
+const projects = JSON.parse(await readFile(path.join(projectRoot, "src/data/archive-projects.json"), "utf8"));
+const cases = new Set(projects.map(project => `cases--${project.slug}.html`));
 const files = (await readdir(sourceDirectory))
+  .filter(file => !file.startsWith("cases--") || cases.has(file))
   .filter((file) => file.endsWith(".html") && file !== "nl.html" && !file.startsWith("nl--"))
   .sort((left, right) => left.localeCompare(right));
 const families = new Map();
@@ -627,6 +573,7 @@ for (const file of files) {
       sourcePageCount: 0,
       exampleFile: `/source-pages/${file}`,
       pages: [],
+      inventoryIds: [],
     };
     current.occurrences += count;
     current.sourcePageCount += 1;
@@ -642,20 +589,14 @@ for (const file of files) {
 }
 
 const familyEntries = [...families.values()].sort((left, right) => left.component.localeCompare(right.component));
-const inventoryFamilies = new Map(inventory.map((entry) => [entry.id, []]));
-const familyInventoryIds = new Map(familyEntries.map((entry) => [entry.component, []]));
 for (const [family, idExpression] of Object.entries(familyCrosswalk)) {
-  for (const id of expandIds(idExpression)) {
-    const list = inventoryFamilies.get(id);
-    if (!list) throw new Error(`Crosswalk references unknown inventory ID ${id}`);
-    if (!list.includes(family)) list.push(family);
-    const ids = familyInventoryIds.get(family);
-    if (!ids) throw new Error(`Crosswalk references unknown source family ${family}`);
-    if (!ids.includes(id)) ids.push(id);
+  if (!families.has(family)) throw new Error(`Crosswalk references unknown source family ${family}`);
+  for (const rowId of expandIds(idExpression)) {
+    const entry = byRow.get(rowId);
+    if (!entry) throw new Error(`Crosswalk references unknown inventory row ${rowId}`);
+    if (entry.runtimeFamilies.includes(family)) continue;
+    entry.runtimeFamilies.push(family);
   }
-}
-for (const entry of familyEntries) {
-  entry.inventoryIds = (familyInventoryIds.get(entry.component) ?? []).sort((left, right) => left.localeCompare(right));
 }
 
 function preferredFamilies(entry, candidateFamilies) {
@@ -677,8 +618,7 @@ function preferredFamilies(entry, candidateFamilies) {
   return [...candidateFamilies].sort((left, right) => familyScore(left) - familyScore(right));
 }
 
-function resolveSourceBinding(entry, mappedFamilies) {
-  const override = sourceBindingOverrides[entry.id] ?? {};
+function resolveSourceBinding(entry, mappedFamilies, override = {}) {
   const family = override.family ?? mappedFamilies[0];
   if (!family) throw new Error(`Inventory entry ${entry.id} has no source family`);
   const familyEntry = families.get(family);
@@ -748,10 +688,10 @@ function resolvePageBinding(entry, mappedFamilies, override) {
   };
 }
 
-const bindings = inventory.map((entry) => {
-  const demoOverride = demoOverrides[entry.id];
-  const pageOverride = pageBindingOverrides[entry.id];
-  const mappedFamilies = preferredFamilies(entry, inventoryFamilies.get(entry.id) ?? []);
+function makeBinding(rowId, entry) {
+  const demoOverride = demoOverrides[rowId];
+  const pageOverride = pageBindingOverrides[rowId];
+  const mappedFamilies = preferredFamilies(entry, entry.runtimeFamilies);
   if (demoOverride) {
     return {
       id: entry.id,
@@ -763,16 +703,22 @@ const bindings = inventory.map((entry) => {
   }
   if (pageOverride) return resolvePageBinding(entry, mappedFamilies, pageOverride);
   if (!mappedFamilies.length) throw new Error(`Inventory entry ${entry.id} has no preview binding`);
-  return resolveSourceBinding(entry, mappedFamilies);
-});
-
-const bindingById = new Map(bindings.map((binding) => [binding.id, binding]));
-for (const entry of inventory) {
-  entry.runtimeFamilies = [...(bindingById.get(entry.id)?.families ?? [])];
+  return resolveSourceBinding(entry, mappedFamilies, sourceBindingOverrides[rowId]);
 }
 
+const bindings = [];
+for (const [rowId, entry] of byRow) {
+  const binding = makeBinding(rowId, entry);
+  bindings.push(binding);
+  entry.runtimeFamilies = binding.families;
+  // Explicit source selectors can add a family to the workbook matches.
+  // Build the reverse index from the final binding so both views agree.
+  for (const family of binding.families) families.get(family).inventoryIds.push(entry.id);
+}
+for (const family of familyEntries) family.inventoryIds.sort();
+
 const catalog = {
-  version: 1,
+  version: 2,
   inventorySource: ["lamalama-component-inventory.md", "lamalama-component-inventory.xlsx"],
   inventoryCount: inventory.length,
   sourcePageFileCount: files.length,
@@ -784,7 +730,7 @@ const catalog = {
 await mkdir(outputDirectory, { recursive: true });
 await Promise.all([
   writeFile(path.join(outputDirectory, "catalog.generated.json"), `${JSON.stringify(catalog, null, 2)}\n`),
-  writeFile(path.join(outputDirectory, "bindings.generated.json"), `${JSON.stringify({ version: 1, bindings }, null, 2)}\n`),
+  writeFile(path.join(outputDirectory, "bindings.generated.json"), `${JSON.stringify({ version: 2, bindings }, null, 2)}\n`),
 ]);
 
 console.log(`Generated ${inventory.length} semantic specimens and ${familyEntries.length} English source families from ${files.length} pages.`);

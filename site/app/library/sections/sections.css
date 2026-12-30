@@ -1,0 +1,215 @@
+/* Only the index and the controls around the artboard live here.
+   The section itself inherits the replica styles in its own viewport. */
+.ks {
+  --paper: var(--replica-dark);
+  --ink: var(--replica-off-white);
+  --quiet: rgb(var(--offWhite) / .63);
+  --rule: rgb(var(--offWhite) / .2);
+  --margin: clamp(16px, 1.55vw, 32px);
+  --index: clamp(300px, 22vw, 376px);
+  --mono: 500 11px/1.4 Sometype, monospace;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: dark;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  font-family: SuisseBPIntl, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.ks *, .ks *::before, .ks *::after { box-sizing: border-box; }
+.ks :is(a, button, select) {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  letter-spacing: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ks :is(a, button, select):focus-visible { outline: 1px solid var(--ink); outline-offset: -1px; }
+.ks-header {
+  display: grid;
+  grid-template-columns: auto 1fr var(--index);
+  align-items: center;
+  height: 68px;
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.ks .ks-logo { display: flex; align-items: center; gap: 9px; margin: 0 var(--margin); min-height: 36px; }
+.ks-header nav, .ks-index-label, .ks-id, .ks-fold, .ks-toggle, .ks-controls, .ks-loading, .ks-retry {
+  font: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: -.02em;
+}
+.ks-header nav {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  justify-self: center;
+  gap: 2px;
+  background: var(--replica-black);
+  padding: 6px;
+  border-radius: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ks-header nav a {
+  display: block;
+  border-radius: 2px;
+  padding: 5px clamp(6px, .74vw, 16px);
+  transition: background-color .15s, color .15s;
+}
+.ks-header nav a:hover { background: rgb(var(--offWhite) / .15); }
+.ks-header nav a[aria-current] { color: var(--replica-off-black); background: var(--ink); }
+.ks-index-label { display: flex; justify-content: space-between; padding: 0 var(--margin); }
+.ks-index-label span { color: var(--quiet); }
+.ks-workspace { min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--index); }
+.ks-preview {
+  background: color-mix(in srgb, var(--replica-black) 42%, var(--paper));
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto;
+  padding: var(--margin) var(--margin) 0;
+  min-width: 0;
+  min-height: 0;
+}
+.ks-stage { display: grid; place-items: center; position: relative; overflow: hidden; }
+.ks-stage iframe {
+  background: var(--paper);
+  border: 0;
+  display: block;
+  max-width: none;
+  max-height: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  visibility: hidden;
+}
+.ks-stage[data-status="true"] iframe { visibility: visible; }
+.ks-loading { color: var(--quiet); animation: ks-load .15s .25s both; }
+@keyframes ks-load { from { opacity: 0; } to { opacity: 1; } }
+.ks-controls, .ks-views { display: flex; align-items: center; }
+.ks-controls { height: 56px; gap: 3px; }
+.ks-controls > span { display: block; text-align: center; min-width: 3ch; }
+.ks-controls :is(button,a) { height: 36px; width: 36px; color: var(--quiet); display: grid; place-items: center; }
+.ks-controls :is(button,a):hover, .ks-controls [aria-current] { color: var(--ink); }
+.ks-controls > button:first-child { margin-left: -9px; }
+.ks-controls a.ks-inspect { display: inline-flex; width: auto; gap: 5px; margin-inline: auto; }
+.ks-logo:hover, .ks-inspect:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ks-views { margin-right: -9px; }
+.ks-views button { margin-left: 8px; }
+.ks-workspace[data-expanded] { position: fixed; inset: 0; z-index: 5; grid-template-columns: 1fr; }
+.ks-workspace[data-expanded] .ks-index { display: none; }
+.ks-workspace[data-expanded] .ks-preview { padding-top: 0; }
+
+.ks-index {
+  position: relative;
+  overflow-y: auto;
+  scroll-padding-top: 60px;
+  min-height: 0;
+  padding: 0 var(--margin) 12px;
+  border-left: 1px solid var(--rule);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+.ks-example { display: grid; align-items: center; position: relative; border-bottom: 1px solid var(--rule); }
+.ks-example select {
+  appearance: none;
+  height: 54px;
+  width: 100%;
+  text-overflow: ellipsis;
+  font-size: 17px;
+  padding-right: 24px;
+  background: var(--paper);
+}
+.ks-example svg { position: absolute; right: 0; pointer-events: none; }
+.ks-entry { border-bottom: 1px solid var(--rule); }
+.ks .ks-section {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  padding-block: 15px;
+  min-height: 54px;
+  font-size: clamp(17px, 1.2vw, 22px);
+  letter-spacing: -.035em;
+}
+.ks-id, .ks-fold { color: var(--quiet); font-size: 11px; }
+.ks-section[aria-current] :is(.ks-id,.ks-fold), .ks-section:hover :is(.ks-id,.ks-fold) { color: var(--ink); }
+.ks-section[aria-current] { position: sticky; top: 0; z-index: 1; background: var(--paper); }
+.ks-desktop-only { color: var(--quiet); }
+.ks-section[aria-current] .ks-id { display: flex; align-items: center; gap: 4px; }
+.ks-section[aria-current] .ks-id::before {
+  display: block;
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: var(--replica-red);
+  border-radius: 50%;
+}
+.ks-index ul { list-style: none; margin: 0; padding: 0; }
+.ks-index .ks-parts { margin: -1px 0 18px 34px; }
+.ks-parts ul { margin-left: 1px; padding-left: 15px; border-left: 1px solid var(--rule); }
+.ks-part {
+  display: flex;
+  align-items: stretch;
+  color: var(--ink);
+  min-height: 31px;
+  transition: color .14s;
+}
+.ks-parts ul .ks-part { font-size: 14px; }
+.ks-part button { min-width: 0; }
+.ks-part .ks-name {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  padding: 5px 0;
+}
+.ks-name > span:first-child { overflow-wrap: anywhere; }
+.ks-component { display: inline-block; max-width: 100%; opacity: .63; }
+.ks-part .ks-toggle { color: inherit; width: 31px; font: var(--mono); font-size: 14px; }
+.ks-pin { background: var(--ink); width: 5px; height: 5px; flex: none; }
+.ks-name[aria-current="step"] .ks-pin,
+.ks-name[data-option] .ks-pin { background: var(--replica-red); border-radius: 50%; }
+.ks-parts[data-inspecting] .ks-part { color: rgb(var(--offWhite) / .43); }
+.ks-parts .ks-part:is([data-active], :focus-within, :hover) { color: var(--ink); }
+.ks-part .ks-toggle:hover { background-color: rgb(var(--offWhite) / .08); border-radius: 3px; }
+
+@media (max-width: 1100px) {
+  .ks-header { grid-template-columns: auto minmax(0,1fr); padding-right: var(--margin); }
+  .ks-header nav { justify-self: start; }
+  .ks-index-label { display: none; }
+}
+@media (max-width: 850px) and (orientation: portrait), (max-width: 650px) {
+  .ks { --margin: 14px; }
+  .ks-header { height: auto; padding: 9px var(--margin) 9px 0; }
+  .ks-header nav { flex-wrap: wrap; justify-content: center; gap: 2px 0; }
+  .ks-header nav a { padding-inline: 8px; }
+  .ks-workspace:not([data-expanded]) {
+    grid-template-columns: 1fr;
+    grid-template-rows: min(54dvh, calc(59vw + 44px)) minmax(0, 1fr);
+  }
+  .ks-workspace[data-phone]:not([data-expanded]) { grid-template-rows: 52dvh minmax(0,1fr); }
+  .ks-preview { padding-top: 10px; }
+  .ks-controls { height: 46px; }
+  .ks-index { border-left: 0; border-top: 1px solid var(--rule); }
+  .ks-part { min-height: 38px; }
+  .ks-part .ks-toggle { width: 38px; }
+  .ks .ks-section { min-height: 50px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .ks { --index: min(280px, 40vw); --margin: 12px; }
+  .ks-header, .ks-controls { height: 44px; }
+  .ks .ks-section { padding-block: 10px; min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ks * { transition: none !important; animation: none !important; }
+}

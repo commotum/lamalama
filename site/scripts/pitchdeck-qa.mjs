@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import process from "node:process";
 import puppeteer from "puppeteer-core";
+import { PNG } from "pngjs";
 
 const baseArg = process.argv.find((value) => value.startsWith("--base="));
 const base = baseArg?.slice("--base=".length) ?? "http://localhost:3000";
@@ -155,11 +156,43 @@ async function waitForInitialRailClose(page) {
   );
 }
 
+// A computed blur can still sample an empty layer while the dialog fades.
+// Check actual rendered pixels between the top of the viewport and the slide.
+async function verifyBackdrop(page) {
+  const stripes = await page.addStyleTag({ content: `
+    .replica-shell::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 29;
+      background:
+        linear-gradient(90deg, transparent 50%, white 50%),
+        repeating-linear-gradient(90deg, black 0 12px, white 12px 24px);
+    }` });
+  try {
+    await renderFor(page, 100);
+    const { data } = PNG.sync.read(await page.screenshot({
+      clip: { x: 120, y: 6, width: 1200, height: 1 },
+    }));
+    const red = data.filter((_, i) => i % 4 === 0);
+    // Sample well away from the midpoint so the blur cannot mix the two regions.
+    const striped = red.slice(0, 240);
+    const white = red.slice(-240);
+    assert.ok(Math.min(...striped) >= 5 && Math.max(...striped) <= 10,
+      "pitch deck should blur alternating black and white stripes");
+    assert.ok(Math.min(...white) >= 13 && Math.max(...white) <= 17,
+      "even a white video frame should contribute only 6% behind the deck");
+  } finally {
+    await stripes.evaluate(element => element.remove());
+  }
+}
+
 async function verifyDesktop() {
   const page = await openPage({ width: 1440, height: 900, deviceScaleFactor: 1 });
   await waitForInitialRailClose(page);
   let state = await deckState(page);
   assert.equal(state.hash, "#pitchdeck");
+  await verifyBackdrop(page);
   assert.equal(state.active, 0);
   assert.equal(state.railClosed, true);
   assertRect(state.wrapper, { x: 16, y: 16, width: 1408, height: 868 });
@@ -491,6 +524,12 @@ async function verifyDesktop() {
   assert.equal(state.active, 9, "the active slide persists across close/reopen");
   assert.equal(state.railClosed, false);
   results.push({ viewport: "1440x900", state });
+
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
+  await renderFor(page, 850);
+  state = await deckState(page);
+  assert.equal(state.active, 9);
+  assertRect(state.slide, state.wrapper, "active slide after switching to phone layout");
   await page.close();
 }
 

@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { applyResponsiveMediaAspectMetadata } from "@/src/lib/responsive-media";
+import { prepareGalleryStrips } from "@/src/replica-kit/culture-gallery";
 import { composeSharedCaseIndexMarkup } from "@/src/replica-kit/compose-shared-case-index";
-import { enhanceCaseItems } from "@/src/replica-kit/enhance-case-items";
+import { StickyStack } from "./content";
+import { renderPageMarkup } from "./page-markup";
 import { enhanceSourceButtons } from "@/src/replica-kit/enhance-source-buttons";
 
 function sourceKey(route: string) {
@@ -12,6 +14,7 @@ function sourceKey(route: string) {
 }
 
 export type SourcePagePreviewTarget = {
+  theme?: "dark" | "light";
   family?: string;
   occurrence?: number;
   selector?: string;
@@ -19,47 +22,91 @@ export type SourcePagePreviewTarget = {
   state?: "visible" | "hover" | "media-visible" | "expanded";
 };
 
+export function loadSourceMarkup(route: string) {
+  const fetchSourceMarkup = (sourceRoute: string) =>
+    fetch(`/source-pages/${sourceKey(sourceRoute)}.html`).then((response) => {
+      if (!response.ok) throw new Error(`Source page returned ${response.status}`);
+      return response.text();
+    });
+
+  return Promise.all([
+    fetchSourceMarkup(route),
+    route === "/" ? fetchSourceMarkup("/work/") : Promise.resolve(null),
+  ])
+    .then(async ([pageMarkup, canonicalWorkMarkup]) => {
+      const html = canonicalWorkMarkup
+        ? composeSharedCaseIndexMarkup(pageMarkup, canonicalWorkMarkup)
+        : pageMarkup;
+      if (document.fonts) {
+        await Promise.allSettled([
+          document.fonts.load('300 16px "SuisseBPIntl"'),
+          document.fonts.load('400 16px "SuisseBPIntl"'),
+          document.fonts.load('500 16px "SuisseBPIntl"'),
+          document.fonts.load('700 16px "SuisseBPIntl"'),
+          document.fonts.load('400 16px "Sometype"'),
+          document.fonts.load('500 16px "Sometype"'),
+          document.fonts.load('700 16px "Sometype"'),
+        ]);
+        await document.fonts.ready;
+      }
+      return html;
+    });
+}
+
+function preparePreviewMarkup(route: string, html: string) {
+  // The Work index has 80 clips. The intersection observer starts playback
+  // near the viewport. The HTML supplies their dimensions before playback.
+  if (html.includes("js-cases-list")) return html.replaceAll('preload="metadata"', 'preload="none"');
+  if (!route.endsWith("/contact/") || !html || typeof document === "undefined") return html;
+
+  // The capture uses the full showreel for all three Contact videos. Use
+  // the actual posters for the two ambient clips and only load the camera
+  // simulation after activation. Prepare this while the markup is inert.
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const root = template.content;
+  root.querySelector(".js-page-backdrop video")?.remove();
+  const invitation = root.querySelector<HTMLVideoElement>('.js-sticky-video-room video[src="/Showreel.mp4"]');
+  if (invitation) {
+    invitation.removeAttribute("src");
+    invitation.poster = "/library/posters/626b5791-d1cc-4a5c-9e24-cfb66e9737ba.jpg";
+  }
+  const camera = root.querySelector<HTMLVideoElement>(".js-video-room-backdrop-video-item");
+  if (camera) {
+    camera.dataset.cameraSrc = camera.getAttribute("src") ?? "";
+    camera.removeAttribute("src");
+    camera.preload = "none";
+  }
+  return template.innerHTML;
+}
+
 export function SourcePage({
   onPreviewReady,
+  previewMarkup,
   previewTarget,
   route,
 }: {
   onPreviewReady?: (target: HTMLElement) => void;
+  /** Trusted capture markup prepared by the isolated component explorer. */
+  previewMarkup?: string;
   previewTarget?: SourcePagePreviewTarget;
   route: string;
 }) {
   const [content, setContent] = useState({ route: "", markup: "" });
-  const markup = content.route === route ? content.markup : "";
+  const html = previewMarkup ?? (content.route === route ? content.markup : "");
+  const isPreview = !!previewTarget;
+  const markup = useMemo(() => isPreview ? preparePreviewMarkup(route, html) : html, [html, route, isPreview]);
+  // A section jump changes only the scroll target. Replacing the HTML here
+  // would detach the scroller, its listeners and the enhanced project rows.
+  const renderedMarkup = useMemo(() => markup && renderPageMarkup(markup), [markup]);
+  const stackRef = useRef<HTMLDivElement>(null);
   const sourceRootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
-    const fetchSourceMarkup = (sourceRoute: string) =>
-      fetch(`/source-pages/${sourceKey(sourceRoute)}.html`).then((response) => {
-        if (!response.ok) throw new Error(`Source page returned ${response.status}`);
-        return response.text();
-      });
-
-    Promise.all([
-      fetchSourceMarkup(route),
-      route === "/" ? fetchSourceMarkup("/work/") : Promise.resolve(null),
-    ])
-      .then(async ([pageMarkup, canonicalWorkMarkup]) => {
-        const html = canonicalWorkMarkup
-          ? composeSharedCaseIndexMarkup(pageMarkup, canonicalWorkMarkup)
-          : pageMarkup;
-        if (document.fonts) {
-          await Promise.allSettled([
-            document.fonts.load('300 16px "SuisseBPIntl"'),
-            document.fonts.load('400 16px "SuisseBPIntl"'),
-            document.fonts.load('500 16px "SuisseBPIntl"'),
-            document.fonts.load('700 16px "SuisseBPIntl"'),
-            document.fonts.load('400 16px "Sometype"'),
-            document.fonts.load('500 16px "Sometype"'),
-            document.fonts.load('700 16px "Sometype"'),
-          ]);
-          await document.fonts.ready;
-        }
+    if (previewMarkup !== undefined) return;
+    loadSourceMarkup(route)
+      .then((html) => {
         if (!cancelled) setContent({ route, markup: html });
       })
       .catch((error: unknown) => {
@@ -74,14 +121,23 @@ export function SourcePage({
     return () => {
       cancelled = true;
     };
-  }, [route]);
+  }, [route, previewMarkup]);
 
   useLayoutEffect(() => {
     if (!markup) return;
     const root = sourceRootRef.current;
     if (!root) return;
+    // The header and sticky controls read the page theme during setup.
+    // Apply the canvas choice before they measure their first frame.
+    if (previewTarget?.theme) {
+      root.querySelector("#page")?.setAttribute("data-theme", previewTarget.theme);
+      root.querySelector(".ll-section--hero_service")?.setAttribute("data-theme", previewTarget.theme);
+      // The home and studio hero videos retain their dark backdrop even
+      // on a light canvas. Their overlaid navigation must stay legible.
+      root.querySelector(".ll-section--hero_extended:has(.js-backdrop-video-item)")?.setAttribute("data-theme", "dark");
+    }
     return applyResponsiveMediaAspectMetadata(root);
-  }, [markup, route]);
+  }, [markup, route, previewTarget?.theme]);
 
   useLayoutEffect(() => {
     if (!markup) return;
@@ -93,22 +149,24 @@ export function SourcePage({
     type PlainTextRevealSource = {
       html: string;
       text: string;
+      originalSize?: string;
       hardBreakSegments?: string[];
-      indentClasses?: string[];
+      indentMargins?: string[];
     };
 
     const scroller = root.querySelector<HTMLElement>("#page .ll-scroller") ?? root;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const plainTextRevealSources = new Map<HTMLElement, PlainTextRevealSource>();
     for (const element of root.querySelectorAll<HTMLElement>(
-      '#page .js-text-reveal[data-component="parts/text_reveal"]',
+      // The About gallery uses the same display heading without a capture ID.
+      '#page .js-text-reveal:is([data-component="parts/text_reveal"], h2.ll-display-rg)',
     )) {
       const childNodes = [...element.childNodes];
       const isPlainText = childNodes.every(
         (child) => child.nodeType === Node.TEXT_NODE,
       );
       const isServiceHeroTitle = element.matches(
-        ".ll-section--hero_service > .ll-container > .ll-display-rg.js-text-reveal",
+        ".ll-section--hero_service h1.ll-display-rg",
       );
       const indentItem = element.querySelector<HTMLElement>(":scope > .js-indent-item");
       const isIndentedText = Boolean(
@@ -147,14 +205,22 @@ export function SourcePage({
         html: element.innerHTML,
         text,
         hardBreakSegments,
-        indentClasses: indentItem ? [...indentItem.classList] : undefined,
+        // Measure the same inset as the final line, including the column gap.
+        indentMargins: indentItem ? [
+          ...(!indentItem.classList.contains("lg:hidden") ? ["lg:ml-ll-1/12"] : []),
+          ...(!indentItem.classList.contains("-lg:hidden") ? ["-lg:ml-10"] : []),
+        ] : undefined,
       });
     }
 
     const splitPlainTextReveal = (
       element: HTMLElement,
       source: PlainTextRevealSource,
+      gridWidth: number,
     ) => {
+      // A previous narrow preview may have reduced this heading. Start each
+      // measurement at its authored size, including after widening the frame.
+      if (source.originalSize !== undefined) element.style.fontSize = source.originalSize;
       element.dataset.replicaTextSplit = "measuring";
       element.innerHTML = source.html;
       const measurementSegments = source.hardBreakSegments ?? [source.text];
@@ -167,10 +233,9 @@ export function SourcePage({
       const textAlign = getComputedStyle(element).textAlign;
       const measurementFragment = document.createDocumentFragment();
       const measurementWords: HTMLElement[] = [];
-      if (source.indentClasses) {
+      if (source.indentMargins) {
         const measurementIndent = document.createElement("span");
-        measurementIndent.classList.add(...source.indentClasses);
-        measurementIndent.classList.remove("hidden");
+        measurementIndent.classList.add("inline-block", ...source.indentMargins);
         measurementFragment.append(measurementIndent);
       }
       for (const [segmentIndex, segment] of measurementSegments.entries()) {
@@ -189,6 +254,19 @@ export function SourcePage({
         }
       }
       element.replaceChildren(measurementFragment);
+
+      // One unbreakable word can exceed its grid column, even
+      // with a correct line break. Fit only the affected heading before
+      // measuring line positions. Numbered steps share their row with an index.
+      if (element.matches(".ll-display-rg, .ll-heading-1")) {
+        const available = Math.min(element.clientWidth, gridWidth);
+        const longest = Math.max(...measurementWords.map(word => word.getBoundingClientRect().width));
+        if (available > 0 && longest > available + 0.5) {
+          source.originalSize ??= element.style.fontSize;
+          const size = parseFloat(getComputedStyle(element).fontSize);
+          element.style.fontSize = Math.floor(size * available / longest * 10) / 10 + "px";
+        }
+      }
 
       const lines: string[][] = [];
       let currentLineTop: number | null = null;
@@ -218,14 +296,7 @@ export function SourcePage({
           "--replica-text-reveal-line-delay",
           `${lines.length > 1 ? (lineIndex * finalLineDelay) / (lines.length - 1) : 0}s`,
         );
-        if (lineIndex === 0 && source.indentClasses) {
-          if (!source.indentClasses.includes("lg:hidden")) {
-            line.classList.add("lg:ml-ll-1/12");
-          }
-          if (!source.indentClasses.includes("-lg:hidden")) {
-            line.classList.add("-lg:ml-10");
-          }
-        }
+        if (lineIndex === 0 && source.indentMargins) line.classList.add(...source.indentMargins);
         if (lineIndex === 0 && /^\s/u.test(source.text)) line.append(" ");
         for (const word of lineWords) {
           const wordElement = document.createElement("div");
@@ -242,20 +313,34 @@ export function SourcePage({
       element.dataset.replicaTextLineCount = String(lines.length);
     };
 
+    const homeCopy = root.querySelector<HTMLElement>(".ll-section--hero_extended > .ll-container > p");
     const splitAllPlainTextReveals = () => {
+      const gridWidth = scroller.clientWidth < 1000
+        ? scroller.clientWidth - 2 * parseFloat(getComputedStyle(document.documentElement).fontSize) : scroller.clientWidth;
       for (const [element, source] of plainTextRevealSources) {
-        if (element.isConnected) splitPlainTextReveal(element, source);
+        if (element.isConnected) splitPlainTextReveal(element, source, gridWidth);
       }
+      // The supporting paragraph changes height across widths and languages.
+      if (homeCopy) root.style.setProperty("--home-copy-height", homeCopy.offsetHeight + "px");
     };
     splitAllPlainTextReveals();
 
     let splitResizeTimer = 0;
     let splitResizeFrame = 0;
+    const desktop = window.matchMedia("(min-width: 1000px)");
+    let splitForDesktop = desktop.matches;
     const scheduleTextRevealResplit = () => {
       if (splitResizeTimer) window.clearTimeout(splitResizeTimer);
+      if (splitResizeFrame) cancelAnimationFrame(splitResizeFrame);
+      // At the breakpoint a full-width phone paragraph becomes a narrow
+      // column. Reflow it before painting the new grid, even during a drag.
+      if (desktop.matches !== splitForDesktop) {
+        splitForDesktop = desktop.matches;
+        splitAllPlainTextReveals();
+        return;
+      }
       splitResizeTimer = window.setTimeout(() => {
         splitResizeTimer = 0;
-        if (splitResizeFrame) cancelAnimationFrame(splitResizeFrame);
         splitResizeFrame = requestAnimationFrame(() => {
           splitResizeFrame = 0;
           splitAllPlainTextReveals();
@@ -339,6 +424,7 @@ export function SourcePage({
         .join("");
     for (const { element, kind } of targets) {
       if (kind !== "mono") continue;
+      delete element.dataset.replicaScramble;
       for (const text of element.querySelectorAll<HTMLElement>(":scope > .js-animation-target")) {
         const original = text.textContent ?? "";
         originalMonoText.set(text, original);
@@ -398,6 +484,12 @@ export function SourcePage({
           return Math.min(original.length, current);
         };
         const renderFrame = (now: number) => {
+          // The live Work count can change while its opening reveal is running.
+          // End the animation with the updated label before it writes stale text.
+          if (workFilterMonoElements.has(element) && text.dataset.replicaMonoOriginal !== original) {
+            finishMonoText(element);
+            return;
+          }
           const elapsed = now - startedAt;
           shownCharacters = advanceCharacterCount(
             shownCharacters,
@@ -624,6 +716,7 @@ export function SourcePage({
       for (const [text, original] of originalMonoText) text.textContent = original;
       for (const [element, source] of plainTextRevealSources) {
         element.innerHTML = source.html;
+        if (source.originalSize !== undefined) element.style.fontSize = source.originalSize;
         delete element.dataset.replicaTextSplit;
         delete element.dataset.replicaTextLineCount;
       }
@@ -635,28 +728,22 @@ export function SourcePage({
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.documentElement.dataset.sourceReady = "true";
-    if (route === "/" || route === "/nl/") {
-      const heroVideo = document.querySelector<HTMLVideoElement>(
-        "#page .ll-section--hero_extended .js-backdrop-video-item > video",
-      );
-      if (heroVideo) heroVideo.src = "/home-hero.mp4";
-    }
+    const heroExtended = document.querySelector<HTMLElement>("#page .ll-section--hero_extended");
+    const heroVideo = (route === "/" || route === "/nl/")
+      ? heroExtended?.querySelector<HTMLVideoElement>(".js-backdrop-video-item > video")
+      : null;
+    // Isolated specimens supply their own markup and may hold a poster.
+    if (heroVideo && (!isPreview || heroVideo.hasAttribute("src"))) heroVideo.src = "/home-hero.mp4";
+    const workHeading = heroVideo && previewMarkup === undefined && !reducedMotion
+      ? document.querySelector<HTMLElement>("#page .ll-section--case_highlighted h2")
+      : null;
+    const pinnedVideo = workHeading ? heroVideo : null;
 
     const sourcePageRoot = document.querySelector<HTMLElement>(".source-page");
     const scroller = document.querySelector<HTMLElement>("#page .ll-scroller");
     const cleanupSourceButtons = sourcePageRoot
       ? enhanceSourceButtons(sourcePageRoot)
       : () => undefined;
-    const cleanupCaseItems = sourcePageRoot
-      ? enhanceCaseItems(sourcePageRoot, {
-          onLayoutChange: () => {
-            document
-              .querySelector<HTMLElement>("#page .ll-scroller")
-              ?.dispatchEvent(new Event("scroll"));
-          },
-        })
-      : () => undefined;
-
     const videos = [...document.querySelectorAll<HTMLVideoElement>("#page video")];
     const stickyPreviewVideos = videos.filter((video) =>
       Boolean(video.closest(".js-sticky-item-showreel")),
@@ -726,7 +813,9 @@ export function SourcePage({
       video.muted = true;
       video.loop = true;
       video.playsInline = true;
-      if (!stickyPreviewVideos.includes(video)) videoObserver.observe(video);
+      if (isPreview && video.matches(".js-video-room-backdrop-video-item, video[poster]:not([src])")) continue;
+      // A pinned video intersects the viewport even after the hero has left it.
+      if (video !== pinnedVideo && !stickyPreviewVideos.includes(video)) videoObserver.observe(video);
     }
     const stickyPreviewVideoObserver = new IntersectionObserver(
       (entries) => {
@@ -752,152 +841,6 @@ export function SourcePage({
       stickyPreviewVideoObserver.observe(video);
     }
 
-    type LogoMarqueeMotion = {
-      frame: number;
-      scrollFrame: number;
-      lastScrollProgress: number;
-      pointerId: number | null;
-      previousClientX: number;
-      rectWidth: number;
-      startedAt: number;
-      startPercent: number;
-      targetPercent: number;
-      xPercent: number;
-    };
-    const logoMarqueeCleanups: Array<() => void> = [];
-    for (const marquee of sourcePageRoot?.querySelectorAll<HTMLElement>(
-      ".ll-section--logos .js-marquee-container",
-    ) ?? []) {
-      const originalTransform = marquee.style.transform;
-      const section = marquee.closest<HTMLElement>(".ll-section--logos");
-      const motion: LogoMarqueeMotion = {
-        frame: 0,
-        scrollFrame: 0,
-        lastScrollProgress: -1,
-        pointerId: null,
-        previousClientX: 0,
-        rectWidth: marquee.getBoundingClientRect().width,
-        startedAt: 0,
-        startPercent: 0,
-        targetPercent: 0,
-        xPercent: 0,
-      };
-
-      const render = () => {
-        // The source ships four identical logo groups. Its modulo calculation
-        // can therefore jump by 25/50% without a visible seam while preserving
-        // drag direction across either edge of the repeated strip.
-        const wrappedPercent =
-          (motion.xPercent + 50 * Math.ceil(Math.abs(motion.xPercent) / 50)) % 75;
-        marquee.style.transform = `translateX(${-wrappedPercent}%)`;
-      };
-      const animateToTarget = (now: number) => {
-        const progress = Math.max(0, Math.min(1, (now - motion.startedAt) / 750));
-        const eased = 1 - (1 - progress) ** 5;
-        motion.xPercent =
-          motion.startPercent + (motion.targetPercent - motion.startPercent) * eased;
-        render();
-        if (progress < 1) {
-          motion.frame = requestAnimationFrame(animateToTarget);
-        } else {
-          motion.frame = 0;
-        }
-      };
-      const moveBy = (deltaX: number) => {
-        if (!Number.isFinite(deltaX) || motion.rectWidth <= 0) return;
-        motion.targetPercent -= (80 * deltaX) / motion.rectWidth;
-        if (motion.frame) cancelAnimationFrame(motion.frame);
-        motion.startPercent = motion.xPercent;
-        motion.startedAt = performance.now();
-        if (reducedMotion) {
-          motion.xPercent = motion.targetPercent;
-          render();
-          motion.frame = 0;
-          return;
-        }
-        motion.frame = requestAnimationFrame(animateToTarget);
-      };
-      const measure = () => {
-        motion.rectWidth = marquee.getBoundingClientRect().width;
-      };
-      const updateScrollProgress = () => {
-        motion.scrollFrame = 0;
-        if (!section || !scroller) return;
-
-        const viewportRect = scroller.getBoundingClientRect();
-        const viewportHeight = scroller.clientHeight || window.innerHeight;
-        const sectionRect = section.getBoundingClientRect();
-        const sectionTop = sectionRect.top - viewportRect.top;
-        const travel = viewportHeight + sectionRect.height;
-        if (travel <= 0) return;
-
-        const normalized = Math.max(
-          0,
-          Math.min(1, (viewportHeight - sectionTop) / travel),
-        );
-        const progress = -1 + normalized * 2;
-        const delta = motion.lastScrollProgress - progress;
-        motion.lastScrollProgress = progress;
-
-        // The source's sections/logos module converts ScrollTrigger progress
-        // into the same drag input used by pointer gestures. Its trigger runs
-        // from `top bottom` to `bottom top` and feeds each progress delta at a
-        // 300px scale into the base marquee's eased, wrapped motion.
-        if (Math.abs(delta) > 0.000001) moveBy(delta * 300);
-      };
-      const scheduleScrollProgress = () => {
-        if (motion.scrollFrame) return;
-        motion.scrollFrame = requestAnimationFrame(updateScrollProgress);
-      };
-      const handleResize = () => {
-        measure();
-        scheduleScrollProgress();
-      };
-      const endDrag = (event: PointerEvent) => {
-        if (motion.pointerId !== event.pointerId) return;
-        if (marquee.hasPointerCapture(event.pointerId)) {
-          marquee.releasePointerCapture(event.pointerId);
-        }
-        motion.pointerId = null;
-        delete marquee.dataset.replicaMarqueeDragging;
-      };
-      const handlePointerDown = (event: PointerEvent) => {
-        if (event.pointerType === "mouse" && event.button !== 0) return;
-        motion.pointerId = event.pointerId;
-        motion.previousClientX = event.clientX;
-        marquee.dataset.replicaMarqueeDragging = "true";
-        marquee.setPointerCapture(event.pointerId);
-      };
-      const handlePointerMove = (event: PointerEvent) => {
-        if (motion.pointerId !== event.pointerId) return;
-        const deltaX = event.clientX - motion.previousClientX;
-        motion.previousClientX = event.clientX;
-        moveBy(deltaX);
-      };
-
-      marquee.dataset.replicaMarqueeEnhanced = "true";
-      marquee.addEventListener("pointerdown", handlePointerDown);
-      marquee.addEventListener("pointermove", handlePointerMove);
-      marquee.addEventListener("pointerup", endDrag);
-      marquee.addEventListener("pointercancel", endDrag);
-      scroller?.addEventListener("scroll", scheduleScrollProgress, { passive: true });
-      window.addEventListener("resize", handleResize);
-      scheduleScrollProgress();
-      logoMarqueeCleanups.push(() => {
-        if (motion.frame) cancelAnimationFrame(motion.frame);
-        if (motion.scrollFrame) cancelAnimationFrame(motion.scrollFrame);
-        marquee.removeEventListener("pointerdown", handlePointerDown);
-        marquee.removeEventListener("pointermove", handlePointerMove);
-        marquee.removeEventListener("pointerup", endDrag);
-        marquee.removeEventListener("pointercancel", endDrag);
-        scroller?.removeEventListener("scroll", scheduleScrollProgress);
-        window.removeEventListener("resize", handleResize);
-        marquee.style.transform = originalTransform;
-        delete marquee.dataset.replicaMarqueeDragging;
-        delete marquee.dataset.replicaMarqueeEnhanced;
-      });
-    }
-
     for (const settings of document.querySelectorAll<HTMLElement>(
       "#page .js-settings-container",
     )) {
@@ -907,9 +850,7 @@ export function SourcePage({
     }
 
     const sourceRoot = document.querySelector<HTMLElement>(".source-page");
-    const stickyStack = document.createElement("div");
-    stickyStack.className = "replica-source-sticky-stack";
-    stickyStack.setAttribute("aria-label", "Page actions");
+    const stickyStack = stackRef.current!;
     const pageTheme = document.querySelector<HTMLElement>("#page");
     if (pageTheme) {
       const themeStyles = getComputedStyle(pageTheme);
@@ -924,7 +865,7 @@ export function SourcePage({
         stickyStack.style.setProperty(property, themeStyles.getPropertyValue(property));
       }
     }
-    sourceRoot?.append(stickyStack);
+
 
     let pendingStickyContainers = [
       ...document.querySelectorAll<HTMLElement>("#page .js-sticky-item-container"),
@@ -963,7 +904,7 @@ export function SourcePage({
       else stickyRevealStartFrame = requestAnimationFrame(startStickyItemReveal);
     };
     stickyRevealStartFrame = requestAnimationFrame(waitForStickyItemLoader);
-    type StackingCardsState = {
+    type StackingPanelState = {
       count: number;
       start: number;
       end: number;
@@ -971,10 +912,10 @@ export function SourcePage({
       cards: Array<HTMLElement | null>;
       progressBars: Array<HTMLElement | null>;
     };
-    let stackingCardsStates: StackingCardsState[] = [];
-    let stackingCardsNeedMeasure = true;
+    let stackingPanelsStates: StackingPanelState[] = [];
+    let stackingPanelsNeedMeasure = true;
     const clampUnit = (value: number) => Math.max(0, Math.min(1, value));
-    const clearStackingCardStyles = () => {
+    const clearStackingPanelStyles = () => {
       for (const container of sourceRoot?.querySelectorAll<HTMLElement>(
         ".js-stacking-card-container",
       ) ?? []) {
@@ -988,13 +929,13 @@ export function SourcePage({
         );
       }
     };
-    const measureStackingCards = () => {
+    const measureStackingPanels = () => {
       const rootRect = scroller?.getBoundingClientRect() ?? {
         top: 0,
         height: window.innerHeight,
       };
       const currentScroll = scrollTop();
-      stackingCardsStates = [];
+      stackingPanelsStates = [];
 
       for (const block of sourceRoot?.querySelectorAll<HTMLElement>(
         ".ll-block--stacking-cards",
@@ -1038,7 +979,7 @@ export function SourcePage({
           container.style.top = `${padding + step * index}px`;
           container.style.paddingBottom = `${step * (count - index - 1)}px`;
         }
-        stackingCardsStates.push({
+        stackingPanelsStates.push({
           count,
           start,
           end,
@@ -1048,9 +989,9 @@ export function SourcePage({
         });
       }
     };
-    const updateStackingCards = () => {
+    const updateStackingPanels = () => {
       const currentScroll = scrollTop();
-      for (const state of stackingCardsStates) {
+      for (const state of stackingPanelsStates) {
         const timelinePosition =
           clampUnit((currentScroll - state.start) / (state.end - state.start)) * state.count;
         for (let index = 0; index < state.count; index += 1) {
@@ -1236,57 +1177,38 @@ export function SourcePage({
     }
 
     const stickyButtons = [...document.querySelectorAll<HTMLElement>("#page .js-sticky-button")];
-    const teamContainers = [
-      ...document.querySelectorAll<HTMLElement>("#page .js-team-member-list-container"),
-    ];
-    const teamRows = teamContainers.flatMap((container) => [
-      ...container.querySelectorAll<HTMLElement>(":scope > .js-member-item"),
-    ]);
-    let hoveredTeamRow: HTMLElement | null = null;
-    let scrollActiveTeamRow: HTMLElement | null = null;
-    const setActiveTeamRow = (activeRow: HTMLElement | null) => {
-      for (const row of teamRows) {
-        row.classList.toggle("is-replica-active", row === activeRow);
-      }
-    };
-    const teamMouseEnterHandlers = new Map<HTMLElement, () => void>();
-    const teamMouseLeaveHandlers = new Map<HTMLElement, () => void>();
-    for (const row of teamRows) {
-      const onMouseEnter = () => {
-        hoveredTeamRow = row;
-        setActiveTeamRow(row);
-      };
-      row.addEventListener("mouseenter", onMouseEnter);
-      teamMouseEnterHandlers.set(row, onMouseEnter);
-    }
-    for (const container of teamContainers) {
-      const onMouseLeave = () => {
-        hoveredTeamRow = null;
-        setActiveTeamRow(scrollActiveTeamRow);
-      };
-      container.addEventListener("mouseleave", onMouseLeave);
-      teamMouseLeaveHandlers.set(container, onMouseLeave);
-    }
-
-    const heroExtended = document.querySelector<HTMLElement>("#page .ll-section--hero_extended");
+    const gallery = isPreview && scroller ? prepareGalleryStrips(scroller) : null;
+    const contactSection = document.querySelector<HTMLElement>("#page .ll-section--contact");
     const pageFooter = document.querySelector<HTMLElement>("#page footer");
     let previousBottomRailState: boolean | null = null;
-    const updateBottomRail = (rootRect: { top: number; height: number }) => {
-      const heroBounds = heroExtended?.getBoundingClientRect();
+    // Selected Work covers the film as it scrolls. Only playback needs a scroll check.
+    const updateLandingBackdrop = (viewportTop: number) => {
+      const backdrop = pinnedVideo?.parentElement;
+      if (!pinnedVideo || !backdrop || !workHeading) return;
+      const state = workHeading.getBoundingClientRect().top <= viewportTop ? "covered" : "visible";
+      if (backdrop.dataset.landingBackdrop === state) return;
+      backdrop.dataset.landingBackdrop = state;
+      if (state === "covered") pinnedVideo.pause();
+      else void pinnedVideo.play().catch(() => undefined);
+    };
+    const updateBottomRail = (rootRect: { top: number; height: number }, heroBounds?: DOMRect) => {
       const footerBounds = pageFooter?.getBoundingClientRect();
       const heroActive = Boolean(
         heroBounds &&
           heroBounds.top <= rootRect.top + rootRect.height * 0.5 &&
-          heroBounds.bottom >= rootRect.top + rootRect.height * 0.9,
+          heroBounds.bottom > rootRect.top + rootRect.height * 0.9,
       );
       const footerActive = Boolean(
         footerBounds &&
+          footerBounds.height > 0 &&
           footerBounds.bottom <= rootRect.top + rootRect.height * 1.1 &&
           footerBounds.bottom >= rootRect.top,
       );
-      const visible = heroActive || footerActive;
-      document.documentElement.dataset.bottomRail = visible ? "visible" : "hidden";
+      // Contact has no visible footer. On small screens the section itself
+      // contains the social links and the bottom row is the camera control.
+      const visible = heroActive || footerActive || Boolean(contactSection && window.matchMedia("(min-width: 1000px)").matches);
       if (visible === previousBottomRailState) return;
+      document.documentElement.dataset.bottomRail = visible ? "visible" : "hidden";
       previousBottomRailState = visible;
       window.dispatchEvent(new CustomEvent("ll:bottom-rail", { detail: visible }));
     };
@@ -1372,11 +1294,11 @@ export function SourcePage({
     let stickyFrame = 0;
     const updateScrollFurniture = () => {
       stickyFrame = 0;
-      if (stackingCardsNeedMeasure) {
-        measureStackingCards();
-        stackingCardsNeedMeasure = false;
+      if (stackingPanelsNeedMeasure) {
+        measureStackingPanels();
+        stackingPanelsNeedMeasure = false;
       }
-      updateStackingCards();
+      updateStackingPanels();
       if (window.matchMedia("(min-width: 1000px)").matches) {
         for (const container of pendingStickyContainers) {
           if (
@@ -1399,14 +1321,9 @@ export function SourcePage({
         top: 0,
         height: window.innerHeight,
       };
-      const teamCenterLine = rootRect.top + rootRect.height * 0.5;
-      scrollActiveTeamRow =
-        teamRows.find((row) => {
-          const bounds = row.getBoundingClientRect();
-          return bounds.top <= teamCenterLine && bounds.bottom >= teamCenterLine;
-        }) ?? null;
-      if (!hoveredTeamRow) setActiveTeamRow(scrollActiveTeamRow);
-      updateBottomRail(rootRect);
+      const heroBounds = heroExtended?.getBoundingClientRect();
+      updateBottomRail(rootRect, heroBounds);
+      gallery?.update();
 
       const triggerLine = rootRect.top + rootRect.height * 0.8;
       for (const button of stickyButtons) {
@@ -1418,12 +1335,13 @@ export function SourcePage({
         button.classList.toggle("is-replica-visible", visible);
       }
       updateHeaderChrome();
+      if (pinnedVideo) updateLandingBackdrop(rootRect.top);
     };
     scheduleScrollFurniture = () => {
       if (!stickyFrame) stickyFrame = requestAnimationFrame(updateScrollFurniture);
     };
     const scheduleScrollFurnitureResize = () => {
-      stackingCardsNeedMeasure = true;
+      stackingPanelsNeedMeasure = true;
       scheduleScrollFurniture();
     };
     scroller?.addEventListener("scroll", scheduleScrollFurniture, { passive: true });
@@ -1431,142 +1349,9 @@ export function SourcePage({
     updateScrollFurniture();
     void document.fonts?.ready.then(() => {
       if (!effectActive) return;
-      stackingCardsNeedMeasure = true;
+      stackingPanelsNeedMeasure = true;
       scheduleScrollFurniture();
     });
-
-    const workCategories = sourceRoot?.querySelector<HTMLElement>(".js-work-categories");
-    const workCategoriesInner =
-      workCategories?.querySelector<HTMLElement>(".js-inner-container");
-    const workCategoryButtons = [
-      ...(workCategories?.querySelectorAll<HTMLButtonElement>(".js-tag-item") ?? []),
-    ];
-    const workCaseItems = [
-      ...(sourceRoot?.querySelectorAll<HTMLElement>(".js-cases-list .js-case-item") ?? []),
-    ];
-    const workFilterCount =
-      workCategories?.querySelector<HTMLElement>(".js-filter-count");
-    const workCategoryHandlers = new Map<HTMLButtonElement, (event: MouseEvent) => void>();
-    let workCategoriesStartFrame = 0;
-
-    const updateWorkFilterCount = (count: number) => {
-      const label = `[ ${count} ]`;
-      for (const text of workFilterCount?.querySelectorAll<HTMLElement>(".js-text-container") ?? []) {
-        text.textContent = label;
-        if (text.classList.contains("js-animation-target")) {
-          text.dataset.replicaMonoOriginal = label;
-        }
-      }
-    };
-
-    const replaceWorkFilterUrl = (button: HTMLButtonElement) => {
-      const url = new URL(window.location.href);
-      const tag = button.dataset.tag ?? "all";
-      if (tag === "all") url.searchParams.delete("type");
-      else url.searchParams.set("type", button.dataset.slug ?? tag);
-      window.history.replaceState(null, "", url);
-    };
-
-    const setActiveWorkFilter = (activeButton: HTMLButtonElement) => {
-      for (const button of workCategoryButtons) {
-        const active = button === activeButton;
-        button.dataset.replicaActive = String(active);
-        button.setAttribute("aria-pressed", String(active));
-      }
-    };
-
-    const applyWorkFilter = (
-      button: HTMLButtonElement,
-      { updateUrl = true, resetScroll = true } = {},
-    ) => {
-      const tag = button.dataset.tag ?? "all";
-      let visibleCount = 0;
-      for (const caseItem of workCaseItems) {
-        const visible = Boolean(caseItem.dataset[`tag${tag}`]);
-        caseItem.classList.toggle("hidden", !visible);
-        if (visible) visibleCount += 1;
-      }
-
-      setActiveWorkFilter(button);
-      updateWorkFilterCount(visibleCount);
-      if (updateUrl) replaceWorkFilterUrl(button);
-      if (resetScroll && scroller) {
-        scroller.scrollTo({ top: 1, behavior: "auto" });
-        scroller.dispatchEvent(new Event("scroll"));
-      }
-      stackingCardsNeedMeasure = true;
-      scheduleScrollFurniture();
-    };
-
-    if (workCategories && workCategoriesInner && workCategoryButtons.length > 0) {
-      workCategories.setAttribute("aria-label", "Filter projects");
-      workFilterCount?.setAttribute("aria-live", "polite");
-      workCategories.style.pointerEvents = "none";
-      workCategoriesInner.style.transformOrigin = "50% 50%";
-      workCategoriesInner.style.transform = "translateY(100%) scale(0.96)";
-
-      for (const button of workCategoryButtons) {
-        button.type = "button";
-        const label = [
-          ...button.querySelectorAll<HTMLElement>(".js-animation-target"),
-        ].find((text) => (text.dataset.replicaMonoOriginal ?? text.textContent ?? "").trim());
-        button.setAttribute(
-          "aria-label",
-          (label?.dataset.replicaMonoOriginal ?? label?.textContent ?? button.dataset.tag ?? "")
-            .trim(),
-        );
-        button.style.transform = "translateY(100%)";
-        const handler = (event: MouseEvent) => {
-          event.preventDefault();
-          if (button.dataset.replicaActive === "true") return;
-          applyWorkFilter(button);
-        };
-        button.addEventListener("click", handler);
-        workCategoryHandlers.set(button, handler);
-      }
-
-      const url = new URL(window.location.href);
-      const requestedType = url.searchParams.get("type")?.toLocaleLowerCase() ?? "";
-      if (requestedType === "all") {
-        url.searchParams.delete("type");
-        window.history.replaceState(null, "", url);
-      }
-      const initialButton =
-        workCategoryButtons.find((button) =>
-          [button.dataset.slug, button.dataset.tag].some(
-            (value) => value?.toLocaleLowerCase() === requestedType,
-          ),
-        ) ?? workCategoryButtons[0];
-      applyWorkFilter(initialButton, { updateUrl: false, resetScroll: false });
-
-      const showWorkCategories = () => {
-        if (!effectActive || !workCategories.isConnected) return;
-        workCategoriesInner.style.transition =
-          "transform 650ms cubic-bezier(.165, .84, .44, 1)";
-        for (const button of workCategoryButtons) {
-          button.style.transition = "transform 650ms cubic-bezier(.16, 1, .3, 1)";
-        }
-        // Force the offscreen state to commit before starting the source's
-        // simultaneous 650ms rail and chip entrance.
-        void workCategoriesInner.offsetHeight;
-        workCategories.style.pointerEvents = "auto";
-        workCategoriesInner.style.transform = "translateY(0) scale(1)";
-        for (const button of workCategoryButtons) button.style.transform = "translateY(0)";
-        workCategories.dataset.replicaVisible = "true";
-      };
-
-      const waitForWorkCategoriesLoader = () => {
-        const loader = sourceRoot
-          ?.closest(".replica-shell")
-          ?.querySelector<HTMLElement>(".replica-loader");
-        if (loader?.isConnected) {
-          workCategoriesStartFrame = requestAnimationFrame(waitForWorkCategoriesLoader);
-          return;
-        }
-        showWorkCategories();
-      };
-      workCategoriesStartFrame = requestAnimationFrame(waitForWorkCategoriesLoader);
-    }
 
     const setContactCameraActive = (active: boolean) => {
       const section = document.querySelector<HTMLElement>("#page .ll-section--contact");
@@ -1586,6 +1371,9 @@ export function SourcePage({
           ? { height: "100%", inset: "0", opacity: "1", position: "absolute", width: "100%" }
           : { height: "", inset: "", opacity: "", position: "", width: "" });
         cameraVideo.muted = true;
+        if (active && cameraVideo.dataset.cameraSrc && !cameraVideo.hasAttribute("src")) {
+          cameraVideo.src = cameraVideo.dataset.cameraSrc;
+        }
         if (active) void cameraVideo.play().catch(() => undefined);
         else cameraVideo.pause();
       }
@@ -1706,16 +1494,11 @@ export function SourcePage({
       effectActive = false;
       delete document.documentElement.dataset.sourceReady;
       videoObserver.disconnect();
+      gallery?.dispose();
       stickyPreviewVideoObserver.disconnect();
-      for (const cleanupLogoMarquee of logoMarqueeCleanups) cleanupLogoMarquee();
       cleanupSourceButtons();
-      cleanupCaseItems();
       if (stickyFrame) cancelAnimationFrame(stickyFrame);
       if (stickyRevealStartFrame) cancelAnimationFrame(stickyRevealStartFrame);
-      if (workCategoriesStartFrame) cancelAnimationFrame(workCategoriesStartFrame);
-      for (const [button, handler] of workCategoryHandlers) {
-        button.removeEventListener("click", handler);
-      }
       for (const motion of stickyItemMotions.values()) {
         if (motion.frame) cancelAnimationFrame(motion.frame);
         motion.token += 1;
@@ -1723,20 +1506,18 @@ export function SourcePage({
       stickyItemMotions.clear();
       scroller?.removeEventListener("scroll", scheduleScrollFurniture);
       window.removeEventListener("resize", scheduleScrollFurnitureResize);
-      clearStackingCardStyles();
-      for (const [row, handler] of teamMouseEnterHandlers) {
-        row.removeEventListener("mouseenter", handler);
-      }
-      for (const [container, handler] of teamMouseLeaveHandlers) {
-        container.removeEventListener("mouseleave", handler);
-      }
+      clearStackingPanelStyles();
       delete document.documentElement.dataset.bottomRail;
+      if (pinnedVideo?.parentElement) {
+        pinnedVideo.pause();
+        delete pinnedVideo.parentElement.dataset.landingBackdrop;
+      }
       for (const video of stickyPreviewVideos) video.pause();
-      stickyStack.remove();
+      stickyStack.replaceChildren();
       document.removeEventListener("input", sliderInputHandler);
       document.removeEventListener("click", clickHandler);
     };
-  }, [markup, route]);
+  }, [markup, route, isPreview, previewMarkup]);
 
   useLayoutEffect(() => {
     if (!markup || !previewTarget) return;
@@ -1793,7 +1574,9 @@ export function SourcePage({
           const inset = bounds.height < viewport.height * .72
             ? Math.max(16, (viewport.height - bounds.height) / 2)
             : 0;
-          const nextTop = Math.max(0, scroller.scrollTop + bounds.top - viewport.top - inset);
+          // #page is the fixed frame around the scroller. Its viewport
+          // position never changes, even when the user is at the footer.
+          const nextTop = target.id === "page" ? 0 : Math.max(0, scroller.scrollTop + bounds.top - viewport.top - inset);
           scroller.scrollTo({ top: nextTop, behavior: "auto" });
           scroller.dispatchEvent(new Event("scroll"));
           if (previewTarget.state === "hover") {
@@ -1828,10 +1611,12 @@ export function SourcePage({
   }
 
   return (
-    <div
-      className="source-page"
-      dangerouslySetInnerHTML={{ __html: markup }}
-      ref={sourceRootRef}
-    />
+    // Motion handlers split text and move media between containers. Reuse
+    // the enhanced DOM while the capture stays the same, then mount a clean
+    // tree for an edited capture so old animation state cannot hide new text.
+    <div key={markup} className="source-page" ref={sourceRootRef}>
+      {renderedMarkup}
+      <StickyStack aria-label="Page actions" ref={stackRef} />
+    </div>
   );
 }

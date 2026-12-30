@@ -1,14 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { MiniCard } from "./mini-card";
+import { Icon, Text, Video } from "./elements";
+import { MultiStepForm, projectBrief, type FormPreviewState } from "./forms";
+import {
+  ActionGroup, Button, Clock, Disclosure, LabelContents, Link, OverlayClose, Switch,
+} from "./shell-controls";
+import { VideoPlayer } from "./video-player";
+import { deckTabs } from "@/src/data/deck-tabs";
+import { pixelPath } from "@/src/data/pixel-icons";
+import type { ReplicaHeaderIcon as HeaderIcon } from "@/src/replica-kit/types";
 import { pitchdeckSlidesMarkup } from "@/src/data/pitchdeck-slides";
 import { enhanceSourceButtons } from "@/src/replica-kit/enhance-source-buttons";
 import {
   createContext,
   type CSSProperties,
-  type FormEvent,
-  type MouseEvent as ReactMouseEvent,
+  type ComponentPropsWithRef,
   type ReactNode,
   useCallback,
   useContext,
@@ -22,13 +30,11 @@ import {
 type ShellAction = "menu" | "brief" | "pitchdeck" | "reel";
 type FullscreenOverlay = "pitchdeck" | "reel" | null;
 type MenuMode = "navigation" | "brief";
-type HeaderIcon = "logo" | "stars" | "star" | "smile" | "checker" | "heart";
 type HeaderChrome = { label: string; icon: HeaderIcon; theme: "dark" | "light" };
-type BriefPreviewState = {
-  data?: Partial<BriefData>;
-  error?: string;
-  step?: number;
-  submitted?: boolean;
+const showreel = {
+  label: "Lama Lama showreel",
+  src: "/Showreel.mp4",
+  children: <track kind="captions" label="English captions" src="data:text/vtt,WEBVTT%0A%0A" srcLang="en" />,
 };
 
 type SiteActions = {
@@ -52,28 +58,6 @@ const servicesNl = [
   { label: "Marketing", href: "/nl/services/marketing/" },
 ] as const;
 
-const pixelIcons: Record<HeaderIcon, string> = {
-  logo: "000000000000/000000000000/001100000000/001100000000/001100110000/001100110000/001100110000/001100110000/000011001100/000011001100/000000000000/000000000000",
-  stars: "001100000000/001100000000/110011000000/110011000000/001100000000/001100001100/000000001100/000000110011/000000110011/000000001100/000000001100/000000000000",
-  star: "000000000000/000000000000/000001100000/000001100000/000001100000/001110011100/001110011100/000001100000/000001100000/000001100000/000000000000/000000000000",
-  smile: "000000000000/000000000000/000110011000/000110011000/000000000000/000000000000/011000000110/011000000110/000111111000/000111111000/000000000000/000000000000",
-  checker: "000000000000/011001100110/011001100110/000110011000/000110011000/011001100110/011001100110/000110011000/000110011000/011001100110/011001100110/000000000000",
-  heart: "000000000000/000000000000/000110011000/000110011000/011001100110/011001100110/000110011000/000110011000/000001100000/000001100000/000000000000/000000000000",
-};
-
-const deckTabs = [
-  { label: "Welcome", image: "/media/welcome.jpg" },
-  { label: "Who we are", image: "/media/who-we-are.jpg" },
-  { label: "What we do", image: "/media/what-we-do.jpg" },
-  { label: "Our vibe", image: "/media/our-vibe.jpg" },
-  { label: "Core values", image: "/media/core-values.jpg" },
-  { label: "What we believe", image: "/media/what-we-believe.jpg" },
-  { label: "The work", image: "/media/Cinekid01-960x1200.jpg" },
-  { label: "Awards", image: "/media/awards.jpg" },
-  { label: "Clients", image: "/media/clients-1.jpg" },
-  { label: "Let's talk", image: "/media/lets-talk-1.jpg" },
-] as const;
-
 const pitchdeckSlidesInnerHtml = {
   __html: pitchdeckSlidesMarkup.join(""),
 };
@@ -85,6 +69,7 @@ function localeHref(pathname: string, locale: "en" | "nl") {
     if (pathname.startsWith("/nl/over-ons")) return pathname.replace("/nl/over-ons", "/about-us");
     return pathname.replace(/^\/nl/, "") || "/";
   }
+  if (pathname.startsWith("/nl/")) return pathname;
   if (pathname === "/") return "/nl/";
   if (pathname.startsWith("/work")) return pathname.replace("/work", "/nl/werk");
   if (pathname.startsWith("/about-us")) return pathname.replace("/about-us", "/nl/over-ons");
@@ -111,7 +96,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return <CoreSiteShell pathname={pathname}>{children}</CoreSiteShell>;
 }
 
-function CoreSiteShell({ children, pathname }: { children: ReactNode; pathname: string }) {
+export function CoreSiteShell({ children, pathname, preview = false, briefPreview }: {
+  children: ReactNode; pathname: string; preview?: boolean; briefPreview?: FormPreviewState;
+}) {
   const dutch = pathname.startsWith("/nl");
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMode, setMenuMode] = useState<MenuMode>("navigation");
@@ -120,7 +107,7 @@ function CoreSiteShell({ children, pathname }: { children: ReactNode; pathname: 
   const [pitchdeckIndex, setPitchdeckIndex] = useState(0);
   const [pitchdeckHashOpening, setPitchdeckHashOpening] = useState(false);
   const pendingMenuMode = useRef<MenuMode | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!preview);
   const [progress, setProgress] = useState(0);
   const [bottomRailVisible, setBottomRailVisible] = useState(false);
   const [headerChrome, setHeaderChrome] = useState<HeaderChrome>({
@@ -130,6 +117,7 @@ function CoreSiteShell({ children, pathname }: { children: ReactNode; pathname: 
   });
 
   useEffect(() => {
+    if (preview) return;
     const started = performance.now();
     let animationFrame = 0;
     const update = (now: number) => {
@@ -141,7 +129,7 @@ function CoreSiteShell({ children, pathname }: { children: ReactNode; pathname: 
     };
     animationFrame = requestAnimationFrame(update);
     return () => cancelAnimationFrame(animationFrame);
-  }, []);
+  }, [preview]);
 
   const close = useCallback(() => {
     if (overlay === "pitchdeck") {
@@ -286,17 +274,21 @@ function CoreSiteShell({ children, pathname }: { children: ReactNode; pathname: 
         {loading ? <IntroLoader progress={progress} /> : null}
         <a className="replica-skip-link" href="#content">Skip to content</a>
         <GlobalHeader
+          onOpenPitchdeck={() => open("pitchdeck")}
+          onOpenShowreel={() => open("reel")}
           dutch={dutch}
+          preview={preview}
+          briefPreview={preview ? briefPreview : undefined}
           headerChrome={headerChrome}
           menuMode={menuMode}
           menuOpen={menuOpen}
-          showContactCard={!["/contact", "/nl/contact"].includes(pathname.replace(/\/$/, ""))}
+          showMiniCard={!["/contact", "/nl/contact"].includes(pathname.replace(/\/$/, ""))}
           setMenuMode={setMenuMode}
           setMenuOpen={setMenuOpen}
         />
         <div id="content" className="replica-content">{children}</div>
         <BottomRail dutch={dutch} pathname={pathname} visible={bottomRailVisible} />
-        {overlay === "reel" ? <ShowreelOverlay /> : null}
+        {overlay === "reel" ? <VideoPlayer {...showreel} onClose={close} /> : null}
         {overlay === "pitchdeck" ? (
           <PitchdeckOverlay
             closing={overlayClosing}
@@ -310,38 +302,93 @@ function CoreSiteShell({ children, pathname }: { children: ReactNode; pathname: 
   );
 }
 
-export function ReplicaGlobalSpecimen({ demo, preset }: { demo: string; preset: string }) {
-  const [menuOpen, setMenuOpen] = useState(
-    demo === "menu" ||
-      demo === "brief-form" ||
-      (demo === "pitchdeck-control" && preset !== "close") ||
-      (demo === "menu-control" && preset === "close"),
+type SlideNavigationProps = Omit<ComponentPropsWithRef<"div">, "onSelect" | "children"> & {
+  slides?: readonly { label: string; image: string }[];
+  index: number;
+  onSelect: (index: number) => void;
+  single?: boolean;
+  current?: boolean;
+};
+
+export function SlideNavigation({ slides = deckTabs, index, onSelect, single = false, current = true, ...props }: SlideNavigationProps) {
+  return (
+    <div role="group" aria-label="Pitchdeck slides" {...props} data-ui="Slide Navigation">
+      {slides.map((tab, tabIndex) => single && tabIndex !== index ? null : (
+        <MiniCard
+          key={tab.label}
+          image={tab.image}
+          label={tab.label}
+          current={current && tabIndex === index}
+          onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+            event.stopPropagation();
+            onSelect(tabIndex);
+          }}
+        />
+      ))}
+    </div>
   );
-  const [menuMode, setMenuMode] = useState<MenuMode>(demo === "brief-form" ? "brief" : "navigation");
+}
+
+type SpecimenOptions = {
+  piece: string;
+  overlay?: string;
+  solid: boolean;
+  menu?: "Closed" | "Open" | "Services" | "Project brief";
+  label?: string;
+  icon?: HeaderIcon;
+  dutch?: boolean;
+  contact?: boolean;
+  socialRail?: boolean;
+  progress?: number;
+  brief?: FormPreviewState;
+  slide?: number;
+  current?: boolean;
+  onSlide?: (index: number) => void;
+  onSectionSlide?: (index: number) => void;
+  thumbnails?: boolean;
+  opened?: boolean;
+  previewControls?: boolean;
+  inlineSwitch?: boolean;
+  autoPlay?: boolean;
+};
+
+export function ReplicaGlobalSpecimen({ demo, options }: {
+  demo: string; options: SpecimenOptions;
+}) {
+  const dutch = !!options.dutch;
+  const pitchdeck = demo === "pitchdeck" || demo === "pitchdeck-control";
+  const [menuOpen, setMenuOpen] = useState(options.menu
+    ? options.menu !== "Closed"
+    : demo === "brief-form" || (pitchdeck && !options.opened));
+  const [menuMode, setMenuMode] = useState<MenuMode>(
+    demo === "brief-form" || options.menu === "Project brief" ? "brief" : "navigation",
+  );
   const [activeOverlay, setActiveOverlay] = useState<"pitchdeck" | "reel" | null>(() => {
-    if (demo === "pitchdeck" || (demo === "pitchdeck-control" && preset === "close")) return "pitchdeck";
-    if (demo === "video-player") return "reel";
+    if (pitchdeck && options.opened || options.overlay === "Pitchdeck") return "pitchdeck";
+    if (demo === "video-player" || options.overlay === "Showreel") return "reel";
     return null;
   });
   const [loaderProgress, setLoaderProgress] = useState(5);
+  const [briefSession, setBriefSession] = useState(0);
 
   useEffect(() => {
-    if (demo !== "loader") return;
+    if ((demo !== "loader" && options.overlay !== "Loader") || options.progress !== undefined) return;
     let frame = 0;
-    let resetTimer = 0;
-    const started = performance.now();
+    let started = performance.now();
     const tick = (now: number) => {
-      const next = Math.min(100, 5 + Math.round(((now - started) / 1500) * 95));
-      setLoaderProgress(next);
-      if (next < 100) frame = requestAnimationFrame(tick);
-      else resetTimer = window.setTimeout(() => setLoaderProgress(5), 650);
+      if (now - started > 2150) started = now;
+      setLoaderProgress(Math.min(100, 5 + Math.round(((now - started) / 1500) * 95)));
+      frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.clearTimeout(resetTimer);
-    };
-  }, [demo]);
+    return () => cancelAnimationFrame(frame);
+  }, [demo, options.overlay, options.progress]);
+
+  useEffect(() => {
+    if (options.menu === "Services") {
+      document.querySelector<HTMLButtonElement>('.replica-menu-services button[aria-expanded="false"]')?.click();
+    }
+  }, [options.menu]);
 
   const actions = useMemo<SiteActions>(() => ({
     close: () => setActiveOverlay(null),
@@ -354,63 +401,58 @@ export function ReplicaGlobalSpecimen({ demo, preset }: { demo: string; preset: 
     },
   }), []);
 
-  const briefPreview = useMemo<BriefPreviewState>(() => {
-    const filled: BriefData = {
-      projectTypes: ["Branding"],
-      name: "Jane Doe",
-      email: "jane@studio.com",
-      company: "Studio",
-      message: "A new identity and digital platform.",
-    };
-    const step = preset === "name-input"
-      ? 1
-      : preset === "email-input"
-        ? 2
-        : preset === "company-input"
-          ? 3
-          : preset === "details-textarea" || preset === "submit-action"
-            ? 4
-            : 0;
-    return {
-      data: step > 0 || preset === "success" ? filled : undefined,
-      error: preset === "error" ? "Select at least one option" : undefined,
-      step,
-      submitted: preset === "success",
-    };
-  }, [preset]);
-
-  const pitchdeckIndex = preset === "split-media"
-    ? 3
-    : preset === "multi-list"
-      ? 2
-      : preset === "image-grid"
-        ? 1
-        : preset === "belief"
-          ? 5
-          : preset === "work"
-            ? 6
-            : preset === "clients" || preset === "client-marquee"
-              ? 8
-        : 0;
+  const buttonRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (buttonRef.current) return enhanceSourceButtons(buttonRef.current);
+  }, [options.label, options.solid]);
 
   let specimen: ReactNode;
-  if (demo === "loader") {
-    specimen = <IntroLoader progress={loaderProgress} />;
-  } else if (demo === "sticky-bar" || demo === "language") {
-    specimen = <BottomRail dutch={preset === "dutch" || preset === "translated"} pathname="/" visible />;
+  if (demo === "loader" || options.overlay === "Loader") {
+    specimen = <IntroLoader progress={options.progress ?? loaderProgress} />;
+  } else if (options.piece.startsWith("thumbnail-")) {
+    specimen = <SlideNavigation className="replica-pitchdeck__thumbs js-pitchdeck-thumbnails"
+      index={options.slide ?? 0} onSelect={(index) => options.onSlide?.(index)}
+      single={options.piece === "thumbnail-item"} current={options.current} />;
+  } else if (options.piece === "reel-close") {
+    specimen = <OverlayClose label="Close video" onClick={() => undefined} />;
+  } else if (options.piece === "deck-close") {
+    specimen = <PitchdeckIconButton className="relative" kind="close" label="Close pitchdeck" onClick={() => undefined} />;
+  } else if (["menu-link", "menu-list", "menu-actions"].includes(options.piece)) {
+    specimen = <div className="replica-menu is-open" ref={buttonRef}>
+      <PrimaryNavigation dutch={dutch} menuOpen onOpenBrief={() => undefined} onOpenPitchdeck={() => undefined} />
+    </div>;
+  } else if (options.piece === "navigation") {
+    specimen = <ContactMiniCard dutch={dutch} />;
+  } else if (options.piece === "button") {
+    specimen = (
+      <div ref={buttonRef} className="replica-button-specimen">
+        <Button variant={options.solid ? "filled" : "outlined"}>{options.label ?? ""}</Button>
+      </div>
+    );
+  } else if (options.brief?.field) {
+    specimen = <MultiStepForm {...projectBrief(dutch)} onCancel={() => undefined} preview={options.brief} />;
+  } else if (demo === "brief-form" && options.previewControls) {
+    specimen = <MultiStepForm key={briefSession} {...projectBrief(dutch)} preview={options.brief}
+      onCancel={() => setBriefSession((session) => session + 1)} />;
+  } else if (demo === "sticky-bar" || demo === "language" || options.piece === "socials") {
+    specimen = <BottomRail dutch={dutch} pathname="/" visible inlineSwitch={options.inlineSwitch} />;
   } else if (activeOverlay === "pitchdeck") {
-    specimen = <PitchdeckOverlay closing={false} hashOpening={false} initialIndex={pitchdeckIndex} onIndexChange={() => undefined} />;
+    specimen = <PitchdeckOverlay closing={false} hashOpening={false} initialIndex={options.slide ?? 0}
+      initialThumbnails={options.thumbnails} onSectionSlide={options.onSectionSlide} onIndexChange={() => undefined} />;
   } else if (activeOverlay === "reel") {
-    specimen = <ShowreelOverlay />;
+    specimen = <VideoPlayer {...showreel} initialMuted={options.previewControls} autoPlay={options.autoPlay} onClose={actions.close} />;
   } else {
     specimen = (
       <GlobalHeader
-        briefPreview={briefPreview}
-        dutch={false}
-        headerChrome={{ label: "YOU MADE IT", icon: "logo", theme: "dark" }}
+        onOpenPitchdeck={() => actions.open("pitchdeck")}
+        onOpenShowreel={() => actions.open("reel")}
+        preview
+        briefPreview={options.brief}
+        dutch={dutch}
+        headerChrome={{ label: options.label ?? "YOU MADE IT", icon: options.icon ?? "logo", theme: "dark" }}
         menuMode={menuMode}
         menuOpen={menuOpen}
-        showContactCard={false}
+        showMiniCard={options.contact ?? false}
         setMenuMode={setMenuMode}
         setMenuOpen={setMenuOpen}
       />
@@ -422,7 +464,8 @@ export function ReplicaGlobalSpecimen({ demo, preset }: { demo: string; preset: 
       <div className="replica-shell replica-global-specimen is-dark">
         <div className="replica-global-specimen__backdrop" aria-hidden="true" />
         {specimen}
-        {demo === "site-shell" ? <BottomRail dutch={false} pathname="/" visible /> : null}
+        {demo === "site-shell" && !activeOverlay && options.overlay !== "Loader" || options.socialRail
+          ? <BottomRail dutch={dutch} pathname="/" visible /> : null}
       </div>
     </SiteActionsContext.Provider>
   );
@@ -437,27 +480,35 @@ function IntroLoader({ progress }: { progress: number }) {
 }
 
 type GlobalHeaderProps = {
-  briefPreview?: BriefPreviewState;
+  onOpenPitchdeck: () => void;
+  onOpenShowreel: () => void;
+  briefPreview?: FormPreviewState;
   dutch: boolean;
+  preview: boolean;
   headerChrome: HeaderChrome;
   menuMode: MenuMode;
   menuOpen: boolean;
-  showContactCard: boolean;
+  showMiniCard: boolean;
   setMenuMode: (mode: MenuMode) => void;
   setMenuOpen: (open: boolean | ((current: boolean) => boolean)) => void;
 };
 
-function GlobalHeader({
+export function GlobalHeader({
+  onOpenPitchdeck,
+  onOpenShowreel,
   briefPreview,
   dutch,
+  preview,
   headerChrome,
   menuMode,
   menuOpen,
-  showContactCard,
+  showMiniCard,
   setMenuMode,
   setMenuOpen,
 }: GlobalHeaderProps) {
-  const actions = useSiteActions();
+  const showReelPreview = menuOpen && menuMode === "navigation";
+  // Keep the full movie idle until requested. The open menu uses the small clip.
+  const teaser = showReelPreview ? "/Showreel-sticky-preview-480.mp4" : preview ? undefined : showreel.src;
   const menuExpandRef = useRef<HTMLDivElement>(null);
   const menuHeightAnimationRef = useRef<Animation | null>(null);
 
@@ -495,43 +546,16 @@ function GlobalHeader({
   useEffect(() => () => menuHeightAnimationRef.current?.cancel(), []);
 
   const toggleMenu = () => {
-    if (menuOpen) {
-      setMenuMode("navigation");
-      setMenuOpen(false);
-    } else {
-      setMenuMode("navigation");
-      setMenuOpen(true);
-    }
+    setMenuMode("navigation");
+    setMenuOpen(!menuOpen);
   };
 
   return (
-    <header className="ll-header replica-header">
+    <header className="ll-header replica-header" data-ui="Global Header">
       <div className={`replica-menu js-menu ${menuOpen ? "is-open" : ""} ${menuMode === "brief" ? "is-form" : ""}`}>
         <div className="replica-menu__glass" />
-        <div className="replica-menu__topline">
-          <button
-            className="replica-menu__topline-hit"
-            onClick={toggleMenu}
-            type="button"
-            aria-controls="replica-primary-menu"
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-          />
-          <Link
-            className="replica-pixel-logo"
-            href={dutch ? "/nl/" : "/"}
-            prefetch={false}
-            aria-label="Go to Lama Lama homepage"
-          >
-            {Array.from(pixelIcons[headerChrome.icon].replaceAll("/", "")).map((pixel, index) => (
-              <i className={pixel === "1" ? "is-on" : ""} key={index} />
-            ))}
-          </Link>
-          <span className="replica-menu__message">{headerChrome.label}</span>
-          <button className="replica-hamburger" onClick={toggleMenu} type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}>
-            <i /><i /><i />
-          </button>
-        </div>
+        <MenuBar home={dutch ? "/nl/" : "/"} label={headerChrome.label} icon={headerChrome.icon}
+          open={menuOpen} onToggle={toggleMenu} />
         <div
           className="replica-menu__expand"
           id="replica-primary-menu"
@@ -542,13 +566,13 @@ function GlobalHeader({
           <div className="replica-menu__clip">
             <div className="replica-menu__scroll">
               {menuMode === "brief" ? (
-                <ProjectBrief onCancel={() => setMenuMode("navigation")} dutch={dutch} preview={briefPreview} />
+                <MultiStepForm {...projectBrief(dutch)} onCancel={() => setMenuMode("navigation")} preview={briefPreview} />
               ) : (
-                <MenuNavigation
+                <PrimaryNavigation
                   dutch={dutch}
                   menuOpen={menuOpen}
                   onOpenBrief={() => setMenuMode("brief")}
-                  onOpenPitchdeck={() => actions.open("pitchdeck")}
+                  onOpenPitchdeck={onOpenPitchdeck}
                 />
               )}
             </div>
@@ -556,7 +580,7 @@ function GlobalHeader({
         </div>
       </div>
 
-      <button
+      <Button
         className={`replica-menu-scrim ${menuOpen ? "is-open" : ""}`}
         onClick={() => { setMenuOpen(false); setMenuMode("navigation"); }}
         type="button"
@@ -564,105 +588,85 @@ function GlobalHeader({
         tabIndex={menuOpen ? 0 : -1}
       />
 
-      {showContactCard ? <DesktopContactCard dutch={dutch} /> : null}
+      {showMiniCard ? <ContactMiniCard dutch={dutch} /> : null}
 
-      <button className={`replica-mobile-reel ${menuOpen && menuMode === "navigation" ? "is-visible" : ""}`} onClick={() => actions.open("reel")} type="button">
-        <span className="replica-mobile-reel__preview"><video src="/Showreel.mp4" autoPlay loop muted playsInline preload="metadata" /></span>
-        <span>{dutch ? "Dit zijn wij" : "This is us"}</span>
-      </button>
+      <Button className={`replica-mobile-reel ${showReelPreview ? "is-visible" : ""}`} inert={!showReelPreview} onClick={onOpenShowreel}>
+        <span className="replica-mobile-reel__preview">
+          <Video src={teaser} poster={preview && showReelPreview ? "/Showreel-poster.jpg" : undefined}
+            autoPlay={showReelPreview} loop muted playsInline preload="none" />
+        </span>
+        <Text>{dutch ? "Dit zijn wij" : "This is us"}</Text>
+      </Button>
     </header>
+  );
+}
+
+type MenuBarProps = {
+  home: string;
+  label: string;
+  icon: HeaderIcon;
+  open: boolean;
+  onToggle: () => void;
+};
+
+export function MenuBar({ home, label, icon, open, onToggle }: MenuBarProps) {
+  const homeLink = useRef<HTMLAnchorElement>(null);
+  const [grid, setGrid] = useState(12);
+  useLayoutEffect(() => {
+    const link = homeLink.current;
+    if (!link) return;
+    // The original canvas draws 12 whole-pixel cells from the top left.
+    // Keep its unused pixels on the right and bottom, even in a scaled preview.
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      const cell = Math.floor(width / 12);
+      if (!cell) return;
+      const density = window.devicePixelRatio;
+      const canvasWidth = Math.floor(width * density) / density;
+      setGrid(canvasWidth / cell);
+    });
+    observer.observe(link);
+    return () => observer.disconnect();
+  }, []);
+  const trigger = {
+    onClick: onToggle, "aria-controls": "replica-primary-menu",
+    "aria-expanded": open, "aria-label": open ? "Close menu" : "Open menu",
+  };
+  return (
+    <div className="replica-menu__topline" data-ui="Menu Bar">
+      <button className="replica-menu__topline-hit" {...trigger} type="button" tabIndex={-1} aria-hidden="true" />
+      <Link ref={homeLink} clientRoute className="replica-pixel-logo" href={home} aria-label="Go to Lama Lama homepage">
+        <Icon as="svg" width="100%" height="100%" viewBox={`0 0 ${grid} ${grid}`} fill="currentColor">
+          <path d={pixelPath(icon)} />
+        </Icon>
+      </Link>
+      <Text className="replica-menu__message">{label}</Text>
+      <Button className="replica-hamburger" {...trigger}><i /><i /><i /></Button>
+    </div>
   );
 }
 
 function PixelGlyph() {
   return (
-    <span className="replica-pixel-glyph" aria-hidden="true">
+    <Icon className="replica-pixel-glyph" aria-hidden="true">
       <svg viewBox="0 0 10 10" fill="currentColor">
         <path d="M2 8H0v2h2V8Zm2-2H2v2h2V6Zm2 2H4v2h2V8Zm4 0H8v2h2V8ZM8 6H6v2h2V6ZM6 4H4v2h2V4Zm4 0H8v2h2V4ZM2 4H0v2h2V4Zm6-2H6v2h2V2ZM4 2H2v2h2V2Zm2-2H4v2h2V0ZM2 0H0v2h2V0Zm8 0H8v2h2V0Z" />
       </svg>
-    </span>
+    </Icon>
   );
 }
 
 function ExternalGlyph() {
   return (
-    <span className="replica-external-glyph" aria-hidden="true">
+    <Icon className="replica-external-glyph" aria-hidden="true">
       <svg viewBox="0 0 10 10" fill="currentColor">
         <path d="M2 8H0v2h2V8ZM6 0H4v2h2V0Zm4 0H8v2h2V0Zm0 4H8v2h2V4Z" />
       </svg>
-    </span>
+    </Icon>
   );
 }
 
-function ShellMonoLabel({ className = "", label }: { className?: string; label: string }) {
-  return (
-    <span className={`replica-shell-mono relative ll-part--mono-text-reveal js-mono-text-reveal ${className}`}>
-      <span className="js-animation-target absolute left-0 right-0 js-text-container">{label}</span>
-      <span className="opacity-0 js-text-container">{label}</span>
-    </span>
-  );
-}
-
-type ShellMotionButtonProps = {
-  className: string;
-  href?: string;
-  label: string;
-  onClick?: () => void;
-  type?: "button" | "submit";
-};
-
-function ShellMotionButton({
-  className,
-  href,
-  label,
-  onClick,
-  type = "button",
-}: ShellMotionButtonProps) {
-  const contents = (
-    <>
-      <span className="replica-shell-motion-button__hover-backdrop js-backdrop-hover" />
-      <span className="replica-shell-motion-button__inner js-inner">
-        <span className="replica-shell-motion-button__backdrop js-backdrop" />
-        <ShellMonoLabel className="js-text" label={label} />
-      </span>
-      <span className="replica-shell-motion-button__hover js-hover-inner">
-        <ShellMonoLabel className="js-text-hover opacity-0" label={label} />
-      </span>
-    </>
-  );
-  const sharedProps = {
-    className: `${className} replica-shell-motion-button ll-part--buttons-button`,
-    "data-component": "parts/buttons/button",
-    "data-replica-shell-button": "true",
-  } as const;
-
-  if (href) {
-    return (
-      <a {...sharedProps} href={href} onClick={onClick}>
-        {contents}
-      </a>
-    );
-  }
-  return (
-    <button {...sharedProps} onClick={onClick} type={type}>
-      {contents}
-    </button>
-  );
-}
-
-function ShellLabelContents({ label, plus = true }: { label: string; plus?: boolean }) {
-  return (
-    <span className="replica-shell-label-contents">
-      <span className="replica-shell-label-copy">
-        <ShellMonoLabel className="js-mono-text-reveal-text" label={label} />
-        <ShellMonoLabel className="js-mono-text-reveal-hover" label={label} />
-      </span>
-      {plus ? <span className="replica-shell-label-plus js-plus"><SocialPlus /></span> : null}
-    </span>
-  );
-}
-
-function MenuNavigation({ dutch, menuOpen, onOpenBrief, onOpenPitchdeck }: { dutch: boolean; menuOpen: boolean; onOpenBrief: () => void; onOpenPitchdeck: () => void }) {
+export function PrimaryNavigation({ dutch, menuOpen, onOpenBrief, onOpenPitchdeck }: { dutch: boolean; menuOpen: boolean; onOpenBrief: () => void; onOpenPitchdeck: () => void }) {
   const [servicesOpen, setServicesOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const serviceListRef = useRef<HTMLDivElement>(null);
@@ -718,20 +722,17 @@ function MenuNavigation({ dutch, menuOpen, onOpenBrief, onOpenPitchdeck }: { dut
   }, [menuOpen]);
 
   return (
-    <nav className="replica-menu-nav" aria-label="Primary navigation" ref={navRef}>
+    <nav data-ui="Primary Navigation" className="replica-menu-nav" aria-label="Primary navigation" ref={navRef}>
       <MenuRow href={dutch ? "/nl/werk/" : "/work/"} label={dutch ? "Werk" : "Work"} revealDelay={0} />
-      <div className={`replica-menu-services ${dropdownOpen ? "is-open" : ""}`}>
-        <button
-          className="replica-menu-row"
-          onClick={() => setServicesOpen((value) => !value)}
-          style={{ "--replica-menu-row-delay": ".05s" } as CSSProperties}
-          type="button"
-          aria-expanded={dropdownOpen}
-        >
+      <Disclosure className={`replica-menu-services ${dropdownOpen ? "is-open" : ""}`}
+        expanded={dropdownOpen} onExpandedChange={setServicesOpen}
+        triggerClassName="replica-menu-row"
+        triggerStyle={{ "--replica-menu-row-delay": ".05s" } as CSSProperties}
+        trigger={<>
           <PixelGlyph />
-          <span className="replica-menu-row__label">{dutch ? "Wat wij doen" : "What we do"}</span>
-          <span className="replica-service-toggle" aria-hidden="true"><i /><i /><i /><i /><i /></span>
-        </button>
+          <Text className="replica-menu-row__label">{dutch ? "Wat wij doen" : "What we do"}</Text>
+          <Icon className="replica-service-toggle"><i /><i /><i /><i /><i /></Icon>
+        </>}>
         <div
           className="replica-service-list"
           ref={serviceListRef}
@@ -742,273 +743,75 @@ function MenuNavigation({ dutch, menuOpen, onOpenBrief, onOpenPitchdeck }: { dut
             {serviceItems.map((item, index) => <MenuRow child href={item.href} key={item.href} label={item.label} revealDelay={index * .05} />)}
           </div>
         </div>
-      </div>
+      </Disclosure>
       <MenuRow href={dutch ? "/nl/over-ons/" : "/about-us/"} label={dutch ? "Over ons" : "About us"} revealDelay={.1} />
       <MenuRow external href="https://lamalama.homerun.co/" label={dutch ? "Vacatures" : "Careers"} revealDelay={.15} />
       <MenuRow href={dutch ? "/nl/contact/" : "/contact/"} label="Contact" revealDelay={.2} />
 
       <div className="replica-menu-nav__pitchdeck">
-        <ShellMotionButton className="replica-outline-button" label={dutch ? "Ons pitchdeck" : "Our pitchdeck"} onClick={onOpenPitchdeck} />
+        <Button variant="outlined" onClick={onOpenPitchdeck}>{dutch ? "Ons pitchdeck" : "Our pitchdeck"}</Button>
       </div>
-      <div className="replica-menu-nav__actions">
-        <ShellMotionButton className="replica-solid-button" href="#cal" label={dutch ? "Plan een gesprek" : "Schedule a call"} />
-        <ShellMotionButton className="replica-solid-button" label={dutch ? "Start een project" : "Start a project"} onClick={onOpenBrief} />
-      </div>
+      <ActionGroup className="replica-menu-nav__actions">
+        <Link variant="filled" href="#cal">{dutch ? "Plan een gesprek" : "Schedule a call"}</Link>
+        <Button variant="filled" onClick={onOpenBrief}>{dutch ? "Start een project" : "Start a project"}</Button>
+      </ActionGroup>
     </nav>
   );
 }
 
 function MenuRow({ child = false, external = false, href, label, revealDelay = 0 }: { child?: boolean; external?: boolean; href: string; label: string; revealDelay?: number }) {
   return (
-    <a
+    <Link
       className={`replica-menu-row ${child ? "is-child" : ""}`}
       href={href}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
       style={{ "--replica-menu-row-delay": `${revealDelay}s` } as CSSProperties}
     >
-      {child ? <span className="replica-menu-child-dot" aria-hidden="true" /> : null}
+      {child ? <Icon className="replica-menu-child-dot" /> : null}
       {!child && !external ? <PixelGlyph /> : null}
-      <span className={`replica-menu-row__label ${external ? "" : "has-inner-offset"}`}>{label}</span>
+      <Text className={`replica-menu-row__label ${external ? "" : "has-inner-offset"}`}>{label}</Text>
       {external ? <ExternalGlyph /> : null}
-    </a>
+    </Link>
   );
 }
 
-type BriefData = {
-  projectTypes: string[];
-  name: string;
-  email: string;
-  company: string;
-  message: string;
-};
-
-const emptyBrief: BriefData = { projectTypes: [], name: "", email: "", company: "", message: "" };
-
-function ProjectBrief({ dutch, onCancel, preview }: { dutch: boolean; onCancel: () => void; preview?: BriefPreviewState }) {
-  const [step, setStep] = useState(() => Math.min(4, Math.max(0, preview?.step ?? 0)));
-  const [data, setData] = useState<BriefData>(() => ({ ...emptyBrief, ...preview?.data }));
-  const [error, setError] = useState(preview?.error ?? "");
-  const [submitted, setSubmitted] = useState(preview?.submitted ?? false);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const rootRef = useRef<HTMLDivElement | HTMLFormElement>(null);
-  const fieldRefs = useRef<Array<HTMLDivElement | null>>([]);
-
-  const labels = dutch
-    ? ["Wat voor project?", "Wat is je naam?", "Je e-mailadres", "Hoe heet je bedrijf?", "Wat moeten we weten?"]
-    : ["What kind of project?", "What's your name?", "Your email", "What is your company's name?", "What should we know?"];
-
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    return enhanceSourceButtons(root);
-  }, [dutch, step, submitted]);
-
-  const validate = () => {
-    const valid = [data.projectTypes.length > 0, data.name.trim().length > 0, /^\S+@\S+\.\S+$/.test(data.email), true, data.message.trim().length > 0][step];
-    setError(valid ? "" : (dutch ? "Dit veld is verplicht" : step === 0 ? "Select at least one option" : "This field is required"));
-    return valid;
-  };
-
-  const moveTo = (next: number) => {
-    setStep(next);
-    setError("");
-    window.setTimeout(() => fieldRefs.current[next]?.scrollIntoView({ behavior: "smooth", block: "center" }), 40);
-  };
-
-  const advance = () => {
-    if (!validate()) return;
-    if (step === 4) {
-      setSubmitted(true);
-      scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-    moveTo(step + 1);
-  };
-
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    advance();
-  };
-
-  if (submitted) {
-    return (
-      <div className="replica-brief replica-brief--message" ref={rootRef}>
-        <div className="replica-brief__status is-success" />
-        <div><p>{dutch ? "Je hebt onze dag gemaakt." : "You just made our day."}</p><p>{dutch ? "We nemen snel contact op." : "Now let’s see what we can make together. We’ll be in touch."}</p></div>
-        <div className="replica-brief__buttons"><ShellMotionButton className="replica-solid-button" label="Close" onClick={onCancel} /></div>
-      </div>
-    );
-  }
-
+function ContactMiniCard({ dutch }: { dutch: boolean }) {
   return (
-    <form className="replica-brief" onSubmit={onSubmit} ref={rootRef}>
-      <div className="replica-brief__progress"><i style={{ transform: `scaleX(${(step + 1) / 5})` }} /></div>
-      <div className="replica-brief__fields" ref={scrollRef}>
-        <div className={`replica-brief__field ${step === 0 ? "is-active" : ""}`} ref={(node) => { fieldRefs.current[0] = node; }}>
-          <span className="replica-brief__label">{labels[0]}</span>
-          <div className="replica-brief__choices">
-            {["Website", "Branding", "E-commerce", "Marketing"].map((type) => (
-              <label key={type}><input checked={data.projectTypes.includes(type)} onChange={() => setData((current) => ({ ...current, projectTypes: current.projectTypes.includes(type) ? current.projectTypes.filter((item) => item !== type) : [...current.projectTypes, type] }))} type="checkbox" /><span>{type}</span></label>
-            ))}
-          </div>
-          {step === 0 && error ? <small>{error}</small> : null}
-        </div>
-        <BriefInput active={step === 1} error={step === 1 ? error : ""} inputRef={(node) => { fieldRefs.current[1] = node; }} label={labels[1]} placeholder="Jane Doe" value={data.name} onChange={(value) => setData((current) => ({ ...current, name: value }))} />
-        <BriefInput active={step === 2} error={step === 2 ? error : ""} inputRef={(node) => { fieldRefs.current[2] = node; }} label={labels[2]} placeholder="you@company.com" type="email" value={data.email} onChange={(value) => setData((current) => ({ ...current, email: value }))} />
-        <BriefInput active={step === 3} inputRef={(node) => { fieldRefs.current[3] = node; }} label={`${labels[3]} ${dutch ? "(optioneel)" : "(optional)"}`} placeholder="Acme Inc." value={data.company} onChange={(value) => setData((current) => ({ ...current, company: value }))} />
-        <div className={`replica-brief__field ${step === 4 ? "is-active" : ""}`} ref={(node) => { fieldRefs.current[4] = node; }}>
-          <label className="replica-brief__label" htmlFor="brief-message">{labels[4]}</label>
-          <textarea id="brief-message" value={data.message} onChange={(event) => setData((current) => ({ ...current, message: event.target.value }))} placeholder="Goals, timeline, budget - whatever you've got" />
-          {step === 4 && error ? <small>{error}</small> : null}
-        </div>
-      </div>
-      <div className="replica-brief__buttons">
-        <ShellMotionButton className="replica-outline-button" key={step === 0 ? "cancel" : "back"} label={step === 0 ? "Cancel" : "Back"} onClick={step === 0 ? onCancel : () => moveTo(step - 1)} />
-        <ShellMotionButton className="replica-solid-button" key={step === 4 ? "submit" : "next"} label={step === 4 ? "Submit" : "Next"} type="submit" />
-      </div>
-    </form>
-  );
-}
-
-function BriefInput({ active, error = "", inputRef, label, onChange, placeholder, type = "text", value }: { active: boolean; error?: string; inputRef: (node: HTMLDivElement | null) => void; label: string; onChange: (value: string) => void; placeholder: string; type?: string; value: string }) {
-  const id = `brief-${label.toLowerCase().replace(/[^a-z]+/g, "-")}`;
-  return (
-    <div className={`replica-brief__field ${active ? "is-active" : ""}`} ref={inputRef}>
-      <label className="replica-brief__label" htmlFor={id}>{label}</label>
-      <input id={id} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} type={type} value={value} />
-      {error ? <small>{error}</small> : null}
-    </div>
-  );
-}
-
-function DesktopContactCard({ dutch }: { dutch: boolean }) {
-  const cardRef = useRef<HTMLAnchorElement>(null);
-  useLayoutEffect(() => {
-    const card = cardRef.current;
-    if (!card) return;
-    const cleanupButtons = enhanceSourceButtons(card);
-    const previousOpacity = card.style.opacity;
-    const previousPointerEvents = card.style.pointerEvents;
-    card.style.opacity = "0";
-    card.style.pointerEvents = "none";
-    let frame = 0;
-    let entrance: Animation | null = null;
-    const waitForLoader = () => {
-      if (document.querySelector(".replica-loader")) {
-        frame = requestAnimationFrame(waitForLoader);
-        return;
-      }
-      card.style.pointerEvents = "auto";
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        card.style.opacity = "1";
-        return;
-      }
-      entrance = card.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 950,
-        easing: "cubic-bezier(.165, .84, .44, 1)",
-        fill: "both",
-      });
-      entrance.addEventListener("finish", () => {
-        card.style.opacity = "1";
-        entrance?.cancel();
-        entrance = null;
-      }, { once: true });
-    };
-    frame = requestAnimationFrame(waitForLoader);
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      entrance?.cancel();
-      card.style.opacity = previousOpacity;
-      card.style.pointerEvents = previousPointerEvents;
-      cleanupButtons();
-    };
-  }, [dutch]);
-
-  const label = dutch ? "Contact" : "Get in touch";
-  return (
-    <a
-      className="replica-contact-card"
-      data-component="blocks/contact_card"
+    <MiniCard
       href={dutch ? "/nl/contact/" : "/contact/"}
-      ref={cardRef}
-    >
-      <span className="replica-contact-card__backdrop" />
-      <span className="replica-contact-card__hover-backdrop js-backdrop" />
-      <img src="/media/lars.jpg" alt="" />
-      <ShellMonoLabel className="replica-contact-card__hover-label js-contact-card-reveal-hover" label={label} />
-      <ShellMonoLabel className="replica-contact-card__label js-contact-card-reveal" label={label} />
-    </a>
+      image="/media/lars.jpg"
+      label={dutch ? "Contact" : "Get in touch"}
+    />
   );
 }
 
-function BottomRail({ dutch, pathname, visible }: { dutch: boolean; pathname: string; visible: boolean }) {
-  const [time, setTime] = useState(["--", "--", "--"]);
+type BottomRailProps = { dutch: boolean; pathname: string; inlineSwitch?: boolean; visible?: boolean };
+
+export function BottomRail({ visible = true, dutch, pathname, inlineSwitch = false }: BottomRailProps) {
+  const en = { label: "en", name: "English", href: localeHref(pathname, "en") };
+  const nl = { label: "nl", name: "Nederlands", href: localeHref(pathname, "nl") };
   const railRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const update = () => setTime(
-      new Intl.DateTimeFormat("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-        timeZone: "Europe/Amsterdam",
-      }).format(new Date()).split(":"),
-    );
-    update();
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
   useLayoutEffect(() => {
-    const rail = railRef.current;
-    if (!rail || !visible) return;
-    return enhanceSourceButtons(rail);
-  }, [dutch, pathname, visible]);
+    if (railRef.current && visible) return enhanceSourceButtons(railRef.current);
+  }, [dutch, pathname, inlineSwitch, visible]);
   return (
-    <div className={`replica-bottom-rail js-sticky-bar ${visible ? "is-visible" : ""}`} ref={railRef}>
+    <div className={`replica-bottom-rail js-sticky-bar ${visible ? "is-visible" : ""}`} data-ui="Bottom Rail" ref={railRef}>
       <div className="replica-bottom-rail__inner">
-        <span>20+ digital freaks</span>
-        <span>Amsterdam based</span>
-        <span className="replica-bottom-rail__clock">
-          <span className="replica-bottom-rail__clock-part">[</span>{" "}
-          <span className="replica-bottom-rail__clock-dot" aria-hidden="true"><i /></span>{" "}
-          <span className="replica-bottom-rail__clock-part" suppressHydrationWarning>{time[0]}</span>{" "}
-          <span className="replica-bottom-rail__clock-part">:</span>{" "}
-          <span className="replica-bottom-rail__clock-part" suppressHydrationWarning>{time[1]}</span>{" "}
-          <span className="replica-bottom-rail__clock-part">:</span>{" "}
-          <span className="replica-bottom-rail__clock-part" suppressHydrationWarning>{time[2]}</span>{" "}
-          <span className="replica-bottom-rail__clock-part">]</span>
-        </span>
-        <span className="replica-bottom-rail__follow">Follow us</span>
-        <a className="ll-part--buttons-label" href="https://instagram.com/lamalamaNL" target="_blank" rel="noreferrer"><ShellLabelContents label="instagram" /></a>
-        <a className="ll-part--buttons-label" href="https://www.linkedin.com/company/lama-lama/" target="_blank" rel="noreferrer"><ShellLabelContents label="linkedin" /></a>
-        <span className="replica-language-switch ll-part--lang-switch" data-component="parts/lang_switch">
-          <a className={dutch ? "" : "is-muted"} href={localeHref(pathname, "nl")}><ShellMonoLabel className="js-first-label" label="nl" /></a>
-          <a className="replica-language-switch__toggle js-lang-switch-toggle" href={localeHref(pathname, dutch ? "en" : "nl")} aria-label={dutch ? "Switch to English" : "Switch to Nederlands"}><i className={dutch ? "" : "is-right"} /></a>
-          <a className={dutch ? "is-muted" : ""} href={localeHref(pathname, "en")}><ShellMonoLabel className="js-second-label" label="en" /></a>
-        </span>
+        <Text>20+ digital freaks</Text>
+        <Text>Amsterdam based</Text>
+        <Clock />
+        <Text className="replica-bottom-rail__follow">Follow us</Text>
+        <Link className="ll-part--buttons-label" href="https://instagram.com/lamalamaNL" target="_blank" rel="noreferrer">
+          <LabelContents label="instagram" />
+        </Link>
+        <Link className="ll-part--buttons-label" href="https://www.linkedin.com/company/lama-lama/" target="_blank" rel="noreferrer">
+          <LabelContents label="linkedin" />
+        </Link>
+        <Switch label={dutch ? "Taal" : "Language"} options={inlineSwitch ? [nl, en] : [en, nl]}
+          active={dutch === inlineSwitch ? 0 : 1} />
       </div>
     </div>
-  );
-}
-
-function SocialPlus() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 7 7" width="7" height="7">
-      <path fill="currentColor" d="M3 0h1v7H3z" />
-      <path fill="currentColor" d="M7 3v1H0V3z" />
-    </svg>
-  );
-}
-
-function OverlayClose({ onClick, label }: { onClick: () => void; label: string }) {
-  return (
-    <button className="replica-overlay-close replica-icon-button" data-replica-icon-button onClick={onClick} type="button" aria-label={label}>
-      <span className="replica-icon-button__backdrop js-backdrop" />
-      <span className="replica-icon-button__backdrop-hover js-backdrop-hover" />
-      <span className="replica-icon-button__icon js-icon"><i /><i /></span>
-      <span className="replica-icon-button__icon replica-icon-button__icon--hover js-icon-hover"><i /><i /></span>
-    </button>
   );
 }
 
@@ -1058,7 +861,7 @@ function PitchdeckIconButton({
   preventHover?: boolean;
 }) {
   return (
-    <button
+    <Button
       aria-expanded={expanded}
       aria-label={label}
       className={`flex items-center justify-center w-12 h-12 ll-part--buttons-icon z-10 mix-blend-exclusion text-white ${className}`}
@@ -1071,127 +874,30 @@ function PitchdeckIconButton({
       <span className="absolute inset-0 h-full w-full bg-white/60 opacity-0 rounded !bg-white js-backdrop-hover" />
       <span className="absolute inset-0 h-full w-full border border-solid border-current opacity-20 rounded js-backdrop" />
       <span className="relative size-5">
-        <i className="ll-part--icon relative inset-0 h-full w-full text-current js-icon inline-block">
+        <Icon as="i" className="ll-part--icon relative inset-0 h-full w-full text-current js-icon inline-block">
           <PitchdeckIconGlyph kind={kind} />
-        </i>
-        <i className="ll-part--icon absolute inset-0 h-full w-full text-black opacity-0 js-icon-hover !text-black inline-block">
+        </Icon>
+        <Icon as="i" className="ll-part--icon absolute inset-0 h-full w-full text-black opacity-0 js-icon-hover !text-black inline-block">
           <PitchdeckIconGlyph kind={kind} />
-        </i>
+        </Icon>
       </span>
-    </button>
+    </Button>
   );
-}
-
-function ShowreelOverlay() {
-  const actions = useSiteActions();
-  const overlayRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const progressRef = useRef<HTMLButtonElement>(null);
-  const hideTimer = useRef<number | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(false);
-  const [current, setCurrent] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [controlsVisible, setControlsVisible] = useState(true);
-
-  const showControls = useCallback(() => {
-    setControlsVisible(true);
-    if (hideTimer.current) window.clearTimeout(hideTimer.current);
-    hideTimer.current = window.setTimeout(() => setControlsVisible(false), 2000);
-  }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.currentTime = 0;
-    video.muted = false;
-    setMuted(false);
-    void video.play().catch(() => setPlaying(false));
-    showControls();
-    return () => {
-      if (hideTimer.current) window.clearTimeout(hideTimer.current);
-      video.pause();
-    };
-  }, [showControls]);
-
-  useLayoutEffect(() => {
-    const overlay = overlayRef.current;
-    if (!overlay) return;
-    return enhanceSourceButtons(overlay);
-  }, [muted, playing]);
-
-  const togglePlaying = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      void video.play();
-    } else {
-      video.pause();
-      setPlaying(false);
-    }
-    showControls();
-  };
-
-  const toggleMute = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = !video.muted;
-    setMuted(video.muted);
-    showControls();
-  };
-
-  const seek = (event: ReactMouseEvent<HTMLButtonElement>) => {
-    const video = videoRef.current;
-    const line = progressRef.current;
-    if (!video || !line || !duration) return;
-    const bounds = line.getBoundingClientRect();
-    video.currentTime = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width)) * duration;
-  };
-
-  return (
-    <section className={`replica-video-modal ${controlsVisible ? "show-controls" : ""}`} role="dialog" aria-modal="true" aria-label="Lama Lama showreel" onMouseMove={showControls} ref={overlayRef}>
-      <video
-        className="replica-video-modal__video"
-        onClick={togglePlaying}
-        onDurationChange={(event) => setDuration(event.currentTarget.duration || 0)}
-        onEnded={() => setPlaying(false)}
-        onPlay={() => setPlaying(true)}
-        onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)}
-        playsInline
-        preload="metadata"
-        ref={videoRef}
-        src="/Showreel.mp4"
-      >
-        <track kind="captions" label="English captions" src="data:text/vtt,WEBVTT%0A%0A" srcLang="en" />
-      </video>
-      <OverlayClose label="Close video" onClick={actions.close} />
-      <div className="replica-video-controls">
-        <button className="replica-video-controls__progress" onClick={seek} ref={progressRef} type="button" aria-label="Seek video"><i style={{ transform: `scaleX(${duration ? current / duration : 0})` }} /></button>
-        <div className="replica-video-controls__left">
-          <button className="replica-video-control-label ll-part--buttons-label" key={playing ? "pause" : "play"} onClick={togglePlaying} type="button"><ShellLabelContents label={playing ? "Pause" : "Play"} plus={false} /></button>
-          <span>[ <i /> {formatTime(current)} ] {formatTime(duration)}</span>
-        </div>
-        <button className="replica-video-control-label ll-part--buttons-label" key={muted ? "unmute" : "mute"} onClick={toggleMute} type="button"><ShellLabelContents label={muted ? "Unmute" : "Mute"} plus={false} /></button>
-      </div>
-    </section>
-  );
-}
-
-function formatTime(seconds: number) {
-  if (!Number.isFinite(seconds)) return "0:00";
-  const whole = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
 function PitchdeckOverlay({
   closing,
   hashOpening,
   initialIndex,
+  initialThumbnails,
+  onSectionSlide,
   onIndexChange,
 }: {
   closing: boolean;
   hashOpening: boolean;
   initialIndex: number;
+  initialThumbnails?: boolean;
+  onSectionSlide?: (index: number) => void;
   onIndexChange: (index: number) => void;
 }) {
   const actions = useSiteActions();
@@ -1199,7 +905,7 @@ function PitchdeckOverlay({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const slidesRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(initialIndex);
-  const [thumbnailsOpen, setThumbnailsOpen] = useState(false);
+  const [thumbnailsOpen, setThumbnailsOpen] = useState(!!onSectionSlide && !!initialThumbnails);
   const thumbnailsRef = useRef<HTMLDivElement>(null);
   const indexRef = useRef(initialIndex);
   const transitionLocked = useRef(false);
@@ -1218,7 +924,7 @@ function PitchdeckOverlay({
   const initialRailFrame = useRef(0);
   const overlayOpacityAnimation = useRef<Animation | null>(null);
   const overlayAnimationStarted = useRef(false);
-  const thumbnailsOpenRef = useRef(false);
+  const thumbnailsOpenRef = useRef(thumbnailsOpen);
   const pendingThumbnailFlip = useRef<Map<HTMLElement, DOMRect> | null>(null);
   const thumbnailFlipAnimations = useRef(new Set<Animation>());
   const pitchdeckButtonEnhancer = useRef<ReturnType<typeof enhanceSourceButtons> | null>(null);
@@ -1241,7 +947,9 @@ function PitchdeckOverlay({
     const wrapper = wrapperRef.current;
     const rail = thumbnailsRef.current;
     if (
-      flip &&
+      // The inspector can target an offscreen thumbnail immediately. A FLIP
+      // transform temporarily disables the phone rail's native scrolling.
+      flip && !onSectionSlide &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
       overlay &&
       wrapper &&
@@ -1264,14 +972,20 @@ function PitchdeckOverlay({
     }
     thumbnailsOpenRef.current = nextOpen;
     setThumbnailsOpen(nextOpen);
-  }, []);
+  }, [onSectionSlide]);
 
   useLayoutEffect(() => {
+    const rail = thumbnailsRef.current;
+    if (onSectionSlide && rail && !desktopVersion()) {
+      // A direct visit skips the usual animated move to the active tab.
+      const active = rail.querySelector<HTMLElement>('[aria-current="true"]');
+      if (active) rail.scrollLeft = Math.max(0, active.offsetLeft - 8);
+      return;
+    }
     const firstRects = pendingThumbnailFlip.current;
     if (!firstRects) return;
     pendingThumbnailFlip.current = null;
     const overlay = overlayRef.current;
-    const rail = thumbnailsRef.current;
     if (!overlay || !rail) return;
     overlay.classList.add("is-flipping-thumbnails");
     const lastRects = new Map(
@@ -1337,7 +1051,7 @@ function PitchdeckOverlay({
         if (remaining === 0) overlay.classList.remove("is-flipping-thumbnails");
       }, { once: true });
     }
-  }, [thumbnailsOpen]);
+  }, [thumbnailsOpen, onSectionSlide]);
 
   useLayoutEffect(() => {
     const overlay = overlayRef.current;
@@ -1421,6 +1135,9 @@ function PitchdeckOverlay({
       const clamped = Math.max(0, Math.min(deckTabs.length - 1, next));
       if (clamped === indexRef.current) return;
       if (transitionLocked.current && !direct) return;
+      // A section visit owns both the URL and the active slide. Reuse the
+      // deck's gesture thresholds without moving the old slide independently.
+      if (onSectionSlide) return onSectionSlide(clamped);
       indexRef.current = clamped;
       setIndex(clamped);
       onIndexChange(clamped);
@@ -1444,7 +1161,7 @@ function PitchdeckOverlay({
         animateRailToActive(clamped);
       });
     },
-    [animateRailToActive, clearThumbnailTimer, enterActiveSlideControls, onIndexChange, positionSlides, setThumbnailState],
+    [animateRailToActive, clearThumbnailTimer, enterActiveSlideControls, onIndexChange, onSectionSlide, positionSlides, setThumbnailState],
   );
 
   useLayoutEffect(() => {
@@ -1461,7 +1178,7 @@ function PitchdeckOverlay({
     const videos = [...overlay.querySelectorAll<HTMLVideoElement>("video")];
     for (const video of videos) video.muted = true;
     initialRailFrame.current = window.requestAnimationFrame(() => {
-      setThumbnailState(true);
+      setThumbnailState(initialThumbnails ?? true);
     });
     return () => {
       cancelAnimationFrame(initialRailFrame.current);
@@ -1469,7 +1186,7 @@ function PitchdeckOverlay({
       cleanupButtons();
       for (const video of videos) video.pause();
     };
-  }, [positionSlides, setThumbnailState]);
+  }, [initialThumbnails, positionSlides, setThumbnailState]);
 
   useEffect(() => {
     const slides = overlayRef.current?.querySelectorAll<HTMLElement>(
@@ -1477,6 +1194,7 @@ function PitchdeckOverlay({
     );
     slides?.forEach((slide, slideIndex) => {
       slide.setAttribute("aria-hidden", slideIndex === index ? "false" : "true");
+      if (onSectionSlide) slide.inert = slideIndex !== index;
       for (const video of slide.querySelectorAll<HTMLVideoElement>("video")) {
         if (slideIndex === index && !closing) {
           void video.play().catch(() => undefined);
@@ -1485,15 +1203,16 @@ function PitchdeckOverlay({
         }
       }
     });
-  }, [closing, index]);
+  }, [closing, index, onSectionSlide]);
 
   useEffect(() => {
     clearThumbnailTimer();
+    if (initialThumbnails !== undefined) return;
     thumbnailsTimer.current = window.setTimeout(() => {
       if (indexRef.current !== deckTabs.length - 1) setThumbnailState(false);
     }, 2500);
     return clearThumbnailTimer;
-  }, [clearThumbnailTimer, setThumbnailState]);
+  }, [clearThumbnailTimer, initialThumbnails, setThumbnailState]);
 
   useEffect(() => {
     if (closing) return;
@@ -1514,7 +1233,11 @@ function PitchdeckOverlay({
     if (closing) return;
     const slides = slidesRef.current;
     if (!slides) return;
+    // The slide strip translates left on phone. Its static wrapper keeps
+    // left and right taps relative to the visible page on every slide.
+    const tapArea = onSectionSlide && wrapperRef.current ? wrapperRef.current : slides;
     const ignoredTarget = (target: EventTarget | null) => {
+      if (onSectionSlide && target instanceof Element && target.closest("a, button")) return true;
       const ignored = target instanceof Element ? target.closest<HTMLElement>("[data-ignore]") : null;
       if (!ignored) return false;
       return ignored.dataset.ignore !== "mobile-only" || window.innerWidth < 600;
@@ -1557,7 +1280,7 @@ function PitchdeckOverlay({
         y: event.clientY,
         leftHalf:
           event.clientX <
-          slides.getBoundingClientRect().left + slides.getBoundingClientRect().width / 2,
+          tapArea.getBoundingClientRect().left + tapArea.getBoundingClientRect().width / 2,
         ignored: false,
         pointerType: event.pointerType,
       };
@@ -1583,7 +1306,7 @@ function PitchdeckOverlay({
       if (Math.abs(deltaY) >= tolerance && Math.abs(deltaY) >= Math.abs(deltaX)) {
         return;
       }
-      const bounds = slides.getBoundingClientRect();
+      const bounds = tapArea.getBoundingClientRect();
       const releasedLeft = event.clientX < bounds.left + bounds.width / 2;
       if (releasedLeft === start.leftHalf) {
         goTo(indexRef.current + (releasedLeft ? -1 : 1));
@@ -1608,7 +1331,7 @@ function PitchdeckOverlay({
       slides.removeEventListener("pointerup", onPointerUp);
       slides.removeEventListener("pointercancel", cancelPointer);
     };
-  }, [closing, goTo]);
+  }, [closing, goTo, onSectionSlide]);
 
   useEffect(() => {
     let wasDesktop = desktopVersion();
@@ -1644,6 +1367,11 @@ function PitchdeckOverlay({
 
   const selectThumbnail = (tabIndex: number) => {
     clearThumbnailTimer();
+    if (onSectionSlide) {
+      if (tabIndex === index && !initialThumbnails) setThumbnailState(false);
+      else onSectionSlide(tabIndex);
+      return;
+    }
     setThumbnailState(true);
     goTo(tabIndex, true);
   };
@@ -1679,7 +1407,6 @@ function PitchdeckOverlay({
       ref={overlayRef}
       role="dialog"
     >
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-3xl js-backdrop replica-pitchdeck__backdrop" />
       <div className="ll-slides-container">
         <div
           className="relative w-full h-full lg:ml-auto js-pitchdeck-wrapper replica-pitchdeck__wrapper"
@@ -1718,39 +1445,17 @@ function PitchdeckOverlay({
         label="Close pitchdeck"
         onClick={actions.close}
       />
-      <div
-        aria-label="Pitchdeck slides"
+      <SlideNavigation
+        index={index}
+        onSelect={selectThumbnail}
         className={`ll-block--pitchdeck-thumbnails js-pitchdeck-thumbnails replica-pitchdeck__thumbs ${thumbnailsOpen ? "" : "--closed"}`}
         onMouseLeave={() => {
-          if (desktopVersion()) setThumbnailState(false);
+          // In Sections, moving back to the index must leave the rail open.
+          if (desktopVersion() && !onSectionSlide) setThumbnailState(false);
         }}
         ref={thumbnailsRef}
         tabIndex={-1}
-      >
-        {deckTabs.map((tab, tabIndex) => (
-          <button
-            className={`ll-slide-thumbnail js-pitchdeck-thumbnail ${tabIndex === index ? "is-active active" : ""}`}
-            key={tab.label}
-            onClick={(event) => {
-              event.stopPropagation();
-              selectThumbnail(tabIndex);
-            }}
-            type="button"
-          >
-            <img className="ll-part--img !w-7 aspect-square object-cover" src={tab.image} alt="" width="59" height="56" />
-            <span className="whitespace-nowrap">{tab.label}</span>
-          </button>
-        ))}
-      </div>
+      />
     </section>
   );
-}
-export function OpenProjectButton({ children = "Start a project", className = "", onClickOverride }: { children?: ReactNode; className?: string; onClickOverride?: () => void }) {
-  const actions = useSiteActions();
-  return <button className={className} onClick={onClickOverride ?? (() => actions.open("brief"))} type="button">{children}</button>;
-}
-
-export function OpenPitchdeckButton({ children = "Our pitchdeck", className = "" }: { children?: ReactNode; className?: string }) {
-  const actions = useSiteActions();
-  return <button className={className} onClick={() => actions.open("pitchdeck")} type="button">{children}</button>;
 }

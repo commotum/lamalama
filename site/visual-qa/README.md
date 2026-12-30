@@ -1,5 +1,17 @@
 # Visual QA
 
+## Sections viewer
+
+The [style guide](../src/component-browser/sections/STYLE_GUIDE.md) defines what earns a type and how instances are named. Use the [component reference](../src/component-browser/sections/REFERENCE.md) for current names and the [browser checks](../README.md#check-the-playground) for the running build.
+
+[Selected Work review](selected-work.md) compares Home, Work, Services and Cases with the [Sections style guide](../src/component-browser/sections/STYLE_GUIDE.md). It covers project rows on desktop and phone.
+
+## Explorer review
+
+[Review the findings](explorer-review.md) or [compare the screenshots](explorer-review.html). The interactive review opens offline. Use the browser checks in the [explorer guide](../README.md#check-the-playground) to retest the gallery and tree.
+
+To share this dated review with a private build, copy `explorer-review.html` and `explorer-review.md` into the staging directory’s `public/library/` before building. Vinext records the available paths during the build. The browser opens the comparison at `/library/explorer-review.html`. The screenshots are embedded and add no weight to the gallery.
+
 ## Interaction gate
 
 The interaction runner compares the production homepage and local replica at the

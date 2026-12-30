@@ -10,83 +10,33 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { flushSync } from "react-dom";
 import {
   getPreviewBinding,
-  inventoryEntries,
-  sourceFamilies,
+  getSourceFamily,
+  sourceFamilies as families,
+  type InventoryEntry,
+  type SourceFamily,
+  type PreviewTheme,
   type BrowserView,
 } from "@/src/component-browser/catalog";
 
-/*
- * Catalog contract consumed by the browser:
- * - inventoryEntries: the 204 semantic inventory records.
- * - sourceFamilies: the 25 data-component families, each with an optional
- *   pages array of { file, url, label, count } English examples.
- * - getPreviewBinding(entryOrId): an explicit preview binding whose families
- *   array links a semantic entry to runtime source families.
- *
- * The normalizers below intentionally tolerate additive catalog fields. This
- * keeps the browser chrome independent from the extraction/generation layer.
- */
+import { sourcePageLabel } from "./specimens";
+import { inventoryRecords as inventory } from "./kitchen/catalog";
+import { Pixel, Icon } from "./icons";
+import { Missing } from "./missing";
+import { useLibraryTheme } from "./navigation";
+import { storyForId, storyHref, matches } from "./stories";
+import { PropFields, useFrameControls } from "./inspector";
+import { canIsolateFamily } from "./capture";
+import { withArgs } from "./controls";
 
-type UnknownRecord = Record<string, unknown>;
 type ViewportPreset = "fit" | "wide" | "desktop" | "tablet" | "mobile";
-type PreviewTheme = "dark" | "light";
-
-type InventoryItem = {
-  id: string;
-  name: string;
-  category: string;
-  level: string;
-  purpose: string;
-  interaction: string;
-  observedTemplates: string;
-  projectClasses: string[];
-  utilityClasses: string[];
-  evidenceStatus: string;
-  confidence: string;
-  representativeUrl: string;
-  notes: string;
-  runtimeFamilies: string[];
-  raw: unknown;
-};
-
-type SourcePageOption = {
-  file: string;
-  url: string;
-  label: string;
-  count: number;
-};
-
-type SourceFamilyItem = {
-  component: string;
-  group: string;
-  wrapperExport: string;
-  occurrences: number;
-  sourcePageCount: number;
-  exampleFile: string;
-  inventoryIds: string[];
-  pages: SourcePageOption[];
-  raw: unknown;
-};
-
-type PreviewBinding = {
-  id: string;
-  kind: string;
-  families: string[];
-  sourceFile: string;
-  selector: string;
-  occurrence: number;
-  state: string;
-  theme: PreviewTheme | "";
-  viewport: ViewportPreset | "";
-  renderable: boolean;
-  fallbackReason: string;
-  raw: unknown;
-};
+function viewportParam(value: string | null): ViewportPreset | null {
+  return value === "wide" || value === "desktop" || value === "tablet" || value === "mobile" || value === "fit"
+    ? value : null;
+}
 
 const VIEWPORTS: ReadonlyArray<{
   value: ViewportPreset;
@@ -102,150 +52,6 @@ const VIEWPORTS: ReadonlyArray<{
   { value: "mobile", label: "Mobile", size: "390 × 844", width: 390, height: 844 },
 ];
 
-function toRecord(value: unknown): UnknownRecord {
-  return value && typeof value === "object" ? (value as UnknownRecord) : {};
-}
-
-function textValue(record: UnknownRecord, ...keys: string[]) {
-  for (const key of keys) {
-    const value = record[key];
-    if (typeof value === "string" && value.trim()) return value.trim();
-  }
-  return "";
-}
-
-function numberValue(record: UnknownRecord, ...keys: string[]) {
-  for (const key of keys) {
-    const value = record[key];
-    if (typeof value === "number" && Number.isFinite(value)) return value;
-  }
-  return 0;
-}
-
-function stringList(record: UnknownRecord, ...keys: string[]) {
-  for (const key of keys) {
-    const value = record[key];
-    if (Array.isArray(value)) {
-      return value
-        .filter((item): item is string => typeof item === "string")
-        .map((item) => item.trim())
-        .filter(Boolean);
-    }
-    if (typeof value === "string" && value.trim()) {
-      return value
-        .split(/\s*[,;]\s*/)
-        .map((item) => item.trim())
-        .filter(Boolean);
-    }
-  }
-  return [];
-}
-
-function normalizeInventory(value: unknown): InventoryItem {
-  const record = toRecord(value);
-  return {
-    id: textValue(record, "id", "inventoryId"),
-    name: textValue(record, "name", "label", "title"),
-    category: textValue(record, "category", "section", "groupLabel", "group") || "Uncategorized",
-    level: textValue(record, "level", "type") || "Unspecified",
-    purpose: textValue(record, "purpose", "description"),
-    interaction: textValue(record, "interaction", "interactions", "interactionStates", "states"),
-    observedTemplates:
-      textValue(record, "observedTemplates", "templates") ||
-      stringList(record, "observedTemplates", "templates", "pages").join(", "),
-    projectClasses: stringList(record, "projectClasses", "classes"),
-    utilityClasses: stringList(record, "utilityClasses", "utilities"),
-    evidenceStatus: textValue(record, "evidenceStatus", "classEvidenceStatus", "evidence"),
-    confidence: textValue(record, "confidence"),
-    representativeUrl: textValue(record, "representativeUrl", "sourceUrl", "url"),
-    notes: textValue(record, "notes"),
-    runtimeFamilies: stringList(record, "runtimeFamilies", "families", "sourceFamilies"),
-    raw: value,
-  };
-}
-
-function normalizePage(value: unknown, index: number): SourcePageOption {
-  if (typeof value === "string") {
-    const file = normalizeSourceFile(value);
-    return { file, url: `/source-pages/${file}`, label: pageLabel(file), count: 1 };
-  }
-  const record = toRecord(value);
-  const rawFile = textValue(record, "file", "sourceFile", "path", "url");
-  const file = normalizeSourceFile(rawFile);
-  return {
-    file,
-    url: textValue(record, "url") || (file ? `/source-pages/${file}` : ""),
-    label: textValue(record, "label", "title") || pageLabel(file) || `Example ${index + 1}`,
-    count: Math.max(1, numberValue(record, "count", "occurrences")),
-  };
-}
-
-function normalizeFamily(value: unknown): SourceFamilyItem {
-  const record = toRecord(value);
-  const exampleFile = textValue(record, "exampleFile", "sourceFile");
-  const rawPages = Array.isArray(record.pages) ? record.pages : [];
-  const pages = rawPages.map(normalizePage).filter((page) => page.file || page.url);
-  if (pages.length === 0 && exampleFile) pages.push(normalizePage(exampleFile, 0));
-  return {
-    component: textValue(record, "component", "family", "id"),
-    group: textValue(record, "group") || "other",
-    wrapperExport: textValue(record, "wrapperExport", "exportName"),
-    occurrences: numberValue(record, "occurrences", "count"),
-    sourcePageCount: numberValue(record, "sourcePageCount", "pageCount"),
-    exampleFile,
-    inventoryIds: stringList(record, "inventoryIds", "inventory"),
-    pages,
-    raw: value,
-  };
-}
-
-function normalizeBinding(value: unknown, fallbackId: string): PreviewBinding {
-  const record = toRecord(value);
-  const theme = textValue(record, "theme");
-  const renderableValue = record.renderable;
-  const families = stringList(record, "families", "runtimeFamilies");
-  const family = textValue(record, "family", "sourceFamily");
-  if (family && !families.includes(family)) families.unshift(family);
-  return {
-    id: textValue(record, "id", "inventoryId") || fallbackId,
-    kind: textValue(record, "kind", "type") || "reference",
-    families,
-    sourceFile: textValue(record, "sourceFile", "exampleFile", "page"),
-    selector: textValue(record, "selector", "highlightSelector"),
-    occurrence: Math.max(0, numberValue(record, "occurrence", "selectorOccurrence", "index")),
-    state:
-      [textValue(record, "demo"), textValue(record, "preset", "state", "initialState")]
-        .filter(Boolean)
-        .join(" · "),
-    theme: theme === "light" || theme === "dark" ? theme : "",
-    viewport: ["wide", "desktop", "tablet", "mobile"].includes(textValue(record, "viewport"))
-      ? textValue(record, "viewport") as ViewportPreset
-      : "",
-    renderable: typeof renderableValue === "boolean" ? renderableValue : true,
-    fallbackReason: textValue(record, "fallbackReason", "reason"),
-    raw: value,
-  };
-}
-
-function normalizeSourceFile(value: string) {
-  return value
-    .replace(/^https?:\/\/[^/]+/i, "")
-    .replace(/^\/?source-pages\//, "")
-    .replace(/^\//, "");
-}
-
-function pageLabel(file: string) {
-  if (!file) return "";
-  const key = file.replace(/\.html$/i, "");
-  if (key === "home") return "Home";
-  return key
-    .replace(/^cases--/, "Case · ")
-    .replace(/^services--/, "Service · ")
-    .replaceAll("--", " · ")
-    .replaceAll("-", " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-}
-
 function uniqueSorted(values: string[]) {
   return [...new Set(values.filter(Boolean))].sort((left, right) => left.localeCompare(right));
 }
@@ -254,27 +60,19 @@ function searchable(...values: Array<string | string[]>) {
   return values.flat().join(" ").toLocaleLowerCase();
 }
 
-function queryMatches(haystack: string, query: string) {
-  const terms = query
-    .trim()
-    .toLocaleLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
-  return terms.every((term) => haystack.includes(term));
-}
-
-function inventoryMatchesFilters(entry: InventoryItem, group: string, level: string, query: string) {
+function inventoryMatchesFilters(entry: typeof inventory[number], group: string, level: string, query: string) {
   return (
-    (group === "all" || entry.category === group) &&
+    (group === "all" || entry.groupLabel === group) &&
     (level === "all" || entry.level === level) &&
-    queryMatches(
+    matches(
       searchable(
         entry.id,
         entry.name,
-        entry.category,
+        entry.reactExport ?? "",
+        entry.groupLabel,
         entry.level,
         entry.purpose,
-        entry.interaction,
+        entry.interactions,
         entry.projectClasses,
         entry.runtimeFamilies,
       ),
@@ -283,29 +81,20 @@ function inventoryMatchesFilters(entry: InventoryItem, group: string, level: str
   );
 }
 
-function familyMatchesFilters(family: SourceFamilyItem, group: string, query: string) {
+function familyMatchesFilters(family: SourceFamily, group: string, query: string) {
   return (
     (group === "all" || family.group === group) &&
-    queryMatches(
+    matches(
       searchable(
         family.component,
         family.group,
         family.wrapperExport,
         family.inventoryIds,
-        family.pages.map((page) => page.label),
+        family.pages.map((page) => sourcePageLabel(page.file)),
       ),
       query,
     )
   );
-}
-
-function safePreviewBinding(entry: InventoryItem | null) {
-  if (!entry) return normalizeBinding(null, "");
-  try {
-    return normalizeBinding(getPreviewBinding(entry.id), entry.id);
-  } catch {
-    return normalizeBinding(null, entry.id);
-  }
 }
 
 function detailHref(
@@ -318,6 +107,7 @@ function detailHref(
   params.set("view", view);
   params.delete("page");
   params.delete("index");
+  params.delete("mode");
   if (view === "inventory") {
     params.set("id", key);
     params.delete("family");
@@ -328,42 +118,28 @@ function detailHref(
   return `${pathname}?${params.toString()}`;
 }
 
-function selectionKey(view: BrowserView, inventory: InventoryItem | null, family: SourceFamilyItem | null) {
+function selectionKey(view: BrowserView, inventory: InventoryEntry | null, family: SourceFamily | null) {
   return view === "inventory" ? inventory?.id ?? "" : family?.component ?? "";
 }
 
-export function ComponentBrowser() {
+export function ComponentBrowser({ initialView }: { initialView: BrowserView }) {
   const pathname = usePathname() || "/library/";
   const searchParams = useSearchParams();
-  const [view, setView] = useState<BrowserView>(
-    (searchParams.get("view") === "source" ? "source" : "inventory") as BrowserView,
-  );
-  const [requestedInventoryId, setRequestedInventoryId] = useState(searchParams.get("id") ?? "");
-  const [requestedFamily, setRequestedFamily] = useState(searchParams.get("family") ?? "");
-  const [requestedPageParam, setRequestedPageParam] = useState(searchParams.get("page") ?? "");
-  const [requestedIndexParam, setRequestedIndexParam] = useState(searchParams.get("index") ?? "");
-
-  const inventory = useMemo(
-    () => (inventoryEntries as unknown as readonly unknown[]).map(normalizeInventory),
-    [],
-  );
-  const families = useMemo(
-    () => (sourceFamilies as unknown as readonly unknown[]).map(normalizeFamily),
-    [],
-  );
+  const [view, setView] = useState(initialView);
+  const [requestedInventoryId, setRequestedInventoryId] = useState(searchParams.get("id"));
+  const [requestedFamily, setRequestedFamily] = useState(searchParams.get("family"));
+  const [requestedPageParam, setRequestedPageParam] = useState(searchParams.get("page"));
+  const [requestedIndexParam, setRequestedIndexParam] = useState(searchParams.get("index"));
+  const [requestedMode, setRequestedMode] = useState(searchParams.get("mode"));
 
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [group, setGroup] = useState(searchParams.get("group") ?? "all");
   const [level, setLevel] = useState(searchParams.get("level") ?? "all");
-  const [viewport, setViewport] = useState<ViewportPreset>(() => {
-    const candidate = searchParams.get("viewport");
-    return candidate === "wide" || candidate === "desktop" || candidate === "tablet" || candidate === "mobile"
-      ? candidate
-      : "desktop";
-  });
-  const [theme, setTheme] = useState<PreviewTheme>(
-    searchParams.get("theme") === "light" ? "light" : "dark",
-  );
+  const [requestedViewport, setViewport] = useState(() => viewportParam(searchParams.get("viewport")));
+  const [savedTheme, saveTheme] = useLibraryTheme();
+  const [requestedTheme, setRequestedTheme] = useState(searchParams.get("theme"));
+  const theme = requestedTheme === "dark" || requestedTheme === "light" ? requestedTheme : savedTheme;
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const [previewState, setPreviewState] = useState<{
     key: string;
     status: "ready" | "error";
@@ -375,8 +151,74 @@ export function ComponentBrowser() {
     () => true,
     () => false,
   );
-  const resultListRef = useRef<HTMLElement>(null);
+  const resultListRef = useRef<HTMLDivElement>(null);
   const previewScrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncFromHistory = () => {
+      const params = new URLSearchParams(window.location.search);
+      const nextView = params.get("view");
+      if (nextView !== "inventory" && nextView !== "source") return;
+      setView(nextView);
+      setRequestedInventoryId(params.get("id"));
+      setRequestedFamily(params.get("family"));
+      setRequestedPageParam(params.get("page"));
+      setRequestedIndexParam(params.get("index"));
+      setRequestedMode(params.get("mode"));
+      setQuery(params.get("q") ?? "");
+      setGroup(params.get("group") ?? "all");
+      setLevel(params.get("level") ?? "all");
+      setViewport(viewportParam(params.get("viewport")));
+      setRequestedTheme(params.get("theme"));
+    };
+    window.addEventListener("popstate", syncFromHistory);
+    return () => window.removeEventListener("popstate", syncFromHistory);
+  }, []);
+
+  const inventoryGroups = useMemo(
+    () => uniqueSorted(inventory.map((entry) => entry.groupLabel)),
+    [],
+  );
+  const sourceGroups = useMemo(
+    () => uniqueSorted(families.map((family) => family.group)),
+    [],
+  );
+  const levels = useMemo(() => uniqueSorted(inventory.map((entry) => entry.level)), []);
+
+  const filteredInventory = useMemo(
+    () => inventory.filter((entry) => inventoryMatchesFilters(entry, group, level, query)),
+    [group, level, query],
+  );
+
+  const filteredFamilies = useMemo(
+    () => families.filter((family) => familyMatchesFilters(family, group, query)),
+    [group, query],
+  );
+
+  const selectedInventory = inventory.find(entry => entry.id === requestedInventoryId) ?? filteredInventory[0] ?? inventory[0];
+  const selectedFamily = getSourceFamily(requestedFamily ?? undefined) ?? filteredFamilies[0] ?? families[0];
+  const binding = getPreviewBinding(selectedInventory.id)!;
+  const story = storyForId.get(selectedInventory.id)!;
+  const supportsIsolation = view === "source" && canIsolateFamily(selectedFamily.component);
+  const isolateByDefault = ["parts/img", "parts/lang_switch", "blocks/process_item"].includes(selectedFamily.component);
+  const isolated = supportsIsolation && (requestedMode === "isolated" || (!requestedMode && isolateByDefault));
+  const mobile = view === "source" ? ["blocks/mobile_gallery_images", "parts/lang_switch"].includes(selectedFamily.component) ||
+    selectedFamily.component === "parts/buttons/button" && (!requestedPageParam || requestedPageParam === "about-us.html") && !Number(requestedIndexParam) :
+    ["media-grid", "plus-minus-disclosure-affordance", "service-detail-panel", "instagram-link", "linkedin-link"].includes(binding.id) || binding.type === "page" && binding.viewport === "mobile";
+  const viewport = requestedViewport ?? (mobile ? "mobile" : "fit");
+  const bindingState = binding.type === "demo" ? [binding.demo, binding.preset].join(" · ") :
+    binding.type === "page" ? binding.state : undefined;
+  const bindingFile = view === "inventory" && binding.type !== "demo" ? binding.sourceFile : "";
+  const pageOptions = useMemo(() => {
+    if (view === "source") return selectedFamily.pages;
+    if (binding.type === "demo") return [];
+    // Selectors point to an exact element within a specific captured document.
+    // Other occurrences are available from the unscoped source-family tab.
+    if (binding.type === "page" || binding.selector) {
+      return [{ file: bindingFile, url: "/source-pages/" + bindingFile, label: sourcePageLabel(bindingFile), count: 1 }];
+    }
+    return getSourceFamily(binding.family)?.pages ?? [];
+  }, [binding, bindingFile, selectedFamily, view]);
 
   useEffect(() => {
     if (viewport !== "fit") return;
@@ -392,93 +234,13 @@ export function ComponentBrowser() {
     return () => observer.disconnect();
   }, [viewport]);
 
-  useEffect(() => {
-    const syncFromHistory = () => {
-      const params = new URLSearchParams(window.location.search);
-      setView((params.get("view") === "source" ? "source" : "inventory") as BrowserView);
-      setRequestedInventoryId(params.get("id") ?? "");
-      setRequestedFamily(params.get("family") ?? "");
-      setRequestedPageParam(params.get("page") ?? "");
-      setRequestedIndexParam(params.get("index") ?? "");
-      setQuery(params.get("q") ?? "");
-      setGroup(params.get("group") ?? "all");
-      setLevel(params.get("level") ?? "all");
-      const nextViewport = params.get("viewport");
-      setViewport(
-        nextViewport === "wide" || nextViewport === "desktop" || nextViewport === "tablet" || nextViewport === "mobile"
-          ? nextViewport
-          : "desktop",
-      );
-      setTheme(params.get("theme") === "light" ? "light" : "dark");
-    };
-    window.addEventListener("popstate", syncFromHistory);
-    return () => window.removeEventListener("popstate", syncFromHistory);
-  }, []);
-
-  const inventoryGroups = useMemo(
-    () => uniqueSorted(inventory.map((entry) => entry.category)),
-    [inventory],
-  );
-  const sourceGroups = useMemo(
-    () => uniqueSorted(families.map((family) => family.group)),
-    [families],
-  );
-  const levels = useMemo(() => uniqueSorted(inventory.map((entry) => entry.level)), [inventory]);
-
-  const filteredInventory = useMemo(
-    () => inventory.filter((entry) => inventoryMatchesFilters(entry, group, level, query)),
-    [group, inventory, level, query],
-  );
-
-  const filteredFamilies = useMemo(
-    () => families.filter((family) => familyMatchesFilters(family, group, query)),
-    [families, group, query],
-  );
-
-  const selectedInventory =
-    inventory.find((entry) => entry.id === requestedInventoryId) ??
-    filteredInventory[0] ??
-    inventory[0] ??
-    null;
-  const selectedFamily =
-    families.find((family) => family.component === requestedFamily) ??
-    filteredFamilies[0] ??
-    families[0] ??
-    null;
-  const binding = useMemo(() => safePreviewBinding(selectedInventory), [selectedInventory]);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.has("viewport")) return;
-    const frame = requestAnimationFrame(() => setViewport(binding.viewport || "desktop"));
-    return () => cancelAnimationFrame(frame);
-  }, [binding.id, binding.viewport]);
-
-  const primaryBoundFamily = binding.families[0] || selectedInventory?.runtimeFamilies[0] || "";
-  const previewFamily =
-    view === "source"
-      ? selectedFamily
-      : families.find((family) => family.component === primaryBoundFamily) ?? null;
-
-  const pageOptions = useMemo(() => {
-    const options = [...(previewFamily?.pages ?? [])];
-    const bindingFile = normalizeSourceFile(binding.sourceFile);
-    if (bindingFile && !options.some((page) => page.file === bindingFile)) {
-      options.unshift(normalizePage(bindingFile, 0));
-    }
-    return options;
-  }, [binding.sourceFile, previewFamily]);
-
-  const requestedPage = normalizeSourceFile(requestedPageParam);
-  const selectedPage =
-    pageOptions.find((page) => page.file === requestedPage) ??
-    pageOptions.find((page) => page.file === normalizeSourceFile(binding.sourceFile)) ??
-    pageOptions[0] ??
-    null;
-  const requestedIndex = Number.parseInt(requestedIndexParam, 10);
-  const defaultIndex = view === "inventory" ? binding.occurrence : 0;
-  const selectedIndex = Math.min(
-    Math.max(0, Number.isFinite(requestedIndex) ? requestedIndex : defaultIndex),
+  const selectedPage = requestedPageParam !== null
+    ? pageOptions.find(page => page.file === requestedPageParam)
+    : pageOptions.find(page => page.file === bindingFile) ?? pageOptions[0];
+  const defaultIndex = view === "inventory" && binding.type === "source" ? binding.occurrence : 0;
+  const requestedIndex = requestedIndexParam === null ? defaultIndex : Number(requestedIndexParam);
+  const selectedIndex = binding.type === "source" && binding.selector && view === "inventory" ? defaultIndex : Math.min(
+    Math.max(0, requestedIndex),
     Math.max(0, (selectedPage?.count ?? 1) - 1),
   );
 
@@ -487,7 +249,7 @@ export function ComponentBrowser() {
       ? selectedInventory?.name || selectedInventory?.id || "Inventory item"
       : selectedFamily?.component || "Source family";
   const activeKey = selectionKey(view, selectedInventory, selectedFamily);
-  const isCustomDemo = view === "inventory" && binding.kind === "demo";
+  const isCustomDemo = view === "inventory" && binding.type === "demo";
   const viewportOption = VIEWPORTS.find((option) => option.value === viewport) ?? VIEWPORTS[0];
   const renderedViewport = viewport === "fit"
     ? VIEWPORTS.find((option) => option.value === "desktop")!
@@ -500,14 +262,19 @@ export function ComponentBrowser() {
     if (view === "inventory" && selectedInventory) params.set("id", selectedInventory.id);
     if (view === "source" && selectedFamily) params.set("family", selectedFamily.component);
     params.set("theme", theme);
-    if (selectedPage?.file) params.set("page", selectedPage.file);
-    params.set("index", String(selectedIndex));
+    if (view === "source") params.set("mode", isolated ? "isolated" : "context");
+    if (selectedPage && (view === "source" || binding.type === "source" && !binding.selector)) {
+      params.set("page", selectedPage.file);
+      params.set("index", String(selectedIndex));
+    }
     return `/library/preview/?${params.toString()}`;
-  }, [selectedFamily, selectedIndex, selectedInventory, selectedPage?.file, theme, view]);
+  }, [binding, selectedFamily, selectedIndex, selectedInventory, selectedPage, theme, view, isolated]);
 
-  const previewKey = `${previewUrl}:${reloadToken}`;
+  const previewKey = `${previewUrl}:${reloadToken}:${view === "source" && !isolated ? viewport : ""}`;
+  const inspector = useFrameControls(frameRef, {}, `${activeKey}:${selectedPage?.file}:${selectedIndex}`);
   const previewStatus = previewState?.key === previewKey ? previewState.status : "loading";
   const attachPreviewFrame = useCallback((frame: HTMLIFrameElement | null) => {
+    frameRef.current = frame;
     if (!frame || frame.contentDocument?.readyState !== "complete") return;
     requestAnimationFrame(() => setPreviewState({ key: previewKey, status: "ready" }));
   }, [previewKey]);
@@ -529,6 +296,8 @@ export function ComponentBrowser() {
     if (key === "group" || key === "level" || key === "q") {
       params.delete("page");
       params.delete("index");
+      setRequestedPageParam(null);
+      setRequestedIndexParam(null);
       const nextGroup = key === "group" ? value || "all" : group;
       const nextLevel = key === "level" ? value || "all" : level;
       const nextQuery = key === "q" ? value : query;
@@ -559,23 +328,27 @@ export function ComponentBrowser() {
     params.set("view", nextView);
     params.delete("page");
     params.delete("index");
+    params.delete("mode");
+    setRequestedMode(null);
     params.delete("group");
     params.delete("level");
+    params.delete("q");
+    setQuery("");
     setView(nextView);
     setGroup("all");
     setLevel("all");
-    setRequestedPageParam("");
-    setRequestedIndexParam("");
+    setRequestedPageParam(null);
+    setRequestedIndexParam(null);
     if (nextView === "inventory") {
       params.delete("family");
-      if (!params.get("id") && inventory[0]) params.set("id", inventory[0].id);
-      setRequestedFamily("");
-      setRequestedInventoryId(params.get("id") ?? inventory[0]?.id ?? "");
+      if (!params.has("id")) params.set("id", inventory[0].id);
+      setRequestedFamily(null);
+      setRequestedInventoryId(params.get("id"));
     } else {
       params.delete("id");
-      if (!params.get("family") && families[0]) params.set("family", families[0].component);
-      setRequestedInventoryId("");
-      setRequestedFamily(params.get("family") ?? families[0]?.component ?? "");
+      if (!params.has("family")) params.set("family", families[0].component);
+      setRequestedInventoryId(null);
+      setRequestedFamily(params.get("family"));
     }
     writeBrowserUrl("pushState", params);
   };
@@ -595,8 +368,9 @@ export function ComponentBrowser() {
   };
 
   const selectResult = (nextView: BrowserView, key: string, href: string) => {
-    setRequestedPageParam("");
-    setRequestedIndexParam("");
+    setRequestedPageParam(null);
+    setRequestedIndexParam(null);
+    setRequestedMode(null);
     if (nextView === "inventory") setRequestedInventoryId(key);
     else setRequestedFamily(key);
     const url = new URL(href, window.location.href);
@@ -608,12 +382,13 @@ export function ComponentBrowser() {
     // the control event so measurements, screenshots and keyboard comparisons
     // cannot observe the previous preset for one frame.
     flushSync(() => setViewport(nextViewport));
-    replaceQueryValue("viewport", nextViewport, "desktop");
+    replaceQueryValue("viewport", nextViewport);
   };
 
   const selectTheme = (nextTheme: PreviewTheme) => {
-    setTheme(nextTheme);
-    replaceQueryValue("theme", nextTheme, "dark");
+    saveTheme(nextTheme);
+    setRequestedTheme(nextTheme);
+    replaceQueryValue("theme", nextTheme);
   };
 
   const onResultListKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -645,24 +420,30 @@ export function ComponentBrowser() {
   const resultCount = view === "inventory" ? filteredInventory.length : filteredFamilies.length;
   const availableGroups = view === "inventory" ? inventoryGroups : sourceGroups;
 
+  if ((requestedInventoryId !== null && selectedInventory.id !== requestedInventoryId) ||
+      (requestedFamily !== null && selectedFamily.component !== requestedFamily) ||
+      (requestedPageParam !== null && !selectedPage) ||
+      (requestedIndexParam !== null && !requestedIndexParam.trim()) ||
+      !Number.isSafeInteger(requestedIndex)) return <Missing />;
+
   return (
     <main
       className="component-browser"
+      data-scheme={theme}
       data-browser-ready={browserReady ? "true" : "false"}
       data-browser-view-current={view}
     >
       <header className="component-browser__masthead">
-        <Link className="component-browser__brand" href="/" aria-label="Back to the Lama Lama website">
-          <span aria-hidden="true">LL</span>
-          <span>Component system</span>
-        </Link>
+        <a className="component-browser__brand" href="/library/?view=gallery" aria-label="Return to the component gallery">
+          <Pixel size={21} /> <span>Component gallery</span> <Icon name="back" size={14} />
+        </a>
         <div className="component-browser__masthead-copy">
-          <span>Isolated specimen browser</span>
+          <span>Design system / Reference</span>
           <span>{inventory.length} inventory items · {families.length} source families</span>
         </div>
-        <Link className="component-browser__site-link" href="/">
-          View website <span aria-hidden="true">↗</span>
-        </Link>
+        <a className="component-browser__site-link" href="/" target="_blank" rel="noreferrer">
+          View site <Icon name="arrow" size={14} />
+        </a>
       </header>
 
       <div className="component-browser__workspace">
@@ -674,7 +455,7 @@ export function ComponentBrowser() {
               data-browser-view="inventory"
               id="component-browser-tab-inventory"
               onKeyDown={onViewTabKeyDown}
-              onClick={() => switchView("inventory" as BrowserView)}
+              onClick={() => switchView("inventory")}
               role="tab"
               tabIndex={view === "inventory" ? 0 : -1}
               type="button"
@@ -687,7 +468,7 @@ export function ComponentBrowser() {
               data-browser-view="source"
               id="component-browser-tab-source"
               onKeyDown={onViewTabKeyDown}
-              onClick={() => switchView("source" as BrowserView)}
+              onClick={() => switchView("source")}
               role="tab"
               tabIndex={view === "source" ? 0 : -1}
               type="button"
@@ -782,7 +563,7 @@ export function ComponentBrowser() {
             ) : null}
           </div>
 
-          <nav
+          <div
             aria-labelledby={view === "inventory" ? "component-browser-tab-inventory" : "component-browser-tab-source"}
             className="component-browser__results"
             id="component-browser-results"
@@ -816,9 +597,8 @@ export function ComponentBrowser() {
                             }}
                             tabIndex={selected ? 0 : -1}
                           >
-                            <span className="component-browser__result-id">{entry.id}</span>
                             <span className="component-browser__result-name">{entry.name}</span>
-                            <span className="component-browser__result-meta">{entry.level}</span>
+                            <span className="component-browser__result-meta">{entry.groupLabel} · {entry.level}</span>
                             <span className="component-browser__result-arrow" aria-hidden="true">→</span>
                           </a>
                         </li>
@@ -852,7 +632,7 @@ export function ComponentBrowser() {
                     })}
               </ol>
             )}
-          </nav>
+          </div>
         </aside>
 
         <section className="component-browser__preview-column" aria-labelledby="component-browser-title">
@@ -864,7 +644,13 @@ export function ComponentBrowser() {
               <h1 id="component-browser-title">{selectedName}</h1>
             </div>
             <div className="component-browser__selection-actions">
-              <a href={previewUrl} target="_blank" rel="noreferrer">
+              {view === "inventory" && <a href={storyHref(story, selectedInventory.id)}>Playground <Icon name="arrow" size={13} /></a>}
+              {supportsIsolation && <button type="button" data-browser-isolate aria-pressed={isolated} onClick={() => {
+                const mode = isolated ? "context" : "isolated";
+                setRequestedMode(mode);
+                replaceQueryValue("mode", mode);
+              }}>{isolated ? "In context" : "Isolate"}</button>}
+              <a href={withArgs(previewUrl, inspector.overrides)} target="_blank" rel="noreferrer">
                 Open preview <span aria-hidden="true">↗</span>
               </a>
               <button
@@ -898,7 +684,7 @@ export function ComponentBrowser() {
             {isCustomDemo ? (
               <div className="component-browser__demo-preset" data-browser-demo-preset>
                 <span>Custom specimen</span>
-                <strong>{binding.state || selectedInventory?.name}</strong>
+                <strong>{selectedInventory.name}</strong>
               </div>
             ) : (
               <div className="component-browser__variant-controls">
@@ -913,7 +699,7 @@ export function ComponentBrowser() {
                     {pageOptions.length === 0 ? <option value="">Reference preview</option> : null}
                     {pageOptions.map((page) => (
                       <option key={page.file || page.url} value={page.file}>
-                        {page.label}{page.count > 1 ? ` · ${page.count}` : ""}
+                        {sourcePageLabel(page.file)}{page.count > 1 ? ` · ${page.count}` : ""}
                       </option>
                     ))}
                   </select>
@@ -924,7 +710,7 @@ export function ComponentBrowser() {
                     data-browser-index-select
                     disabled={(selectedPage?.count ?? 1) <= 1}
                     onChange={(event) => selectIndex(Number.parseInt(event.target.value, 10))}
-                    value={selectedIndex}
+                    value={pageOptions.length === 1 && pageOptions[0].count === 1 ? 0 : selectedIndex}
                   >
                     {Array.from({ length: selectedPage?.count ?? 1 }, (_, index) => (
                       <option key={index} value={index}>#{index + 1}</option>
@@ -1010,29 +796,29 @@ export function ComponentBrowser() {
           {view === "inventory" && selectedInventory ? (
             <div className="component-browser__inspector-content">
               <InspectorBlock label="Classification">
-                <MetadataRow label="Category" value={selectedInventory.category} />
+                <MetadataRow label="Category" value={selectedInventory.groupLabel} />
                 <MetadataRow label="Level" value={selectedInventory.level} />
+                <MetadataRow label="Type" value={selectedInventory.type} />
+                {selectedInventory.reactExport && <MetadataRow label="React export" value={selectedInventory.reactExport} code />}
                 <MetadataRow label="Confidence" value={selectedInventory.confidence} />
-                <MetadataRow label="Evidence" value={selectedInventory.evidenceStatus} />
+                <MetadataRow label="Evidence" value={selectedInventory.classEvidenceStatus} />
               </InspectorBlock>
-              <InspectorBlock label="Purpose">
+              <InspectorBlock label="Content">
                 <p>{selectedInventory.purpose || "No purpose note recorded."}</p>
               </InspectorBlock>
-              <InspectorBlock label="Interaction / states">
-                <p>{selectedInventory.interaction || "Presentational / no authored interaction."}</p>
+              <InspectorBlock label="Behavior">
+                <p>{selectedInventory.interactions || "Presentational / no authored interaction."}</p>
               </InspectorBlock>
-              {selectedInventory.observedTemplates ? (
-                <InspectorBlock label="Observed templates"><p>{selectedInventory.observedTemplates}</p></InspectorBlock>
+              {selectedInventory.observedTemplates.length ? (
+                <InspectorBlock label="Observed templates"><p>{selectedInventory.observedTemplates.join(", ")}</p></InspectorBlock>
               ) : null}
               <InspectorList label="Source families" values={binding.families.length ? binding.families : selectedInventory.runtimeFamilies} />
               <InspectorList label="Project classes" values={selectedInventory.projectClasses} code />
               <InspectorList label="Utility classes" values={selectedInventory.utilityClasses} code />
               <InspectorBlock label="Preview binding">
-                <MetadataRow label="Kind" value={binding.kind} />
-                <MetadataRow label="State" value={binding.state} />
-                <MetadataRow label="Selector" value={binding.selector} code />
-                <MetadataRow label="Renderable" value={binding.renderable ? "Yes" : "Reference only"} />
-                {binding.fallbackReason ? <p className="component-browser__notice">{binding.fallbackReason}</p> : null}
+                <MetadataRow label="Kind" value={binding.type} />
+                <MetadataRow label="State" value={bindingState} />
+                <MetadataRow label="Selector" value={binding.type === "demo" ? undefined : binding.selector} code />
               </InspectorBlock>
               {selectedInventory.notes ? <InspectorBlock label="Notes"><p>{selectedInventory.notes}</p></InspectorBlock> : null}
               {selectedInventory.representativeUrl ? (
@@ -1043,15 +829,22 @@ export function ComponentBrowser() {
             </div>
           ) : selectedFamily ? (
             <div className="component-browser__inspector-content">
+              <SourceControls {...inspector} />
               <InspectorBlock label="Runtime family">
                 <MetadataRow label="Group" value={selectedFamily.group} />
                 <MetadataRow label="Wrapper" value={selectedFamily.wrapperExport} code />
                 <MetadataRow label="Occurrences" value={selectedFamily.occurrences.toLocaleString()} />
                 <MetadataRow label="Source pages" value={selectedFamily.sourcePageCount.toLocaleString()} />
               </InspectorBlock>
-              <InspectorList label="Inventory coverage" values={selectedFamily.inventoryIds} />
+              <InspectorBlock label="Inventory coverage">
+                <div className="component-browser__related">
+                  {selectedFamily.inventoryIds.map((id) => (
+                    <a href={storyHref(storyForId.get(id)!, id)} key={id}>{id}</a>
+                  ))}
+                </div>
+              </InspectorBlock>
               <InspectorBlock label="Selected source">
-                <MetadataRow label="Page" value={selectedPage?.label} />
+                <MetadataRow label="Page" value={selectedPage && sourcePageLabel(selectedPage.file)} />
                 <MetadataRow label="File" value={selectedPage?.file} code />
                 <MetadataRow label="Instance" value={`#${selectedIndex + 1}`} />
               </InspectorBlock>
@@ -1063,6 +856,18 @@ export function ComponentBrowser() {
         </aside>
       </div>
     </main>
+  );
+}
+
+function SourceControls({ controls, values, update, resetOverrides, issue, fallback }: ReturnType<typeof useFrameControls>) {
+  return (
+    <InspectorBlock label="Live controls">
+      {controls.length ? <>
+        <PropFields controls={controls} values={values} update={update} />
+        <button type="button" className="component-browser__reset" onClick={resetOverrides}>Reset props</button>
+        {fallback && <p className="ds-media-notice" role="status">Posters are shown for unavailable videos.</p>}
+      </> : <p role="status">{issue ? "This example is unavailable." : "Reading source…"}</p>}
+    </InspectorBlock>
   );
 }
 
