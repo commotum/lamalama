@@ -1,0 +1,558 @@
+@font-face {
+  font-family: "SuisseBPIntl";
+  src: url("/fonts/SuisseBPIntl-Light.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+/* The captured theme restores Sometype on body after its global reset. Without
+   this rule isolated documents fall all the way back to the browser serif. */
+html body {
+  font-family: "Sometype", Helvetica, Arial, sans-serif;
+}
+
+@font-face {
+  font-family: "SuisseBPIntl";
+  src: url("/fonts/SuisseBPIntl-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SuisseBPIntl";
+  src: url("/fonts/SuisseBPIntl-Medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SuisseBPIntl";
+  src: url("/fonts/SuisseBPIntl-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sometype";
+  src: url("/fonts/Sometype-Mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.source-page,
+.source-page > main {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.source-page > #page {
+  background-color: rgb(var(--bgPrimary));
+}
+
+.source-page {
+  font-family: "Sometype", Helvetica, Arial, sans-serif;
+  line-height: 1;
+}
+
+.source-page .ll-scroller {
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+
+/* The source renders these nodes through WebGL/GSAP. In the portable clone,
+   the same DOM boxes use their ordinary media elements directly. */
+.source-page .ll-text-reveal,
+.source-page .js-backdrop-video-item,
+.source-page .ll-part--webgl-image,
+.source-page .ll-part--webgl-video,
+.source-page .js-webgl-image,
+.source-page .js-webgl-video,
+.source-page img[data-component="parts/img"],
+.source-page video[data-fade-in] {
+  opacity: 1 !important;
+}
+
+.replica-source-sticky-stack {
+  position: fixed;
+  top: 4.375rem;
+  right: 1rem;
+  z-index: 20;
+  display: flex;
+  width: 10rem;
+  flex-direction: column;
+  gap: .25rem;
+  padding-bottom: .25rem;
+  pointer-events: none;
+  color: rgb(var(--textPrimary));
+}
+
+.replica-source-sticky-stack > .js-sticky-item {
+  position: relative;
+  top: auto;
+  margin: 0;
+  pointer-events: auto !important;
+}
+
+.replica-source-sticky-stack
+  > .js-sticky-item[data-replica-collapsed="true"]
+  .js-title-toggle::before {
+  position: absolute;
+  inset: -.5rem 0 -.375rem;
+  content: "";
+}
+
+.source-page .js-sticky-item[data-replica-sticky-reveal] {
+  transition: opacity .65s cubic-bezier(.215, .61, .355, 1) .2s;
+}
+
+.source-page .js-sticky-item[data-replica-sticky-reveal="revealed"] {
+  opacity: 1 !important;
+}
+
+.source-page .js-sticky-button {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(80%) scale(.98);
+  clip-path: inset(0 0 80% 0);
+  transition:
+    opacity .55s cubic-bezier(.16, 1, .3, 1),
+    transform .55s cubic-bezier(.16, 1, .3, 1),
+    clip-path .55s cubic-bezier(.16, 1, .3, 1);
+}
+
+.source-page .js-sticky-button.is-replica-visible {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: translateY(0) scale(1);
+  clip-path: inset(0);
+}
+
+.source-page .js-backdrop-video-item,
+.source-page .js-backdrop-video-item video {
+  width: 100%;
+  height: 100%;
+}
+
+.source-page .js-backdrop-video-item video {
+  object-fit: cover;
+}
+
+.source-page [data-component="blocks/backdrop_theme"] {
+  isolation: isolate;
+}
+
+/* Case-page navigation is fixed inside the hero theme container in the source
+   markup. Releasing only that container's local stacking context lets its z-10
+   button remain above later case media while the global menu still stays above
+   it at z-22. English case heroes do not contain negative-z backdrop items. */
+.source-page
+  .ll-section--hero_case
+  > [data-component="blocks/backdrop_theme"] {
+  isolation: auto;
+}
+
+.source-page [data-component="blocks/backdrop_theme"] > .ll-block--backdrop-item {
+  z-index: -1;
+}
+
+/* The original contact control enters a camera/WebGL room. The clone keeps
+   the interaction intact without requesting camera access by revealing the
+   supplied showreel as a full-bleed placeholder. */
+:is(.source-page, .ll-replica-fragment).is-replica-contact-preview
+  .js-page-backdrop {
+  opacity: 1 !important;
+  pointer-events: none;
+}
+
+:is(.source-page, .ll-replica-fragment).is-replica-contact-preview
+  .ll-section--contact
+  > .ll-container[data-component="blocks/backdrop_theme"]
+  > :not(.js-video-room-backdrop-video-item) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity .45s cubic-bezier(.165, .84, .44, 1);
+}
+
+:is(.source-page, .ll-replica-fragment).is-replica-contact-preview
+  .js-contact-revert-container {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 2;
+  transition: opacity .45s cubic-bezier(.165, .84, .44, 1);
+}
+
+.source-page .ll-section--hero_extended > .ll-container > [class*="col-start"] {
+  position: relative;
+  z-index: 1;
+}
+
+/* The original video is drawn on a canvas outside the blended DOM layer. */
+.source-page .ll-section--hero_extended {
+  mix-blend-mode: normal;
+}
+
+.source-page .ll-part--webgl-image,
+.source-page .ll-part--webgl-video {
+  visibility: visible !important;
+}
+
+.source-page .replica-flow-video {
+  aspect-ratio: var(--replica-video-ratio);
+  height: auto !important;
+  object-fit: cover;
+  opacity: 1 !important;
+}
+
+.source-page .replica-flow-video.replica-video-ratio--bottleup-primary {
+  aspect-ratio: 530 / 640;
+}
+
+.source-page .replica-flow-video.replica-video-ratio--mixr-primary {
+  aspect-ratio: 455 / 240;
+}
+
+@media (min-width: 1000px) {
+  .source-page .replica-flow-video.replica-video-ratio--bottleup-primary {
+    aspect-ratio: 706 / 854;
+  }
+}
+
+@media (min-width: 1000px) and (max-width: 1384px) {
+  .source-page .replica-flow-video.replica-video-ratio--mixr-primary {
+    aspect-ratio: 683 / 360;
+  }
+}
+
+@media (min-width: 1000px) and (max-width: 1399px) {
+  .source-page .replica-flow-video.replica-video-ratio--youngcapital-primary {
+    aspect-ratio: 578 / 360;
+  }
+
+  .source-page .replica-flow-video.replica-video-ratio--youngcapital-secondary {
+    aspect-ratio: 638 / 854;
+  }
+}
+
+/* Source-like, non-WebGL entrance motion. These states only touch compositor
+   properties, so the captured boxes and document flow stay unchanged. */
+.source-page [data-replica-reveal].is-replica-reveal-pending {
+  backface-visibility: hidden;
+  will-change: opacity, transform, clip-path;
+}
+
+.source-page [data-replica-reveal="text"].is-replica-reveal-pending {
+  clip-path: inset(-10% -10% 110% -10%);
+  opacity: 0 !important;
+  transform: translate3d(0, 80%, 0) scale(.96);
+  transform-origin: 50% 100%;
+  transition:
+    clip-path .85s cubic-bezier(.16, 1, .3, 1) var(--replica-reveal-delay, .15s),
+    opacity .85s cubic-bezier(.16, 1, .3, 1) var(--replica-reveal-delay, .15s),
+    transform .85s cubic-bezier(.16, 1, .3, 1) var(--replica-reveal-delay, .15s);
+}
+
+.source-page [data-replica-reveal="text"].is-replica-revealed {
+  clip-path: inset(-10%);
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Production splits leaf text reveals into their original visual lines. The
+   nowrap line boxes make centered flex children use the longest line as their
+   intrinsic width, while reveal motion stays on the lines instead of changing
+   the measured outer component box. */
+.source-page [data-replica-text-split][data-replica-reveal="text"] {
+  clip-path: none;
+  opacity: 1 !important;
+  transform: none;
+  transition: none;
+  will-change: auto;
+}
+
+.source-page .replica-text-reveal-line {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+  transform-origin: 50% 100%;
+}
+
+.source-page .replica-text-reveal-word {
+  position: relative;
+  display: inline-block;
+}
+
+.source-page
+  [data-replica-text-split][data-replica-reveal="text"].is-replica-reveal-pending
+  > .replica-text-reveal-line {
+  clip-path: inset(-10% -10% 110% -10%);
+  opacity: 0;
+  transform: translate3d(0, 80%, 0) scale(.96);
+  transition:
+    clip-path .85s cubic-bezier(.16, 1, .3, 1)
+      calc(var(--replica-reveal-delay, .15s) + var(--replica-text-reveal-line-delay, 0s)),
+    opacity .85s cubic-bezier(.16, 1, .3, 1)
+      calc(var(--replica-reveal-delay, .15s) + var(--replica-text-reveal-line-delay, 0s)),
+    transform .85s cubic-bezier(.16, 1, .3, 1)
+      calc(var(--replica-reveal-delay, .15s) + var(--replica-text-reveal-line-delay, 0s));
+}
+
+.source-page
+  [data-replica-text-split][data-replica-reveal="text"].is-replica-revealed
+  > .replica-text-reveal-line {
+  clip-path: inset(-10%);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.source-page
+  [data-replica-text-split][data-replica-reveal="text"].is-replica-reveal-immediate
+  > .replica-text-reveal-line {
+  transition: none;
+}
+
+.source-page [data-replica-reveal="mono"].is-replica-reveal-pending,
+.source-page [data-replica-reveal="mono"].is-replica-revealed {
+  clip-path: none;
+  opacity: 1 !important;
+  transition: none;
+}
+
+/* Tag labels in production are revealed by progressively populating their
+   characters. They do not add a second clip/fade entrance on the text node. */
+.source-page
+  .ll-part--tag-item
+  [data-replica-reveal="mono"].is-replica-reveal-pending,
+.source-page
+  .ll-part--tag-item
+  [data-replica-reveal="mono"].is-replica-revealed {
+  clip-path: none;
+  opacity: 1 !important;
+  transition: none;
+}
+
+/* The work filter owns a manual character reveal on the source site. Its fixed
+   position sits below the generic 85%-viewport trigger, so it uses the same
+   character-only treatment as case tags instead of a clip/fade entrance. */
+.source-page
+  .js-work-categories
+  [data-replica-reveal="mono"].is-replica-reveal-pending,
+.source-page
+  .js-work-categories
+  [data-replica-reveal="mono"].is-replica-revealed {
+  clip-path: none;
+  opacity: 1 !important;
+  transition: none;
+}
+
+.source-page [data-replica-reveal="media"].is-replica-reveal-pending {
+  opacity: 0 !important;
+  transition: opacity .75s cubic-bezier(.215, .61, .355, 1) var(--replica-reveal-delay, 0s);
+}
+
+.source-page [data-replica-reveal="media"].is-replica-revealed {
+  opacity: 1 !important;
+}
+
+.source-page [data-replica-reveal].is-replica-reveal-immediate {
+  transition: none !important;
+}
+
+.source-page .js-settings-container > .js-backdrop {
+  opacity: 0;
+}
+
+.source-page .js-member-item .js-nav-item-icon .js-icon {
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+
+.source-page .js-member-item .js-text {
+  transition: transform .6s cubic-bezier(.16, 1, .3, 1);
+}
+
+.source-page .js-member-item .js-line {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .6s cubic-bezier(.16, 1, .3, 1);
+}
+
+.source-page .js-member-item.is-replica-active .js-nav-item-icon .js-icon {
+  opacity: 1;
+}
+
+.source-page .js-member-item.is-replica-active .js-text {
+  transform: translateX(1.125rem);
+}
+
+.source-page .js-member-item.is-replica-active .js-line {
+  transform: scaleX(1);
+}
+
+.source-page .js-scroll-content {
+  min-height: 100%;
+}
+
+/* The source logo strip uses the same wrapped, eased motion for its
+   scroll-linked travel and direct dragging. Keep vertical touch scrolling
+   available while preserving horizontal pointer gestures. */
+.source-page .ll-section--logos .js-marquee-container {
+  touch-action: pan-y;
+  user-select: none;
+  will-change: transform;
+}
+
+.source-page button,
+.source-page a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-content-slider {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-content-slider::-webkit-scrollbar {
+  display: none;
+}
+
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-content-slider-inner {
+  width: max-content;
+  min-width: 100%;
+  column-gap: 8px;
+}
+
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-content-slider.is-replica-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-content-slider.is-replica-dragging * {
+  cursor: grabbing !important;
+}
+
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-content-image-container > .js-image-item,
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-highlighted-image-container > .js-image-item {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+:is(.source-page, .ll-replica-fragment) .js-case-item .js-image-item > .js-image-inner {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  opacity: 1 !important;
+}
+
+@media (min-width: 1000px) {
+  :is(.source-page, .ll-replica-fragment) .replica-case-description-line {
+    display: block;
+    white-space: nowrap;
+  }
+
+  :is(.source-page, .ll-replica-fragment) .replica-case-description-line[data-br="true"] {
+    height: 1.1em;
+    line-height: 1.1;
+    overflow: hidden;
+  }
+
+  :is(.source-page, .ll-replica-fragment) .replica-case-description-line[data-br-zero="true"] {
+    height: 0;
+  }
+
+  :is(.source-page, .ll-replica-fragment) .js-case-item .js-view-hover {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  :is(.source-page, .ll-replica-fragment) .js-case-item .js-plus-gap {
+    width: 0;
+  }
+
+}
+
+/* The source raises the filter rail by 56px when the global bottom rail is
+   visible at every viewport size (8px + 56px on mobile, 16px + 56px desktop). */
+html[data-bottom-rail="visible"] .source-page .js-work-categories {
+  bottom: calc(64 / 16 * 1rem);
+}
+
+@media (min-width: 1000px) {
+  html[data-bottom-rail="visible"] .source-page .js-work-categories {
+    bottom: calc(72 / 16 * 1rem);
+  }
+}
+
+.replica-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  color: #fff;
+  font: 500 10px/1.8 "Sometype", monospace;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  z-index: 40;
+}
+
+.replica-error {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: rgb(var(--dark));
+  color: rgb(var(--offWhite));
+  font: 500 10px/1.8 "Sometype", monospace;
+  text-transform: uppercase;
+}
+
+@media (max-width: 999px) {
+  .replica-source-sticky-stack {
+    display: none;
+  }
+
+  .source-page .js-swiper .ll-swiper-slide {
+    margin-right: 16px;
+  }
+
+  :is(.source-page, .ll-replica-fragment) .js-case-item .js-highlighted-images {
+    visibility: hidden;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.source-page, .ll-replica-fragment) [data-replica-reveal] {
+    clip-path: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  :is(.source-page, .ll-replica-fragment) [data-replica-text-split] > .replica-text-reveal-line {
+    clip-path: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  :is(.source-page, .ll-replica-fragment) *,
+  :is(.source-page, .ll-replica-fragment) *::before,
+  :is(.source-page, .ll-replica-fragment) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,8 @@
+/*
+ * Opt-in aggregate for the exact Lama Lama visual layer.
+ * source.css contains an unscoped Tailwind preflight/reset. Import this file only
+ * in an isolated route, iframe, or application that intentionally adopts it.
+ */
+@import "../../app/source.css";
+@import "../../app/replica-global.css";
+@import "../../app/replica-page.css";

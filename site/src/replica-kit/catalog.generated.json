@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "sourcePageFileCount": 91,
+  "familyCount": 25,
+  "families": [
+    {
+      "component": "blocks/backdrop_theme",
+      "group": "blocks",
+      "wrapperExport": "BackdropThemeBlockFragment",
+      "occurrences": 307,
+      "sourcePageCount": 88,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "blocks/case_highlighted",
+      "group": "blocks",
+      "wrapperExport": "CaseHighlightedBlockFragment",
+      "occurrences": 87,
+      "sourcePageCount": 87,
+      "exampleFile": "/source-pages/cases--10-10.html"
+    },
+    {
+      "component": "blocks/case_item",
+      "group": "blocks",
+      "wrapperExport": "CaseItemBlockFragment",
+      "occurrences": 373,
+      "sourcePageCount": 87,
+      "exampleFile": "/source-pages/cases--10-10.html"
+    },
+    {
+      "component": "blocks/contact_card",
+      "group": "blocks",
+      "wrapperExport": "ContactCardBlockFragment",
+      "occurrences": 95,
+      "sourcePageCount": 91,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "blocks/footer",
+      "group": "blocks",
+      "wrapperExport": "FooterBlockFragment",
+      "occurrences": 91,
+      "sourcePageCount": 91,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "blocks/mobile_gallery_images",
+      "group": "blocks",
+      "wrapperExport": "MobileGalleryImagesBlockFragment",
+      "occurrences": 2,
+      "sourcePageCount": 2,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "blocks/process_item",
+      "group": "blocks",
+      "wrapperExport": "ProcessItemBlockFragment",
+      "occurrences": 12,
+      "sourcePageCount": 6,
+      "exampleFile": "/source-pages/nl--services--branding.html"
+    },
+    {
+      "component": "blocks/stacking_cards",
+      "group": "blocks",
+      "wrapperExport": "StackingCardsBlockFragment",
+      "occurrences": 10,
+      "sourcePageCount": 10,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "blocks/team_member_list",
+      "group": "blocks",
+      "wrapperExport": "TeamMemberListBlockFragment",
+      "occurrences": 2,
+      "sourcePageCount": 2,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "blocks/testimonial_card",
+      "group": "blocks",
+      "wrapperExport": "TestimonialCardBlockFragment",
+      "occurrences": 6,
+      "sourcePageCount": 6,
+      "exampleFile": "/source-pages/nl--services--branding.html"
+    },
+    {
+      "component": "blocks/video/autoplay",
+      "group": "blocks",
+      "wrapperExport": "VideoAutoplayBlockFragment",
+      "occurrences": 2,
+      "sourcePageCount": 2,
+      "exampleFile": "/source-pages/contact.html"
+    },
+    {
+      "component": "parts/buttons/button",
+      "group": "parts",
+      "wrapperExport": "ButtonsButtonPartFragment",
+      "occurrences": 1204,
+      "sourcePageCount": 91,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "parts/img",
+      "group": "parts",
+      "wrapperExport": "ImgPartFragment",
+      "occurrences": 404,
+      "sourcePageCount": 91,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "parts/lang_switch",
+      "group": "parts",
+      "wrapperExport": "LangSwitchPartFragment",
+      "occurrences": 91,
+      "sourcePageCount": 91,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "parts/mono_text_reveal",
+      "group": "parts",
+      "wrapperExport": "MonoTextRevealPartFragment",
+      "occurrences": 2583,
+      "sourcePageCount": 91,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "parts/text_reveal",
+      "group": "parts",
+      "wrapperExport": "TextRevealPartFragment",
+      "occurrences": 869,
+      "sourcePageCount": 91,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "parts/webgl_image",
+      "group": "parts",
+      "wrapperExport": "WebglImagePartFragment",
+      "occurrences": 493,
+      "sourcePageCount": 86,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "parts/webgl_video",
+      "group": "parts",
+      "wrapperExport": "WebglVideoPartFragment",
+      "occurrences": 159,
+      "sourcePageCount": 76,
+      "exampleFile": "/source-pages/cases--10-10.html"
+    },
+    {
+      "component": "sections/awards",
+      "group": "sections",
+      "wrapperExport": "AwardsSectionFragment",
+      "occurrences": 2,
+      "sourcePageCount": 2,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "sections/contact",
+      "group": "sections",
+      "wrapperExport": "ContactSectionFragment",
+      "occurrences": 2,
+      "sourcePageCount": 2,
+      "exampleFile": "/source-pages/contact.html"
+    },
+    {
+      "component": "sections/gallery",
+      "group": "sections",
+      "wrapperExport": "GallerySectionFragment",
+      "occurrences": 2,
+      "sourcePageCount": 2,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "sections/hero_extended",
+      "group": "sections",
+      "wrapperExport": "HeroExtendedSectionFragment",
+      "occurrences": 4,
+      "sourcePageCount": 4,
+      "exampleFile": "/source-pages/about-us.html"
+    },
+    {
+      "component": "sections/logos",
+      "group": "sections",
+      "wrapperExport": "LogosSectionFragment",
+      "occurrences": 10,
+      "sourcePageCount": 10,
+      "exampleFile": "/source-pages/home.html"
+    },
+    {
+      "component": "sections/services",
+      "group": "sections",
+      "wrapperExport": "ServicesSectionFragment",
+      "occurrences": 2,
+      "sourcePageCount": 2,
+      "exampleFile": "/source-pages/home.html"
+    },
+    {
+      "component": "sections/team",
+      "group": "sections",
+      "wrapperExport": "TeamSectionFragment",
+      "occurrences": 2,
+      "sourcePageCount": 2,
+      "exampleFile": "/source-pages/about-us.html"
+    }
+  ]
+}

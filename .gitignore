@@ -10,3 +10,6 @@ wheels/
 .venv
 
 .DS_Store
+
+# The website keeps its Vite plugin and other source files here.
+!/site/build/
