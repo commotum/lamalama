@@ -310,8 +310,10 @@ test("page section order, optional branches and jump destinations match the sour
 test("matching video posters resolve to actual image assets", async () => {
   const { files } = JSON.parse(await readFile(new URL("../public/source-media/video-manifest.json", import.meta.url)));
   const posters = files.map(({ sourceMp4 }) => new URL(sourceMp4).pathname.split("/")[1]);
-  // Contact uses stills from two ambient clips outside the Work manifest.
-  for (const id of [...posters, "bb87d135-ebad-4b23-8be9-209c564fa628", "626b5791-d1cc-4a5c-9e24-cfb66e9737ba"]) {
+  // Contact shares the Showreel portrait and uses its own street still.
+  const portrait = await readFile(new URL("../public/library/sections/portrait.webp", import.meta.url));
+  assert.equal(portrait.toString("ascii", 8, 12), "WEBP");
+  for (const id of [...posters, "bb87d135-ebad-4b23-8be9-209c564fa628"]) {
     const poster = await readFile(new URL("../public/library/posters/" + id + ".jpg", import.meta.url));
     assert.equal(poster.readUInt16BE(), 0xffd8, id);
   }

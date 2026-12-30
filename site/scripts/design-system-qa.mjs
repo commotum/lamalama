@@ -677,6 +677,7 @@ async function galleryStrips() {
   const gallery = await openStory("culture-gallery", "culture-image-gallery");
   const first = ".ll-section--gallery .js-webgl-slider-image";
   await gallery.waitForFunction(selector => document.querySelector(selector)?.getBoundingClientRect().left < innerWidth, {}, first);
+  assert.equal(await gallery.$eval(first, node => getComputedStyle(node).maskImage), "none");
   const start = await gallery.$eval(first, node => node.getBoundingClientRect().left);
   await gallery.$eval(".ll-scroller", node => { node.scrollTop = (node.scrollHeight - node.clientHeight) / 2; });
   await gallery.waitForFunction((selector, start) => document.querySelector(selector).getBoundingClientRect().left < start - innerWidth, {}, first, start);
@@ -776,7 +777,8 @@ async function mobile() {
   await contact.waitForSelector(".js-mobile-video-room-button", { visible: true });
   assert.equal(await contact.$(".js-video-room-backdrop-video-item[src], .js-page-backdrop video[src]"), null,
     "the inactive camera does not load the full reel");
-  assert.ok(await contact.$(".js-sticky-video-room video[poster]"));
+  assert.equal(await contact.$eval(".js-sticky-video-room video", video => video.getAttribute("poster")), "/library/sections/portrait.webp");
+  assert.equal(await contact.$eval(".ll-section--contact", node => getComputedStyle(node, "::before").maskImage), "none");
   assert.ok(await contact.evaluate(() => {
     const rect = selector => document.querySelector(selector).getBoundingClientRect();
     return rect(".js-contact-title").top > rect(".replica-menu").bottom &&

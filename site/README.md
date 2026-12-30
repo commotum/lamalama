@@ -13,6 +13,16 @@ npm run lint
 
 Node.js 22.13 or newer is required.
 
+## Home backdrops
+
+The two Home gradients are small transparent strips. Scrolling moves them across the fixed videos. Run `node scripts/backdrop-gradients.mjs` after changing the contours or the charcoal background. Run `node scripts/home-layout-qa.mjs` against the running site to check edge positions and playback in both languages.
+
+Services plays a silent monochrome version of the showreel. To update it after replacing the original, run the following command from this directory.
+
+```bash
+ffmpeg -i public/Showreel.mp4 -an -sn -vf 'scale=480:-2:flags=area,hue=s=0' -c:v libx264 -preset slow -crf 32 -pix_fmt yuv420p -movflags +faststart -map_metadata -1 public/services-mono.mp4
+```
+
 ## Structure
 
 - `app/` — English and Dutch route templates, metadata, and global CSS.

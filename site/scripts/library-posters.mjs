@@ -1,17 +1,14 @@
 // Download the corresponding stills for the existing captured video inventory.
-// Used for unavailable originals and the two ambient Contact videos.
+// Used for unavailable originals and the Contact street backdrop.
 import { mkdir, writeFile } from "node:fs/promises";
 import manifest from "../public/source-media/video-manifest.json" with { type: "json" };
 
 const dir = process.env.POSTERS_DIR || "public/library/posters";
 await mkdir(dir, { recursive: true });
-const contactClips = [
-  "bb87d135-ebad-4b23-8be9-209c564fa628", // Dotted backdrop
-  "626b5791-d1cc-4a5c-9e24-cfb66e9737ba", // Camera invitation
-];
+const street = "bb87d135-ebad-4b23-8be9-209c564fa628";
 const remaining = [
   ...manifest.files,
-  ...contactClips.map((id) => ({ sourceMp4: `https://vz-f76b55f9-7b8.b-cdn.net/${id}/play_720p.mp4` })),
+  { sourceMp4: `https://vz-f76b55f9-7b8.b-cdn.net/${street}/play_720p.mp4` },
 ];
 async function worker() {
   while (remaining.length) {

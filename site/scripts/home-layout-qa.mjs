@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { PNG } from "pngjs";
 import puppeteer from "puppeteer-core";
 
 const base = new URL(process.env.LOCAL_BASE_URL || "http://127.0.0.1:3000");
@@ -80,7 +81,31 @@ async function checkLogo() {
   }
 }
 
-// Compare the rendered layers at the same scroll position in both directions.
+// A white film makes each column's opacity measurable, independent of playback.
+// A seam, a hard edge or a dot pattern breaks the smooth progression.
+async function checkContour(expected, entering = false) {
+  const { width, height, data } = PNG.sync.read(await page.screenshot());
+  const contour = [];
+  for (let x = Math.round(width * .1); x < width * .8; x += Math.ceil(width / 32)) {
+    let previous = 255;
+    let middle;
+    for (let y = Math.floor(height * .25); y < height * .82; y++) {
+      const red = data[(y * width + x) * 4];
+      const value = entering ? 255 + 26 - red : red; // white 255, charcoal 26
+      assert.ok(value <= previous + 2 && value >= previous - 10, "Uneven fade at " + [x, y, value, previous]);
+      if (middle === undefined && value < 141) middle = y;
+      previous = value;
+    }
+    assert.ok(middle && previous <= 28);
+    contour.push(middle);
+  }
+  contour.sort((a, b) => a - b);
+  const median = contour[Math.floor(contour.length / 2)];
+  assert.ok(Math.abs(median - expected) < 20, JSON.stringify({ median, expected }));
+  assert.ok(contour.at(-1) - contour[0] > 15, "Missing wave");
+  return median;
+}
+
 async function checkLandingScroll(frame, offset) {
   await frame.waitForSelector(".replica-bottom-rail.is-visible");
   const sample = top => frame.evaluate(async top => {
@@ -88,59 +113,76 @@ async function checkLandingScroll(frame, offset) {
     scroller.scrollTo({ top, behavior: "instant" });
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const y = selector => document.querySelector(selector)?.getBoundingClientRect().top;
-    const video = document.querySelector(".ll-section--hero_extended video");
-    const bounds = video.getBoundingClientRect();
-    const work = document.querySelector(".ll-section--case_highlighted");
-    const fade = getComputedStyle(work, "::before");
-    const gradient = fade.backgroundImage;
-    const origin = parseFloat(fade.transformOrigin.split(" ")[1]);
-    const scale = new DOMMatrix(fade.transform).m22;
-    const workTop = work.getBoundingClientRect().top;
-    const label = work.querySelector("h2 + div").getBoundingClientRect();
-    const divider = work.querySelector(".js-case-item").getBoundingClientRect().top;
-    const stop = gradient.match(/rgb\([^)]+\) ([\d.]+)px\)$/);
+    const film = selector => {
+      const video = document.querySelector(selector + " .js-backdrop-video-item > video");
+      if (!video) return null;
+      const rect = video.getBoundingClientRect();
+      return { top: rect.top, height: rect.height, paused: video.paused };
+    };
+    const services = document.querySelector(".ll-section--services").getBoundingClientRect();
     const rail = document.querySelector(".replica-bottom-rail");
     return {
-      fixed: [bounds.top, bounds.height, y(".replica-menu__topline"), y(".replica-source-sticky-stack .js-sticky-item")],
+      landing: film(".ll-section--hero_extended"), services: film(".ll-section--services"),
+      serviceTop: services.top, serviceBottom: services.bottom,
+      fixed: [y(".replica-menu__topline"), y(".replica-source-sticky-stack .js-sticky-item")],
       flow: [y(".ll-section--hero_extended h1"), y(".ll-section--hero_extended p"), y(".ll-section--case_highlighted h2")],
       railTop: rail.getBoundingClientRect().top, rail: rail.classList.contains("is-visible"),
-      paused: video.paused, gradient,
-      workTop, scale, bottomGap: divider - label.bottom,
-      fadeBottom: workTop + origin + (Number(stop?.[1]) - origin) * scale,
+      workTop: y(".ll-section--case_highlighted"),
     };
   }, top);
   const start = await sample(0);
-  const height = start.fixed[1];
+  const height = start.landing.height;
   assert.equal(height, await frame.evaluate(() => innerHeight));
+  assert.equal(start.workTop, height);
+  // Only the English capture includes a film behind Services.
+  if (new URL(frame.url()).pathname === "/nl/") assert.equal(start.services, null);
+  else assert.ok(start.services.paused);
   assert.ok((await sample(Math.floor(height * .09))).rail);
   const early = await sample(Math.ceil(height * .1));
   assert.equal(early.railTop, start.railTop);
   assert.equal(early.workTop, height - Math.ceil(height * .1));
   await frame.waitForSelector(".replica-bottom-rail:not(.is-visible)");
-  // The transparent edge can move. The solid stop must always mirror the
-  // distance from the label to the first row, including the stacked layout.
-  const headingTop = start.flow[2];
-  assert.equal(start.workTop, height);
-  assert.match(start.gradient, /linear-gradient/);
-  for (const top of [offset, height, Math.floor(headingTop - 12)]) {
-    const state = await sample(top);
-    assert.deepEqual(state.fixed, start.fixed);
-    assert.deepEqual(state.flow, start.flow.map(y => y - top));
-    assert.equal(state.workTop, start.workTop - top);
-    assert.equal(state.bottomGap, start.bottomGap);
-    assert.equal(state.gradient, start.gradient);
-    assert.ok(Math.abs(state.flow[2] - state.fadeBottom - state.bottomGap) < .5, JSON.stringify(state));
-    assert.equal(state.paused, false);
-  }
+  const middle = await sample(offset);
+  assert.deepEqual(middle.landing, { top: 0, height, paused: false });
+  assert.deepEqual(middle.fixed, start.fixed);
+  assert.deepEqual(middle.flow, start.flow.map(y => y - offset));
+  assert.equal(middle.workTop, height - offset);
   await frame.waitForFunction(() => getComputedStyle(document.querySelector(".replica-bottom-rail")).opacity === "0");
-  assert.ok((await sample(Math.ceil(headingTop))).paused);
+  assert.ok((await sample(height)).landing.paused);
   const reverse = await sample(offset);
+  assert.deepEqual(reverse.landing, middle.landing);
   assert.deepEqual(reverse.fixed, start.fixed);
-  assert.ok(Math.abs(reverse.fadeBottom - (start.fadeBottom - offset)) < .5);
-  assert.equal(reverse.paused, false);
+
+  if (frame === page.mainFrame()) {
+    await page.waitForSelector(".replica-loader", { hidden: true });
+    const probe = await page.addStyleTag({ content: `
+      #page [data-scroll-backdrop] { background: white !important }
+      #page :is([data-scroll-backdrop] video, h1, h2, p, .ll-section--case_highlighted, .ll-section--logos),
+      #page .ll-section--services .ll-container > :not(.js-backdrop-video-item) { opacity: 0 !important }
+    ` });
+    const landing = await checkContour(height === 900 ? 492 : 512);
+    const midpoints = { landing };
+    if (start.services) {
+      await page.$eval(".ll-section--services .js-backdrop-video-item > video", video => {
+        if (!video.src.endsWith("/services-mono.mp4") || getComputedStyle(video).filter !== "none") {
+          throw new Error("Services must use the monochrome video without a runtime filter");
+        }
+      });
+      const entry = await sample(Math.round(start.serviceTop - height / 2));
+      assert.deepEqual(entry.services, { top: 0, height, paused: false });
+      midpoints.enter = await checkContour(height * .48, true);
+      const departure = await sample(Math.round(start.serviceBottom - height / 2));
+      assert.deepEqual(departure.services, entry.services);
+      midpoints.exit = await checkContour(height * .55);
+      assert.ok((await sample(Math.ceil(start.serviceBottom))).services.paused);
+      await sample(offset);
+      assert.equal(await checkContour(landing), landing);
+    }
+    await probe.evaluate(node => node.remove());
+    console.log("Wave midpoints at", height, "px height", midpoints);
+  }
   await sample(0);
   await frame.waitForSelector(".replica-bottom-rail.is-visible");
-  console.log("Landing scroll and return", height, "px viewport, gap above heading", headingTop - start.fadeBottom);
 }
 
 try {
@@ -192,6 +234,7 @@ try {
   await page.waitForSelector(".replica-bottom-rail.is-visible");
   assert.equal(await page.$eval(".ll-section--hero_extended video", video =>
     getComputedStyle(video.parentElement).position), "absolute");
+  assert.equal(await page.$("[data-scroll-backdrop]"), null);
   await page.emulateMediaFeatures([]);
   await checkLogo();
   assert.deepEqual(errors, []);

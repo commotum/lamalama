@@ -59,8 +59,7 @@ function preparePreviewMarkup(route: string, html: string) {
   if (html.includes("js-cases-list")) return html.replaceAll('preload="metadata"', 'preload="none"');
   if (!route.endsWith("/contact/") || !html || typeof document === "undefined") return html;
 
-  // The capture uses the full showreel for all three Contact videos. Use
-  // the actual posters for the two ambient clips and only load the camera
+  // Use stills for the ambient Contact videos and only load the camera
   // simulation after activation. Prepare this while the markup is inert.
   const template = document.createElement("template");
   template.innerHTML = html;
@@ -69,7 +68,7 @@ function preparePreviewMarkup(route: string, html: string) {
   const invitation = root.querySelector<HTMLVideoElement>('.js-sticky-video-room video[src="/Showreel.mp4"]');
   if (invitation) {
     invitation.removeAttribute("src");
-    invitation.poster = "/library/posters/626b5791-d1cc-4a5c-9e24-cfb66e9737ba.jpg";
+    invitation.poster = "/library/sections/portrait.webp";
   }
   const camera = root.querySelector<HTMLVideoElement>(".js-video-room-backdrop-video-item");
   if (camera) {
@@ -734,10 +733,13 @@ export function SourcePage({
       : null;
     // Isolated specimens supply their own markup and may hold a poster.
     if (heroVideo && (!isPreview || heroVideo.hasAttribute("src"))) heroVideo.src = "/home-hero.mp4";
-    const workHeading = heroVideo && previewMarkup === undefined && !reducedMotion
-      ? document.querySelector<HTMLElement>("#page .ll-section--case_highlighted h2")
-      : null;
-    const pinnedVideo = workHeading ? heroVideo : null;
+    const pinBackdrops = heroVideo && previewMarkup === undefined && !reducedMotion;
+    const landingFilm = pinBackdrops ? heroVideo : null;
+    const services = document.querySelector<HTMLElement>("#page .ll-section--services");
+    const servicesVideo = services?.querySelector<HTMLVideoElement>(".js-backdrop-video-item > video");
+    // A small silent monochrome encode avoids a full-screen filter on every frame.
+    if (servicesVideo?.getAttribute("src") === "/Showreel.mp4") servicesVideo.src = "/services-mono.mp4";
+    const servicesFilm = pinBackdrops ? servicesVideo : null;
 
     const sourcePageRoot = document.querySelector<HTMLElement>(".source-page");
     const scroller = document.querySelector<HTMLElement>("#page .ll-scroller");
@@ -814,8 +816,9 @@ export function SourcePage({
       video.loop = true;
       video.playsInline = true;
       if (isPreview && video.matches(".js-video-room-backdrop-video-item, video[poster]:not([src])")) continue;
-      // A pinned video intersects the viewport even after the hero has left it.
-      if (video !== pinnedVideo && !stickyPreviewVideos.includes(video)) videoObserver.observe(video);
+      // A pinned video still intersects the viewport when its section is offscreen.
+      if (video === landingFilm || video === servicesFilm || stickyPreviewVideos.includes(video)) continue;
+      videoObserver.observe(video);
     }
     const stickyPreviewVideoObserver = new IntersectionObserver(
       (entries) => {
@@ -1181,15 +1184,20 @@ export function SourcePage({
     const contactSection = document.querySelector<HTMLElement>("#page .ll-section--contact");
     const pageFooter = document.querySelector<HTMLElement>("#page footer");
     let previousBottomRailState: boolean | null = null;
-    // Selected Work covers the film as it scrolls. Only playback needs a scroll check.
-    const updateLandingBackdrop = (viewportTop: number) => {
-      const backdrop = pinnedVideo?.parentElement;
-      if (!pinnedVideo || !backdrop || !workHeading) return;
-      const state = workHeading.getBoundingClientRect().top <= viewportTop ? "covered" : "visible";
-      if (backdrop.dataset.landingBackdrop === state) return;
-      backdrop.dataset.landingBackdrop = state;
-      if (state === "covered") pinnedVideo.pause();
-      else void pinnedVideo.play().catch(() => undefined);
+    // The two edges travel independently. Both values run from 0 (covered)
+    // to 1 (clear), so reversing the scroll retraces the same contour.
+    const updateFilm = (film: HTMLVideoElement, exit: number, enter = 1) => {
+      const backdrop = film.parentElement;
+      if (!backdrop) return;
+      const state = exit === 0 || enter === 0 ? "covered" : "visible";
+      if (state === "visible") {
+        backdrop.style.setProperty("--exit", String(exit));
+        if (film === servicesFilm) backdrop.style.setProperty("--enter", String(enter));
+      }
+      if (backdrop.dataset.scrollBackdrop === state) return;
+      backdrop.dataset.scrollBackdrop = state;
+      if (state === "covered") film.pause();
+      else void film.play().catch(() => undefined);
     };
     const updateBottomRail = (rootRect: { top: number; height: number }, heroBounds?: DOMRect) => {
       const footerBounds = pageFooter?.getBoundingClientRect();
@@ -1335,7 +1343,18 @@ export function SourcePage({
         button.classList.toggle("is-replica-visible", visible);
       }
       updateHeaderChrome();
-      if (pinnedVideo) updateLandingBackdrop(rootRect.top);
+      // Measured section edges in viewport units. Landing fades between
+      // 15% and 97% scroll. Services has a tighter, faster entrance.
+      if (landingFilm && heroBounds && rootRect.height) {
+        const { top, height } = rootRect;
+        const bounds = servicesFilm && services?.getBoundingClientRect();
+        updateFilm(landingFilm, clampUnit(((heroBounds.bottom - top) / height - .03) / .82));
+        if (servicesFilm && bounds) {
+          const enter = clampUnit((.84 - (bounds.top - top) / height) / .65);
+          const exit = clampUnit(((bounds.bottom - top) / height - .11) / .715);
+          updateFilm(servicesFilm, exit, enter);
+        }
+      }
     };
     scheduleScrollFurniture = () => {
       if (!stickyFrame) stickyFrame = requestAnimationFrame(updateScrollFurniture);
@@ -1508,9 +1527,12 @@ export function SourcePage({
       window.removeEventListener("resize", scheduleScrollFurnitureResize);
       clearStackingPanelStyles();
       delete document.documentElement.dataset.bottomRail;
-      if (pinnedVideo?.parentElement) {
-        pinnedVideo.pause();
-        delete pinnedVideo.parentElement.dataset.landingBackdrop;
+      for (const film of [landingFilm, servicesFilm]) {
+        if (!film?.parentElement) continue;
+        film.pause();
+        delete film.parentElement.dataset.scrollBackdrop;
+        film.parentElement.style.removeProperty("--enter");
+        film.parentElement.style.removeProperty("--exit");
       }
       for (const video of stickyPreviewVideos) video.pause();
       stickyStack.replaceChildren();

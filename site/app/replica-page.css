@@ -294,69 +294,49 @@ html body {
   mix-blend-mode: normal;
 }
 
-/* Only the video is pinned. */
-.source-page [data-landing-backdrop] {
+/* The backdrop is pinned only in the full Home composition. The copy,
+   header and rail retain their own scroll behavior. */
+.source-page [data-scroll-backdrop] {
+  --band: 36dvh;
+  --fade: url("./landing-fade.png");
   position: fixed;
   overflow: clip;
 }
 
-.source-page [data-landing-backdrop="covered"] {
+.source-page [data-scroll-backdrop="covered"] {
   display: none;
 }
 
-/* Mirror the label's margin above the whole header. On narrow screens
-   the larger gap between the copy and the stacked label stays inside it. */
-.source-page .ll-section--case_highlighted {
-  --work-header-gap: 1.25rem;
-
-  @media (min-width: 1000px) {
-    --work-header-gap: 3.5rem;
-
-    & [data-ui="Section Header"] > h2 {
-      margin-bottom: var(--work-header-gap);
-    }
-  }
-
-  & [data-ui="Section Header"] > h2 + div {
-    margin-bottom: var(--work-header-gap);
-  }
+/* Shift the extra width sideways as the edge rises. Overlap the opaque
+   end of the strip by 2px to avoid a seam at fractional scroll positions. */
+.source-page [data-scroll-backdrop]::after,
+.source-page .ll-section--services [data-scroll-backdrop]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 140%;
+  height: calc(100% + var(--band));
+  background:
+    var(--fade) top / 100% var(--band) no-repeat,
+    linear-gradient(transparent calc(var(--band) - 2px), rgb(var(--dark)) 0);
+  pointer-events: none;
 }
 
-.source-page .ll-section--hero_extended:has([data-landing-backdrop])
-  + .ll-flexible > .ll-section--case_highlighted {
-  --feather: calc(var(--section-4xl) - var(--work-header-gap));
-  background-color: rgb(var(--bgPrimary));
-  background-clip: content-box;
-  view-timeline-name: --selected-work;
-
-  /* Scale around the solid stop so only the video side gains speed. */
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: calc(var(--section-4xl) + 1px);
-    pointer-events: none;
-    transform-origin: center var(--feather);
-    background-image: linear-gradient(
-      transparent,
-      rgb(var(--bgPrimary) / .04) calc(var(--feather) * .08),
-      rgb(var(--bgPrimary) / .16) calc(var(--feather) * .20),
-      rgb(var(--bgPrimary) / .84) calc(var(--feather) * .80),
-      rgb(var(--bgPrimary) / .96) calc(var(--feather) * .92),
-      rgb(var(--bgPrimary)) var(--feather)
-    );
-
-    @supports (animation-timeline: --selected-work) and (animation-range: entry) {
-      animation: selected-work-fade auto ease-in both;
-      animation-timeline: --selected-work;
-      animation-range: entry;
-    }
-  }
+.source-page [data-scroll-backdrop]::after {
+  top: calc(-1 * var(--band));
+  transform: translate3d(calc(-28% * var(--exit)), calc(100% * var(--exit)), 0);
 }
 
-@keyframes selected-work-fade {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(1.28); }
+/* The two Services edges can be onscreen together in tall viewports. */
+.source-page .ll-section--services [data-scroll-backdrop] {
+  --band: 16dvh;
+  --fade: url("./services-fade.png");
+}
+
+.source-page .ll-section--services [data-scroll-backdrop]::before {
+  top: 0;
+  z-index: 1;
+  transform: translate3d(calc(-28% * var(--enter)), calc(-100% * var(--enter)), 0) scaleY(-1);
 }
 
 .source-page .ll-part--webgl-image,
@@ -728,29 +708,16 @@ html[data-bottom-rail="visible"] .source-page .js-work-categories {
   }
 }
 
-/* The Services film is rendered as 2px dots. Mix the frame with a repeated
-   threshold tile before raising contrast, so lighter areas reveal more dots.
-   Screen keeps the dark surface intact between them. */
-.source-page .ll-section--services {
-  isolation: isolate;
-  background-color: rgb(var(--dark));
-}
-
-.source-page .ll-section--services > [data-component="blocks/backdrop_theme"] {
+/* Keep the film below the neighboring sections even when the edge
+   crosses their boundary. Isolated previews have no pinned backdrop. */
+.source-page .ll-section--services:has([data-scroll-backdrop]) > [data-component="blocks/backdrop_theme"] {
   isolation: auto;
 }
 
 .source-page .ll-section--services .js-backdrop-video-item {
-  background-color: black;
-  filter: grayscale(1) contrast(256);
-  mix-blend-mode: screen;
-  opacity: .19 !important;
+  background-color: rgb(var(--dark));
 }
 
-.source-page .ll-section--services .js-backdrop-video-item::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath d='M0 0h4v4H0z'/%3E%3Cpath stroke='white' d='M0 2.5h1'/%3E%3Cpath stroke='%23eee' d='M2 1.5h1'/%3E%3Cpath stroke='%23ccc' d='M3 3.5h1'/%3E%3Cpath stroke='%23999' d='M1 3.5h1'/%3E%3Cpath stroke='%23666' d='M0 1.5h1'/%3E%3Cpath stroke='%23333' d='M2 .5h1'/%3E%3C/svg%3E") 0 0 / 8px 8px;
-  opacity: .51;
+.source-page .ll-section--services .js-backdrop-video-item > video {
+  opacity: .14 !important;
 }

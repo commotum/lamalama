@@ -67,10 +67,8 @@ html[data-ds-picking] .component-preview * { cursor: crosshair !important; }
   will-change: transform;
 }
 .component-preview .ll-section--gallery .js-webgl-slider-image {
-  opacity: .38 !important;
+  opacity: .07 !important;
   filter: grayscale(1);
-  mask-image: radial-gradient(circle, black 1px, transparent 1.6px);
-  mask-size: 6px 6px;
 }
 .component-preview .ll-section--gallery :is(.js-title-item, .ll-part--label) { position: relative; }
 .component-preview .js-swiper:has(.ll-block--service-card) { min-width: 0; }
@@ -314,8 +312,7 @@ html[data-ds-picking] .component-preview * { cursor: crosshair !important; }
 .preview-fragment > .js-contact-description { display: block !important; }
 .preview-fragment > .js-sticky-item { min-width: 10rem; }
 
-/* A still from the actual backdrop, behind the Contact content only.
-   Match the dotted treatment without running WebGL in every preview. */
+/* Keep the street still behind the Contact content only. */
 .component-preview .ll-section--contact .js-sticky-video-room {
   color: rgb(var(--textPrimary));
 }
@@ -331,10 +328,7 @@ html[data-ds-picking] .component-preview * { cursor: crosshair !important; }
   z-index: -1;
   background: center 45% / cover url("/library/posters/bb87d135-ebad-4b23-8be9-209c564fa628.jpg");
   filter: grayscale(1);
-  opacity: .24;
-  mask-image: radial-gradient(circle at 25% 25%, black .75px, transparent 1.35px),
-              radial-gradient(circle at 75% 75%, black .75px, transparent 1.35px);
-  mask-size: 6px 6px;
+  opacity: .05;
 }
 
 /* The public contact page hides its entire right rail in video mode. Keep
